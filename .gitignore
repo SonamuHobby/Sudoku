@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Testing & QA
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Local DB / temp
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Logs & OS / Editor
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
