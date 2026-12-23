@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "닫기 요청을 받아 저장을 마친 뒤 창을 닫는다. 다른 PC와 맞추는 동안에는 숨긴다",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-destroy",
+    "core:window:allow-hide"
+  ]
+}

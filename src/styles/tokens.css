@@ -1,0 +1,272 @@
+/* 색과 글꼴의 기준은 docs/04 3장. 대비는 tests/unit/contrast.test.ts가 잰다. */
+:root {
+  --font-ui: 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
+  --font-num: 'Sonamu Numerals', 'Noto Serif KR', Batang, serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* 나무와 송진. 테마를 바꿔도 같다. 숲(forest)은 홈, 완주, 숲길의 바탕이고 테마마다 다르다. */
+  --resin: #f0b24a;
+  --resin-hover: #f7c46b;
+  --resin-ink: #2b1b05;
+  --wood: #e7c68f;
+  --wood-deep: #ddb678;
+  --grain: #7b4a22;
+  --bark: #3a2416;
+}
+
+/* 솔(기본). 화면 전체의 처음 값이기도 하다. */
+:root,
+[data-theme='pine'] {
+  color-scheme: light;
+  --bg-canvas: #e3ebe2;
+  --bg-board: #fbfcf8;
+  --bg-panel: #f1f5ef;
+  --border-outer: #1f3329;
+  --border-box: #314d3f;
+  --border-cell: #c7d3c8;
+  --ink-given: #14211a;
+  --ink-placed: #0e6e50;
+  --ink-note: #4e6357;
+  --cell-selected: #cae2d7;
+  --cell-peer: #d8e9e0;
+  --cell-same-digit: #a9d0c0;
+  --state-conflict-bg: #fce4e4;
+  --state-conflict-ink: #b91c1c;
+  --hint-focus: #22694f;
+  --hint-eliminate: #97500d;
+  --ink: #18261f;
+  --ink-muted: #4b5f54;
+  --line: #c3d0c5;
+  --accent: #1e6b52;
+  --on-accent: #ffffff;
+  --forest: #17392f;
+  --forest-deep: #102a22;
+  --forest-raised: #214a3d;
+  --forest-line: #3b6354;
+  --on-forest: #f1f5ea;
+  --on-forest-muted: #b9cdbf;
+}
+
+/* 종이 */
+[data-theme='paper'] {
+  color-scheme: light;
+  --bg-canvas: #ede8dc;
+  --bg-board: #fcf9f2;
+  --bg-panel: #f8f4ec;
+  --border-outer: #23201c;
+  --border-box: #3d3831;
+  --border-cell: #d5cec0;
+  --ink-given: #1c1915;
+  --ink-placed: #1d4ed8;
+  --ink-note: #615a4f;
+  --cell-selected: #ebdbbc;
+  --cell-peer: #f0e4cd;
+  --cell-same-digit: #e2ca9e;
+  --state-conflict-bg: #fee2e2;
+  --state-conflict-ink: #b91c1c;
+  --hint-focus: #0a675f;
+  --hint-eliminate: #9c4f00;
+  --ink: #23201c;
+  --ink-muted: #615a4f;
+  --line: #d5cec0;
+  --accent: #1d4ed8;
+  --on-accent: #ffffff;
+  --forest: #3a2c20;
+  --forest-deep: #2a1f16;
+  --forest-raised: #4c3b2c;
+  --forest-line: #71593f;
+  --on-forest: #f7efe1;
+  --on-forest-muted: #d3c2a8;
+}
+
+/* 맑음 */
+[data-theme='clean'] {
+  color-scheme: light;
+  --bg-canvas: #eef1f5;
+  --bg-board: #ffffff;
+  --bg-panel: #ffffff;
+  --border-outer: #18202c;
+  --border-box: #2d3748;
+  --border-cell: #dce1e8;
+  --ink-given: #111827;
+  --ink-placed: #2054ce;
+  --ink-note: #56606e;
+  --cell-selected: #d0dffb;
+  --cell-peer: #dee9fc;
+  --cell-same-digit: #b1caf9;
+  --state-conflict-bg: #fee2e2;
+  --state-conflict-ink: #b91c1c;
+  --hint-focus: #02669b;
+  --hint-eliminate: #a83e05;
+  --ink: #18202c;
+  --ink-muted: #5b6472;
+  --line: #d5dbe4;
+  --accent: #2054ce;
+  --on-accent: #ffffff;
+  --forest: #1c2c48;
+  --forest-deep: #142036;
+  --forest-raised: #273b5e;
+  --forest-line: #465e88;
+  --on-forest: #eff4fc;
+  --on-forest-muted: #b6c4dc;
+}
+
+/* 노을 */
+[data-theme='sunset'] {
+  color-scheme: light;
+  --bg-canvas: #f6e6dc;
+  --bg-board: #fffaf5;
+  --bg-panel: #fdf1e8;
+  --border-outer: #3d1f2a;
+  --border-box: #5c3344;
+  --border-cell: #ecd5c8;
+  --ink-given: #2a1520;
+  --ink-placed: #7a2f86;
+  --ink-note: #6b4f58;
+  --cell-selected: #fbddca;
+  --cell-peer: #fde6d8;
+  --cell-same-digit: #f9c9ab;
+  --state-conflict-bg: #fbd5da;
+  --state-conflict-ink: #a3122a;
+  --hint-focus: #6b3f9e;
+  --hint-eliminate: #94450a;
+  --ink: #2f1822;
+  --ink-muted: #6b4f58;
+  --line: #e6cdc0;
+  --accent: #86358f;
+  --on-accent: #ffffff;
+  --forest: #43213f;
+  --forest-deep: #301730;
+  --forest-raised: #572d51;
+  --forest-line: #80507a;
+  --on-forest: #fdeee6;
+  --on-forest-muted: #dcbccd;
+}
+
+/* 바다. 파랑과 주황만 써서 빨강과 초록을 구분하기 어려워도 충돌이 드러난다. */
+[data-theme='sea'] {
+  color-scheme: light;
+  --bg-canvas: #dfebf0;
+  --bg-board: #fafdfe;
+  --bg-panel: #eef6f9;
+  --border-outer: #12303d;
+  --border-box: #23495a;
+  --border-cell: #c3d8e0;
+  --ink-given: #0c2530;
+  --ink-placed: #0a5c96;
+  --ink-note: #48626e;
+  --cell-selected: #c4e4ef;
+  --cell-peer: #d5ebf4;
+  --cell-same-digit: #9fd2e4;
+  --state-conflict-bg: #ffe4c7;
+  --state-conflict-ink: #963a00;
+  --hint-focus: #0a6a78;
+  --hint-eliminate: #94480a;
+  --ink: #10272f;
+  --ink-muted: #48626e;
+  --line: #bfd5dd;
+  --accent: #0b5f8a;
+  --on-accent: #ffffff;
+  --forest: #0e3646;
+  --forest-deep: #092733;
+  --forest-raised: #17485c;
+  --forest-line: #356f87;
+  --on-forest: #ebf6fa;
+  --on-forest-muted: #a9cbd8;
+}
+
+/* 벚꽃 */
+[data-theme='blossom'] {
+  color-scheme: light;
+  --bg-canvas: #f5e6ea;
+  --bg-board: #fffafb;
+  --bg-panel: #fdf1f4;
+  --border-outer: #3f1f2b;
+  --border-box: #603545;
+  --border-cell: #ecd0d8;
+  --ink-given: #2c141d;
+  --ink-placed: #94285a;
+  --ink-note: #6d4d58;
+  --cell-selected: #f9d9e2;
+  --cell-peer: #fbe3ea;
+  --cell-same-digit: #f5c2d1;
+  --state-conflict-bg: #ffe2c2;
+  --state-conflict-ink: #933800;
+  --hint-focus: #7a3b8f;
+  --hint-eliminate: #8f4a06;
+  --ink: #30161f;
+  --ink-muted: #6d4d58;
+  --line: #e6cad3;
+  --accent: #a02f61;
+  --on-accent: #ffffff;
+  --forest: #4a1f33;
+  --forest-deep: #351524;
+  --forest-raised: #602b44;
+  --forest-line: #8a4d69;
+  --on-forest: #fdeef3;
+  --on-forest-muted: #e0b9c8;
+}
+
+/* 밤 */
+[data-theme='night'] {
+  color-scheme: dark;
+  --bg-canvas: #0f1420;
+  --bg-board: #161d2e;
+  --bg-panel: #1b2336;
+  --border-outer: #8fa3c8;
+  --border-box: #788fbb;
+  --border-cell: #2a354d;
+  --ink-given: #ecf1fa;
+  --ink-placed: #7dd3fc;
+  --ink-note: #a4b4cc;
+  --cell-selected: #26385d;
+  --cell-peer: #202e4b;
+  --cell-same-digit: #2c426e;
+  --state-conflict-bg: #4c1d24;
+  --state-conflict-ink: #fca5a5;
+  --hint-focus: #38bdf8;
+  --hint-eliminate: #fbbf24;
+  --ink: #ecf1fa;
+  --ink-muted: #a4b4cc;
+  --line: #2f3b56;
+  --accent: #7dd3fc;
+  --on-accent: #0f1420;
+  --forest: #141b2c;
+  --forest-deep: #0d1220;
+  --forest-raised: #202a42;
+  --forest-line: #3d4b6e;
+  --on-forest: #ecf1fa;
+  --on-forest-muted: #a9b7d0;
+}
+
+/* 고대비 */
+[data-theme='contrast'] {
+  color-scheme: dark;
+  --bg-canvas: #000000;
+  --bg-board: #000000;
+  --bg-panel: #000000;
+  --border-outer: #ffffff;
+  --border-box: #ffffff;
+  --border-cell: #7d7d7d;
+  --ink-given: #ffffff;
+  --ink-placed: #ffe45c;
+  --ink-note: #e6e6e6;
+  --cell-selected: #2c2c2c;
+  --cell-peer: #1b1b1b;
+  --cell-same-digit: #4c4c4c;
+  --state-conflict-bg: #5a0000;
+  --state-conflict-ink: #ffc2c2;
+  --hint-focus: #5cd6ff;
+  --hint-eliminate: #ffa94d;
+  --ink: #ffffff;
+  --ink-muted: #e6e6e6;
+  --line: #8f8f8f;
+  --accent: #ffe45c;
+  --on-accent: #000000;
+  --forest: #000000;
+  --forest-deep: #0d0d0d;
+  --forest-raised: #242424;
+  --forest-line: #9a9a9a;
+  --on-forest: #ffffff;
+  --on-forest-muted: #e0e0e0;
+}

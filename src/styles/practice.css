@@ -1,0 +1,149 @@
+/* 보드를 왼쪽에 크게, 묻는 말과 답할 것을 오른쪽에 둔다. 연습과 문제 가져오기가 함께 쓴다. */
+.bench {
+  display: grid;
+  grid-template-columns: min(56%, calc(100dvh - 130px)) minmax(300px, 420px);
+  grid-template-rows: auto 1fr;
+  gap: 24px 48px;
+  margin-top: 20px;
+}
+.bench-board {
+  grid-row: 1 / 3;
+}
+.bench-text,
+.bench-side {
+  grid-column: 2;
+}
+.bench h2,
+.practice-end h2 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.bench h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 650;
+}
+.bench p,
+.practice-end p {
+  text-wrap: pretty;
+}
+.bench-text p {
+  margin-top: 8px;
+  color: var(--on-forest-muted);
+}
+.bench-text .bench-ask {
+  color: var(--on-forest);
+  font-size: 18px;
+}
+.board-field {
+  border-radius: 16px;
+}
+.bench-result:not(:empty) {
+  margin-bottom: 20px;
+}
+.bench-result p + p {
+  margin-top: 10px;
+}
+.bench-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* 숫자판. 후보가 아닌 숫자는 누를 수 없다. */
+.digit-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 300px;
+}
+.digit-pad button {
+  min-height: 56px;
+  border-radius: 12px;
+  background: var(--forest-raised);
+  font: 700 26px/1 var(--font-num);
+  text-align: center;
+}
+.digit-pad button:hover:enabled {
+  background: var(--forest-line);
+}
+.digit-pad button:disabled {
+  background: none;
+  opacity: 0.4;
+}
+.digit-pad button[aria-pressed='true'] {
+  background: var(--on-forest);
+  color: var(--forest);
+}
+
+.practice-note {
+  max-width: 40em;
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--forest-deep);
+}
+.practice-note .button {
+  margin-top: 10px;
+}
+.practice-end {
+  max-width: 40em;
+  margin-top: 12vh;
+}
+.practice-end h2:focus {
+  outline: none;
+}
+.practice-end > p {
+  margin-top: 10px;
+}
+.practice-end .bench-actions {
+  margin-top: 26px;
+}
+
+@media (max-width: 1179px) {
+  .bench {
+    gap: 20px 28px;
+    grid-template-columns: min(58%, calc(100dvh - 120px)) minmax(0, 1fr);
+  }
+}
+@media (max-width: 859px) {
+  .bench {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .bench-board,
+  .bench-text,
+  .bench-side {
+    grid-row: auto;
+    grid-column: 1;
+  }
+  .bench h2,
+  .practice-end h2 {
+    font-size: 26px;
+  }
+  .bench-text .bench-ask {
+    font-size: 16px;
+  }
+  .bench-text p {
+    margin-top: 4px;
+  }
+  .bench-result:not(:empty) {
+    margin-bottom: 14px;
+  }
+  .digit-pad {
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+    max-width: none;
+  }
+  .digit-pad button {
+    min-height: 52px;
+    padding: 0;
+    border-radius: 10px;
+    font-size: 23px;
+  }
+}

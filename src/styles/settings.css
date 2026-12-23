@@ -1,0 +1,420 @@
+/* 크기가 넘치면 창 전체가 스크롤되고, 닫기 단추가 있는 머리는 위에 붙어 있다. */
+.settings {
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--bg-panel);
+  color: var(--ink);
+  box-shadow: 0 18px 48px rgb(8 24 18 / 0.34);
+  overscroll-behavior: contain;
+  scroll-padding-top: 64px;
+}
+.settings::backdrop {
+  background: rgb(10 26 20 / 0.62);
+}
+.settings :focus-visible {
+  outline-color: var(--accent);
+}
+.settings > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-panel);
+}
+.settings h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.settings-close {
+  min-height: 44px;
+  margin-right: -12px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+.settings-close:hover {
+  background: var(--bg-canvas);
+  color: var(--ink);
+}
+.settings-body {
+  padding: 2px 24px 24px;
+}
+.settings fieldset {
+  min-width: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+.settings legend {
+  padding: 0 0 2px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.settings-note {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.settings-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 36px;
+}
+
+/* 하나를 고르는 항목. 고른 것은 테두리와 체크 표시로 함께 알린다. */
+.themes,
+.presets {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.themes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.presets {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.theme,
+.preset {
+  position: relative;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.theme {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  justify-items: center;
+  padding: 6px 6px 7px;
+}
+.preset {
+  padding: 10px 14px 12px;
+}
+.theme:hover,
+.preset:hover {
+  background: var(--bg-canvas);
+}
+.theme:has(:checked),
+.preset:has(:checked) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.theme:has(:focus-visible),
+.preset:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.theme input,
+.preset input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.choice-name .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  stroke-width: 2.6;
+  visibility: hidden;
+}
+:checked ~ .choice-name .icon {
+  visibility: visible;
+}
+/* 체크 표시가 자리를 차지하지 않아야 이름이 언제나 가운데에 온다. */
+.theme .choice-name {
+  position: relative;
+}
+.theme .choice-name .icon {
+  position: absolute;
+  left: calc(100% + 4px);
+}
+.preset-text {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.digit-size {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding-block: 6px;
+}
+.digit-size b {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  background: var(--bg-canvas);
+  color: var(--ink-given);
+  font: 700 calc(48px * var(--digit, 0.66)) / 1 var(--font-num);
+}
+.digit-size[data-digits='small'] {
+  --digit: 0.54;
+}
+.digit-size[data-digits='large'] {
+  --digit: 0.76;
+}
+.name-field {
+  width: min(320px, 100%);
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 1px solid var(--ink-muted);
+  border-radius: 10px;
+  background: var(--bg-board);
+  color: var(--ink);
+  font: inherit;
+}
+.theme-sample {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 70px;
+  border-radius: 8px;
+  /* 위는 홈의 바탕, 아래는 플레이 화면의 바탕 */
+  background: linear-gradient(var(--forest) 34%, var(--bg-canvas) 34%);
+}
+.theme-sample > span {
+  display: grid;
+  grid-template: repeat(3, 17px) / repeat(3, 17px);
+  gap: 1px;
+  border: 2px solid var(--border-box);
+  border-radius: 2px;
+  background: var(--border-cell);
+}
+.theme-sample :is(b, i) {
+  display: grid;
+  place-items: center;
+  background: var(--bg-board);
+  color: var(--ink-placed);
+  font: 400 13px/1 var(--font-num);
+}
+.theme-sample b {
+  color: var(--ink-given);
+  font-weight: 700;
+}
+.theme-sample .picked {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.controls {
+  columns: 2;
+  column-gap: 36px;
+}
+.controls > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  break-inside: avoid;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+}
+.controls dt {
+  flex: none;
+  font-weight: 600;
+}
+.controls dd {
+  margin: 0;
+  color: var(--ink-muted);
+  text-align: right;
+}
+.setting {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  column-gap: 12px;
+  align-items: center;
+}
+.setting + .setting {
+  border-top: 1px solid var(--line);
+}
+.setting input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1.5px solid var(--ink-muted);
+  border-radius: 5px;
+  background: var(--bg-board);
+  appearance: none;
+  cursor: pointer;
+}
+.setting input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.setting input:checked::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 12px;
+  margin: 1px auto 0;
+  border: solid var(--on-accent);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.setting label {
+  padding: 9px 0;
+  cursor: pointer;
+}
+.setting p {
+  grid-column: 2;
+  margin: -6px 0 9px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.sound {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 36px;
+  align-items: center;
+}
+.volume {
+  display: grid;
+  grid-template-columns: auto 1fr 3em;
+  gap: 12px;
+  align-items: center;
+}
+.volume input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+/* 손잡이 가운데까지 채운다. */
+.volume input::-webkit-slider-runnable-track {
+  --fill: calc(11px + (100% - 22px) * var(--at));
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--border-cell) var(--fill));
+}
+.volume input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border-cell);
+}
+.volume input::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.volume input::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--accent);
+  appearance: none;
+}
+.volume input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.volume input:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.volume .tnum {
+  color: var(--ink-muted);
+  text-align: right;
+}
+
+.settings-error {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--state-conflict-bg);
+  color: var(--state-conflict-ink);
+  font-size: 15px;
+}
+.settings-error button {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-weight: 600;
+}
+
+@media (max-width: 719px) {
+  .settings > header {
+    padding-inline: 16px;
+  }
+  .settings-close {
+    margin-right: -8px;
+  }
+  .settings-body {
+    padding-inline: 16px;
+  }
+  .settings-columns,
+  .sound {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .themes {
+    gap: 6px;
+  }
+  .theme-sample > span {
+    grid-template: repeat(3, 15px) / repeat(3, 15px);
+  }
+  .theme .choice-name {
+    font-size: 14px;
+  }
+  .theme .choice-name .icon {
+    left: calc(100% + 1px);
+    width: 14px;
+    height: 14px;
+  }
+  .controls {
+    columns: 1;
+  }
+  .presets {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .preset {
+    padding: 8px 12px 10px;
+  }
+}
+
+/* 고대비 모드는 배경을 지우므로 기본 모양으로 되돌린다. */
+@media (forced-colors: active) {
+  .setting input,
+  .volume input {
+    appearance: auto;
+  }
+  .setting input:checked::before {
+    display: none;
+  }
+}

@@ -1,0 +1,301 @@
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(380px, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 24px 40px 24px 12px;
+}
+.face {
+  position: sticky;
+  top: 24px;
+  width: min(100%, 740px, calc(100dvh - 60px));
+  aspect-ratio: 1;
+  margin: auto;
+}
+.face > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.solved {
+  position: absolute;
+  inset: 27.5%;
+  display: grid;
+  grid-template: repeat(9, 1fr) / repeat(9, 1fr);
+  color: var(--bark);
+  font: 400 clamp(12px, 2vw, 23px) / 1 var(--font-num);
+}
+.solved span {
+  display: grid;
+  place-items: center;
+}
+.solved .given {
+  font-weight: 700;
+}
+/* 옹이를 푼 칸. 나이테의 옹이와 같은 모양으로 짝을 짓는다. */
+.solved .key {
+  margin: 4%;
+  border-radius: 50%;
+  background: var(--bark);
+  color: var(--wood);
+}
+.solved .key.assisted {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--bark);
+  color: var(--bark);
+}
+
+.grain {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw-grain 1.5s var(--ease) both;
+}
+@keyframes draw-grain {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.knot {
+  animation: show-knot 0.26s var(--ease) both;
+}
+@keyframes show-knot {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+.knot-ring {
+  fill: var(--wood-deep);
+  stroke: var(--grain);
+  stroke-width: 1.8;
+}
+.knot-heart {
+  fill: var(--bark);
+}
+.knot-number {
+  fill: var(--wood);
+  font: 700 16px var(--font-ui);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.knot.assisted .knot-heart {
+  fill: var(--wood);
+  stroke: var(--bark);
+  stroke-width: 1.8;
+}
+.knot.assisted .knot-number {
+  fill: var(--bark);
+}
+
+.result-text h1 {
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.result-text h1:focus {
+  outline: none;
+}
+.result-text .lead {
+  max-width: 34em;
+  margin-top: 8px;
+  color: var(--on-forest-muted);
+  text-wrap: pretty;
+}
+.knots {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+.knots li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  color: var(--on-forest-muted);
+}
+.knots strong {
+  color: var(--on-forest);
+  font-weight: 650;
+}
+.knot-badge {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--wood);
+  color: var(--bark);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.knot-badge.assisted {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--wood);
+  color: var(--wood);
+}
+
+.seals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.seal {
+  display: grid;
+  place-content: center;
+  width: 98px;
+  height: 98px;
+  border: 2.5px solid var(--resin);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 4px var(--forest),
+    inset 0 0 0 5px var(--resin);
+  color: var(--resin);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  rotate: -6deg;
+  animation: stamp 0.28s var(--ease) both;
+}
+.seal:nth-child(2) {
+  rotate: 3deg;
+}
+.seal:nth-child(3) {
+  rotate: -2deg;
+}
+.seal.off {
+  border: 1.5px dashed var(--forest-line);
+  box-shadow: none;
+  color: var(--on-forest-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  rotate: none;
+  animation: none;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+.unlocked {
+  margin-top: 18px;
+}
+
+/* 솔방울과 다음 칭호. 기록을 읽는 동안에도 아래 단추가 움직이지 않게 자리를 둔다. */
+.cone-gain {
+  max-width: 420px;
+  min-height: 86px;
+  margin-top: 22px;
+}
+.cone-gain strong {
+  font-weight: 700;
+}
+.cone-gain .growth-bar {
+  margin: 8px 0;
+}
+.cones-next {
+  color: var(--on-forest-muted);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.new-title {
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: var(--resin);
+  color: var(--resin-ink);
+  font-size: 19px;
+  animation: show-title 0.4s var(--ease) both;
+}
+@keyframes show-title {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.next {
+  min-height: 48px;
+  margin-top: 26px;
+}
+.next > p:not(.ask) {
+  margin-bottom: 10px;
+  color: var(--on-forest-muted);
+}
+.next .ask {
+  margin-top: 10px;
+}
+.result-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  margin: 10px 0 0 -12px;
+}
+.result-more button {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--on-forest-muted);
+  font-size: 15px;
+}
+.result-more button:hover {
+  background: var(--forest-raised);
+  color: var(--on-forest);
+}
+.seed-status {
+  padding: 0 12px;
+  color: var(--on-forest-muted);
+  font-size: 14px;
+}
+.seed-status:empty {
+  display: none;
+}
+.seed-status code {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+/* 누르거나 움직임을 줄이면 완성된 모습으로 바로 보인다. */
+.drawn :is(.grain, .knot, .seal, .new-title, .growth-bar i) {
+  animation: none;
+}
+
+@media (max-width: 859px) {
+  .result {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 16px;
+    padding: 20px;
+  }
+  .face {
+    position: relative;
+    top: 0;
+    width: min(100%, 62dvh);
+  }
+  .solved {
+    font-size: min(3.7vw, 2.4dvh);
+  }
+  /* 작은 그림에서도 옹이의 번호를 읽을 수 있게 키운다. */
+  .knot-ring {
+    scale: 1.2;
+  }
+  .knot-heart,
+  .knot-number {
+    scale: 1.55;
+  }
+  .result-text h1 {
+    font-size: 27px;
+  }
+  .seals {
+    gap: 8px;
+  }
+}

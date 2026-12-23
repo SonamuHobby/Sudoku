@@ -1,0 +1,186 @@
+/* 숲길, 도감, 연습, 문제 가져오기가 함께 쓰는 글 단추와 확인 자리 */
+.text-link {
+  min-height: 44px;
+  padding: 0;
+  color: var(--on-forest);
+  text-decoration: underline;
+  text-decoration-color: var(--on-forest-muted);
+  text-underline-offset: 4px;
+}
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* 풀던 판을 그만둘지 묻는 자리 */
+.replace-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--forest-deep);
+}
+.replace-ask p {
+  flex-basis: 100%;
+  margin-bottom: 4px;
+}
+
+.recommend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  align-items: center;
+  margin-top: 16px;
+  text-wrap: pretty;
+}
+
+/* 기법 목록 */
+.guide-groups {
+  columns: 2;
+  column-gap: 56px;
+  margin-top: 16px;
+}
+.guide-groups section {
+  break-inside: avoid;
+  margin-bottom: 28px;
+}
+.guide-groups h2 {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--forest-line);
+  color: var(--on-forest-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.guide-groups li {
+  border-bottom: 1px solid var(--forest-line);
+}
+.guide-groups button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 16px;
+  align-items: baseline;
+  width: 100%;
+  padding: 12px 4px;
+  white-space: normal;
+}
+.guide-groups button:hover {
+  background: var(--forest-raised);
+}
+.guide-groups strong {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.guide-summary {
+  grid-column: 1 / -1;
+  color: var(--on-forest-muted);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+.guide-rate {
+  color: var(--on-forest-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.guide-groups button:hover span {
+  color: var(--on-forest);
+}
+
+/* 기법 하나 */
+.guide-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(560px, 48%, calc(100dvh - 230px));
+  grid-template-rows: auto 1fr;
+  gap: 24px 56px;
+  align-items: start;
+  margin-top: 20px;
+}
+.guide-tier {
+  color: var(--on-forest-muted);
+  font-size: 15px;
+}
+.guide-page h2 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.guide-page h2:focus {
+  outline: none;
+}
+.guide-page h3 {
+  margin: 22px 0 4px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.guide-text p,
+.guide-text li {
+  max-width: 38em;
+  text-wrap: pretty;
+}
+.guide-lead {
+  margin-top: 8px;
+  font-size: 18px;
+}
+.guide-text li {
+  position: relative;
+  padding-left: 18px;
+}
+.guide-text li + li {
+  margin-top: 4px;
+}
+.guide-text li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0.68em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--on-forest-muted);
+}
+.guide-page > .button {
+  justify-self: start;
+}
+.guide-example {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  margin: 0;
+}
+.guide-example figcaption {
+  margin-top: 14px;
+  color: var(--on-forest-muted);
+  text-wrap: pretty;
+}
+
+@media (max-width: 1179px) {
+  .guide-groups {
+    column-gap: 36px;
+  }
+  .guide-page {
+    gap: 24px 32px;
+  }
+  .guide-page h2 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 859px) {
+  .guide-groups {
+    columns: 1;
+  }
+  .guide-page {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 12px;
+  }
+  .guide-example {
+    grid-row: auto;
+    grid-column: 1;
+  }
+  .guide-page h2 {
+    font-size: 28px;
+  }
+  .guide-lead {
+    font-size: 17px;
+  }
+}

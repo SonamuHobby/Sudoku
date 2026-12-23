@@ -1,70 +1,58 @@
 # 00. 개발 실행 안내서 (Start Here)
 
-> **문서 버전**: 1.0 · **기준일**: 2026-12-23 · **대상 환경**: Windows 11 데스크톱 (`Tauri 2`) 및 모던 웹 브라우저 · **언어**: 한국어
+> 설계 v1.2 · Windows 11 데스크톱(Tauri 2) 및 Chromium 계열 웹 · 한국어
+> P0~P8을 구현했습니다. 실제로 확인한 결과와 남은 확인은 [QA 문서 8장](08_QA_AND_TEST_PLAN.md)에 있습니다.
 
----
+## 1. 작업 시작 방법
 
-## 1. 문서 패키지의 목적과 사용 방법
+1. 사용자 요청과 적용되는 AGENTS.md를 확인하고 현재 브랜치와 미커밋 변경을 확인합니다. 이 문서 자체는 구현, 외부 의존성 설치, GitHub 작업, 브랜치 변경, 커밋, 푸시 또는 배포를 승인하지 않습니다.
+2. [제품 명세](01_PRODUCT_SPEC.md)에서 해당 요구사항을 찾고 [로드맵](07_IMPLEMENTATION_ROADMAP.md)에서 선행 단계와 완료 기준을 확인합니다. `P0~P8`은 개발 순서이고 `G0~G8`은 검증 기준입니다. 완료 기준마다 별도의 사용자 승인 절차를 두지 않습니다.
+3. 첫 구현은 P0부터 시작합니다. 빈 저장소에서 모든 예정 파일을 미리 생성하지 않습니다. 현재 단계에 필요한 모듈과 테스트를 함께 추가하고, 실제 실행 결과와 미검증 항목을 구분해 보고합니다.
+4. 기본 작업 위치는 현재 브랜치입니다. 이슈 생성, 브랜치 작업, 커밋·푸시, PR, 외부 배포는 명시적 요청 범위에서만 진행합니다. 전역 정책에 따라 런타임 의존성 추가와 주요 구조 변경은 착수 전에 확인합니다.
 
-`docs/` 디렉터리의 문서들은 **Sonamu Sudoku (소나무 스도쿠)**를 설계부터 테스트·패키징까지 흔들림 없이 완성하기 위한 **실행 설계 기준서(Single Source of Truth)**입니다.
+## 2. 설계 기준과 문서별 책임
 
-1. 구현을 시작하기 전 본 문서(`00`)와 제품 명세(`01`), 시스템 아키텍처(`02`)를 먼저 확인합니다.
-2. 실제 코드 작성은 [07_IMPLEMENTATION_ROADMAP.md](07_IMPLEMENTATION_ROADMAP.md)에 정의된 **`P0` ~ `P6` 단계 순서**를 따르며, 각 단계는 GitHub Issue 생성 → 작업 브랜치 분기 → 자동·수동 테스트 통과(`G0`~`G6` 게이트) → 커밋·푸시 및 이슈 종료로 완결합니다.
-3. 코드 구현 중 설계 문서와 충돌하거나 미확정 선택지가 발견되면 임의로 우회하지 않고 변경 사유를 이슈 및 문서에 명확히 기록합니다.
+같은 규칙이 여러 곳에 등장하면 아래 담당 문서의 상세 정의를 따릅니다. 규칙 변경 시 제품 요구사항, 단계별 완료 기준, 대응 테스트를 함께 맞춥니다.
 
----
-
-## 2. 문서 색인 (읽는 순서)
-
-| 파일 | 핵심 주제 | 연결 단계 |
+| 파일 | 핵심 주제 | 주요 적용 단계 |
 | :--- | :--- | :--- |
-| [00_START_HERE.md](00_START_HERE.md) | 프로젝트 정의, 7대 개발 원칙, 환경 및 워크플로 기준 | 전 단계 공통 |
-| [01_PRODUCT_SPEC.md](01_PRODUCT_SPEC.md) | 사용자 시나리오, 기능 요구사항 ID(`FR-*`), 우선순위, 제외 범위 | 전 단계 기준 |
-| [02_ARCHITECTURE.md](02_ARCHITECTURE.md) | 계층 구조, 디렉터리 설계, 세션 상태 머신, Worker·Storage 경계 | `P0`, `P1`, `P3` |
-| [03_PUZZLE_ENGINE_AND_HINTS.md](03_PUZZLE_ENGINE_AND_HINTS.md) | 9-bit 비트마스크 솔버, 유일해 생성기, 난이도 채점, 4단계 코칭 힌트, 변형 규칙 | `P1`, `P5` |
-| [04_UI_UX_AND_DESIGN_SYSTEM.md](04_UI_UX_AND_DESIGN_SYSTEM.md) | 반응형 레이아웃, 정수 `px` 보드, 4종 테마 토큰, 입력·단축키, 색약·ARIA 접근성 | `P2`, `P4` |
-| [05_AUDIO_AND_MOTION_SPEC.md](05_AUDIO_AND_MOTION_SPEC.md) | `Motion` 스프링 물리 애니메이션 및 `Web Audio API` 프로시저럴 음향 합성 | `P2` |
-| [06_DATA_AND_STORAGE.md](06_DATA_AND_STORAGE.md) | `SQLite` / `IndexedDB` 스키마, 자동 저장·복원, 프리페치 풀, JSON 백업 | `P3`, `P4` |
-| [07_IMPLEMENTATION_ROADMAP.md](07_IMPLEMENTATION_ROADMAP.md) | `P0`~`P6` 단계별 구현 범위, 산출물, 완료 승인 게이트(`G0`~`G6`) | 실행 로드맵 |
-| [08_QA_AND_TEST_PLAN.md](08_QA_AND_TEST_PLAN.md) | `Vitest` 단위 검증, `Playwright` E2E·접근성·고DPI 시나리오, 릴리스 체크리스트 | 전 단계 QA / `P6` |
+| [00_START_HERE.md](00_START_HERE.md) | 진행 방식과 문서별 책임 | 전체 |
+| [01_PRODUCT_SPEC.md](01_PRODUCT_SPEC.md) | 사용자 시나리오, 요구사항 ID와 범위 | 전체 |
+| [02_ARCHITECTURE.md](02_ARCHITECTURE.md) | 상태 전이, 입력 처리, Worker 경계 | P0~P5 |
+| [03_PUZZLE_ENGINE_AND_HINTS.md](03_PUZZLE_ENGINE_AND_HINTS.md) | 후보·기법·출제·코칭·옹이와 나이테 규칙 | P1·P3·P4·P6~P8 |
+| [04_UI_UX_AND_DESIGN_SYSTEM.md](04_UI_UX_AND_DESIGN_SYSTEM.md) | 화면 구성, DPI, 입력, 테마, 접근성 | P2~P6 |
+| [05_AUDIO_AND_MOTION_SPEC.md](05_AUDIO_AND_MOTION_SPEC.md) | 모션 시간과 음향 파라미터 | P4 |
+| [06_DATA_AND_STORAGE.md](06_DATA_AND_STORAGE.md) | 저장 계약, 통계 산식, 백업·복구 | P2~P8 |
+| [07_IMPLEMENTATION_ROADMAP.md](07_IMPLEMENTATION_ROADMAP.md) | 작업 순서, 요구사항별 인수 조건 | 전체 |
+| [08_QA_AND_TEST_PLAN.md](08_QA_AND_TEST_PLAN.md) | 테스트 ID, 실패 사례, 측정 조건 | 전체 |
+| [09_DESIGN_REVIEW.md](09_DESIGN_REVIEW.md) | 설계 가정의 실험 결과와 결정 이유 | 참고 |
+| [10_GOOGLE_LOGIN_SETUP.md](10_GOOGLE_LOGIN_SETUP.md) | 게임을 만드는 쪽이 한 번 하는 구글 등록 | P7 |
+| [design/screens.html](design/screens.html) | 홈·플레이·완주·숲길 화면 시안. 배치와 색의 기준이며 수치 규칙은 04를 따름 | P2·P4·P6 |
 
----
+## 3. 반드시 지킬 원칙
 
-## 3. 제품 한 문장 정의
+- 출제 전에 유일해와 논리 완주를 별도로 검증합니다. 판정 불가나 생성 실패를 정상 출제로 처리하지 않습니다.
+- 메모가 비어 있거나 틀려도 올바른 힌트를 제공합니다. 1~3단계는 읽고 직접 시도할 수 있게 하고 자동 변경은 4단계에서만 실행합니다.
+- 한 동작의 숫자·메모·논리 후보 변경은 함께 되돌립니다. 이미 열람한 힌트와 실수 이력은 유지합니다.
+- 첫 실행에도 준비된 문제를 제공합니다. 생성 작업이 플레이와 힌트 요청을 지연시키지 않게 하고 실제 지연 시간을 측정합니다.
+- 다른 모드로 이동해도 진행 상황을 보존합니다. 저장을 요청한 상태와 저장이 끝난 상태를 구분합니다.
+- 키보드만으로 완주할 수 있어야 합니다. 작은 창, 고DPI, 색각 차이, 모션 축소 환경을 첫 보드부터 고려합니다.
+- 실력 평가는 관찰된 입력·연습 결과만 사용합니다. 엔진의 풀이 경로를 사용자가 실제로 사용한 기술로 간주하지 않습니다.
+- 재미 요소를 추가하기 전에 지금 화면에서 뺄 것이 있는지 먼저 봅니다. 새 보상, 배지, 알림은 옹이·나이테·숲길·세 도장·칭호 중 하나를 더 좋게 만들 때만 추가합니다.
+- 정답 여부를 간접적으로 알려 주는 연출을 넣지 않습니다. 결정적 한 수와 옹이 통과는 완주 화면에서만 보여 줍니다.
 
-**Sonamu Sudoku**는 추측 없이 논리만으로 풀리는 정밀 검증 퍼즐 위에, 종이 인쇄물 수준의 단정한 가독성·감각적인 물리 애니메이션과 사운드·4단계 사고력 코칭 힌트를 결합한 Windows 데스크톱 중심 프리미엄 스도쿠 게임입니다.
-
----
-
-## 4. 7대 핵심 개발 원칙
-
-1. **추측(Guessing) 제로 & 유일해 100% 보장**
-   - 앱이 제공하거나 생성하는 모든 퍼즐은 `ExactSolver` 기준 해가 정확히 1개여야 하며, 해당 난이도에 허용된 `LogicalSolver` 인간 풀이 기법만으로 끝까지 풀려야 합니다.
-2. **힌트의 '논리 코칭'과 '정답 공개' 철저 분리**
-   - 힌트는 1단계(주목 단위) → 2단계(관련 셀·후보 포커스) → 3단계(기법 원리 해설, 정답 미노출) → 4단계(직접 적용/정답 공개)로 엄격히 분리합니다. 1~3단계까지만 참고하고 스스로 푼 경우와 4단계 직접 공개를 사용한 경우를 통계에서 구분하고, 무힌트 완주(`No-Hint Clear`) 기록을 별도 관리합니다.
-3. **데이터 중심 색채 절제(Color Budget)와 비색상 접근성**
-   - 배경과 주변 크롬(툴바·패널)은 차분하게 물러나고, 색상은 오직 **선택 셀·입력 숫자·충돌 경고·논리 힌트 연결선**에만 절제하여 사용합니다. 색각 이상 사용자도 모든 상태를 즉시 구분할 수 있도록 굵기, 테두리 패턴, 아이콘(`!`, 점선 링, 취소선)을 색상과 반드시 병행합니다.
-4. **메인 UI 스레드 0ms 블로킹**
-   - 퍼즐 생성, 유일해 검증, 난이도 시뮬레이션은 모두 **Web Worker**에서 비동기로 수행하고 난이도별 프리페치 풀(Pre-generated Buffer)을 유지하여, 사용자가 '새 게임'을 누르는 즉시 `0ms` 대기 없이 보드가 열려야 합니다.
-5. **Dual Persistence (네이티브 영속성 + 웹 고속 검증)**
-   - 저장소 계층을 `ISudokuRepository` 인터페이스로 추상화하여 Tauri 데스크톱 실행 시에는 로컬 **SQLite**에 안전하게 영구 저장하고, 일반 브라우저 개발 서버 및 Playwright 테스트 환경에서는 **IndexedDB**로 동일하게 동작해야 합니다.
-6. **Windows 11 고해상도·다중 DPI 무결성**
-   - FHD(`1920×1080 @ 100%`)와 UHD(`3840×2160 @ 150%`) 모니터 간 창 이동 및 크기 조절 시, 격자선 두께(`1px` 셀 경계 vs `2px` 3×3 박스 경계)가 뭉개지거나 숫자가 잘리지 않도록 정수 픽셀 기반 보드 크기 계산을 적용합니다.
-7. **이슈 기반 원자적 개발 및 실측 검증**
-   - 모든 작업은 GitHub Issue 생성 후 분기 브랜치에서 진행하며, `pnpm test:unit`, `pnpm test:e2e`, `cargo check` 등 자동화 검증을 통과한 뒤에만 병합하고 이슈를 종료합니다.
-
----
-
-## 5. 프로젝트 기본 환경 정보
+## 4. 개발 환경
 
 ```text
 제품명             Sonamu Sudoku (소나무 스도쿠)
 원격 저장소        https://github.com/SonamuHobby/Sudoku (Private)
 로컬 워크스페이스  D:\MyCode\myhobby\Sudoku
 앱 식별자          com.sonamuhobby.sudoku
-프론트엔드         React 19, TypeScript 5.x, Vite, Tailwind CSS v4, Motion, Zustand
-데스크톱 호스트    Tauri 2 (Rust 1.98+, WebView2, tauri-plugin-sql, tauri-plugin-window-state)
+프론트엔드         React 19, TypeScript 5.x, Vite, Zustand, 일반 CSS(변수 토큰, 스프링은 linear() 이징)
+저장소             IndexedDB (웹과 Windows 공통)
+글꼴               Pretendard(화면 글자), 마루 부리(보드 숫자·제품명). 앱에 포함하고 외부에서 내려받지 않음
+데스크톱 호스트    Tauri 2 (Rust stable, WebView2, tauri-plugin-window-state). 버전은 src-tauri/Cargo.lock
 패키지 매니저      pnpm 10.x (Node.js 24 LTS 이상)
 테스트 도구        Vitest (단위/통합), Playwright + @axe-core/playwright (E2E/접근성)
-대상 OS / 화면     Windows 11 (FHD 100% · UHD 150% 검증 필수) 및 최신 Chromium/Edge 웹
+대상 OS / 화면     Windows 11 (100·125·150·200%) 및 최신 Chromium/Edge 웹
 ```

@@ -1,0 +1,26 @@
+/* 다음 칭호까지 온 만큼. 홈, 완주, 칭호 화면이 함께 쓴다. */
+.growth-bar {
+  position: relative;
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--forest-line);
+}
+.growth-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: block;
+  /* 방금 시작한 단계에서도 막대가 있는 것이 보이게 한다. */
+  min-width: 8px;
+  border-radius: 4px;
+  background: var(--resin);
+}
+.grows i {
+  animation: grow-bar 0.7s var(--ease) both;
+}
+@keyframes grow-bar {
+  from {
+    width: var(--from);
+  }
+}
