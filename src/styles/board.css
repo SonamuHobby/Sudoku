@@ -1,0 +1,109 @@
+/* 보드 위에 겹쳐 그리는 표시. 플레이, 도감, 연습, 복기가 함께 쓴다. */
+.marks,
+.cages {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mark-unit {
+  fill: color-mix(in srgb, var(--hint-focus) 9%, transparent);
+  stroke: var(--hint-focus);
+  stroke-width: 3;
+}
+.mark-focus > rect {
+  fill: none;
+  stroke: var(--hint-focus);
+  stroke-width: 2;
+}
+.mark-digit circle {
+  fill: var(--bg-board);
+  stroke: var(--hint-focus);
+  stroke-width: 2;
+}
+.mark-digit text,
+.mark-struck text {
+  fill: var(--ink-given);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.mark-link {
+  stroke: var(--hint-focus);
+  stroke-width: 2.5;
+}
+.mark-link.weak {
+  stroke-dasharray: 5 5;
+}
+.mark-struck rect {
+  fill: var(--bg-board);
+  stroke: var(--hint-eliminate);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+.mark-struck line {
+  stroke: var(--hint-eliminate);
+  stroke-width: 2.5;
+}
+
+/* 대각선 규칙. 숫자 아래로 가는 선을 깔아 칸의 배경 상태와 함께 보이게 한다. */
+.cell.down,
+.cell.up,
+.cell.cross {
+  --rule: color-mix(in srgb, var(--border-box) 42%, transparent);
+  --down: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.8px),
+    var(--rule) calc(50% - 0.8px) calc(50% + 0.8px),
+    transparent calc(50% + 0.8px)
+  );
+  --up: linear-gradient(
+    to bottom right,
+    transparent calc(50% - 0.8px),
+    var(--rule) calc(50% - 0.8px) calc(50% + 0.8px),
+    transparent calc(50% + 0.8px)
+  );
+}
+.cell.down {
+  background-image: var(--down);
+}
+.cell.up {
+  background-image: var(--up);
+}
+.cell.cross {
+  background-image: var(--down), var(--up);
+}
+
+.cage {
+  fill: none;
+  stroke: var(--border-box);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 2.5;
+}
+.cage.active {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+.cages rect {
+  fill: var(--bg-board);
+}
+.cages text {
+  fill: var(--ink-given);
+  font-family: var(--font-ui);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.static-slot {
+  width: 100%;
+}
+.board.static {
+  touch-action: auto;
+}
+.board.static .cell {
+  cursor: default;
+}

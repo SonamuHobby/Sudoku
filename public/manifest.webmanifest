@@ -1,0 +1,12 @@
+{
+  "name": "소나무 스도쿠",
+  "short_name": "소나무 스도쿠",
+  "description": "막히는 구간을 스스로 넘고, 한 판의 풀이가 나이테로 남는 스도쿠",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17392F",
+  "theme_color": "#17392F",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

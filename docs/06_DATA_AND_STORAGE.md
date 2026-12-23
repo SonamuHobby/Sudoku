@@ -2,162 +2,189 @@
 
 ---
 
-## 1. Dual Persistence 아키텍처
+## 1. 저장소는 하나만 둡니다
 
-Windows 데스크톱 앱(`Tauri 2`)으로서의 견고한 파일 영속성과, 웹 브라우저·`Playwright` 자동화 환경에서의 빠른 실행·검증을 동시에 달성하기 위해 **`ISudokuRepository` 단일 인터페이스 아래 두 개의 저장소 어댑터**를 둡니다.
+웹과 Windows(Tauri 2 WebView2) 모두 **IndexedDB `sonamu_sudoku_v1`** 하나를 사용합니다. 화면은 `ISudokuRepository`만 호출하고, 단위 테스트는 같은 계약의 메모리 구현을 사용합니다.
 
-- **Tauri 네이티브 런타임 (`isTauri() === true`)**: `@tauri-apps/plugin-sql`을 통해 앱 전용 데이터 경로(`%APPDATA%/com.sonamuhobby.sudoku/sonamu_sudoku.db`)의 **SQLite** 데이터베이스에 저장합니다 (`WAL` 저널 모드 활성화).
-- **웹 브라우저 / E2E 테스트 런타임 (`isTauri() === false`)**: 브라우저 표준 **IndexedDB**(`sonamu_sudoku_v1`)에 동일한 엔티티 구조로 저장합니다.
+- **이유** — WebView2는 IndexedDB를 앱 데이터 폴더에 영구 저장합니다. SQLite를 함께 두면 저장 코드, 마이그레이션, 장애 시험이 모두 두 벌이 됩니다. SQL 플러그인은 여러 문장을 한 연결의 트랜잭션으로 묶는 것도 보장하지 않아 Rust 코드가 추가로 필요합니다. 이 게임의 데이터 규모와 조회 방식에서는 그 비용을 들일 이유가 없습니다.
+- **Windows 주의점** — IndexedDB는 웹 출처에 묶입니다. Tauri의 앱 식별자와 `useHttpsScheme` 값은 첫 배포 전에 확정하고 이후 바꾸지 않습니다. 바꾸면 기존 기록이 보이지 않습니다. 식별자는 `com.sonamuhobby.sudoku`, `useHttpsScheme`은 `true`로 정했습니다(출처 `https://tauri.localhost`). 웹과 같은 https 보안 문맥에서 동작하며, https에서 막히는 http 외부 자원은 쓰지 않습니다.
+- **웹 주의점** — 첫 판을 완주한 뒤 `navigator.storage.persist()`를 요청합니다. 사용자가 사이트 데이터를 지우면 기록도 사라진다는 점을 설정의 백업 항목에서 안내합니다.
+- 웹과 Windows 기록은 서로 다른 저장소에 있습니다. 옮기거나 합칠 때는 JSON 백업을 사용합니다.
 
-```typescript
-export interface ISudokuRepository {
-  init(): Promise<void>;
+### 1.1 저장소 계약
 
-  // 진행 중 세션 (즉시 자동 저장 & 이어하기)
-  loadActiveSession(): Promise<ActiveSessionRecord | null>;
-  saveActiveSession(session: ActiveSessionRecord): Promise<void>;
-  clearActiveSession(): Promise<void>;
+계약의 원본은 [repository.ts](../src/storage/repository.ts)의 `ISudokuRepository`입니다. 아래는 묶음별 메서드이고, 인자와 주의점은 소스의 주석을 따릅니다.
 
-  // 프리페치 퍼즐 캐시 풀
-  takeCachedPuzzle(mode: GameMode, difficulty: Difficulty): Promise<CachedPuzzleRecord | null>;
-  putCachedPuzzle(puzzle: CachedPuzzleRecord): Promise<void>;
-  countCachedPuzzles(mode: GameMode, difficulty: Difficulty): Promise<number>;
+| 묶음 | 메서드 |
+| :--- | :--- |
+| 준비 | `init` |
+| 판 | `listActiveSessions`, `loadSession`(입력 기록 포함), `startGame`, `saveTurn`, `finishGame` |
+| 문제 | `takeReservedPuzzle`, `peekReservedPuzzle`, `putReservedPuzzle`, `getDailyPuzzle`, `putDailyPuzzle`, `listPlayedPuzzles` |
+| 기록 | `getRings`, `getRecentResults`, `getStatsSummary`, `getDailyMonthRecords`, `listDailyRecords`, `getAchievements` |
+| 숲길과 연습 | `getTrail`, `completeLesson`, `recordPractice`, `getPracticeSummary` |
+| 설정과 백업 | `loadSettings`, `saveSettings`, `exportBackupBundle`, `importBackupBundle` |
 
-  // 완주 기록, 일일 도전, 통계 및 업적
-  recordCompletedGame(record: CompletedGameRecord): Promise<void>;
-  getStatsSummary(mode?: GameMode): Promise<StatsSummary>;
-  getDailyMonthRecords(yearMonth: string): Promise<DailyChallengeRecord[]>;
-  getAchievements(): Promise<AchievementRecord[]>;
-  upsertAchievement(record: AchievementRecord): Promise<void>;
+`SessionChange`에는 `sessionId, expectedRevision, revision, snapshot, progress, events, updatedAt`을 포함합니다. `progress`는 경과 시간, 실수, 도움, 메모 사용 여부입니다. 저장 버전은 쓰기마다 증가하고 힌트 요청의 보드 버전은 보드가 바뀔 때만 증가합니다. 같은 판에 대한 오래된 쓰기는 충돌로 보고 기존 데이터를 보존합니다.
 
-  // 사용자 환경 설정 및 백업
-  loadSettings(): Promise<PersistedSettings | null>;
-  saveSettings(settings: PersistedSettings): Promise<void>;
-  exportBackupBundle(): Promise<SudokuBackupBundleV1>;
-  importBackupBundle(bundle: unknown): Promise<void>;
+## 2. 저장 구조 v1
+
+| 저장소 | 키 | 색인 | 도입 | 내용 |
+| :--- | :--- | :--- | :---: | :--- |
+| `games` | `id` | `activeSlot`(유일), `[mode, difficulty, status, endedAt]`, `endedAt`, `[mode, difficulty, startedAt, puzzleId]` | P2 | 판의 상태와 결과 |
+| `events` | `[gameId, seq]` | 없음 | P2 | 시간순 입력 기록 |
+| `settings` | `'default'` | 없음 | P2 | 테마, 보조 기능, 음량 |
+| `puzzles` | `key` | 없음 | P3 | `reserve:<난이도>` 예비 문제 1개씩, 일일 문제는 전체 시드 |
+| `dailies` | `[date, track]` | `date` | P5 | 일일 도전 최고 기록 |
+| `achievements` | `code` | 없음 | P5 | 업적 해금 시각 |
+| `trail` | `technique` | 없음 | P6 | 숲길 정거장별 진행 |
+| `practice` | `id` | `[technique, completedAt]` | P6 | 한 수 연습 결과 |
+
+`activeSlot`은 진행 중인 판에만 두고 끝나면 속성을 삭제합니다. IndexedDB는 색인 속성이 없는 레코드를 색인에 넣지 않으므로 슬롯마다 진행 중인 판이 하나임을 저장소가 보장합니다. 구조를 바꿀 때는 DB 버전을 올리고 `onupgradeneeded`에서 순서대로 옮깁니다. 지금 버전은 2입니다.
+
+- 판 1,000개를 빠르게 읽도록 `rating.path`는 DB 안에서만 JSON 글로 저장하고, 판을 읽을 때 되돌립니다. 계약의 타입은 그대로입니다.
+- 버전 1에서 올라온 판의 도장·옹이·업적은 첫 실행 때 저장된 입력 기록으로 채웁니다. 끝내지 못하면 `settings`의 `backfill` 표시가 남아 다음 실행에서 이어 갑니다. 분석할 수 없는 판은 나이테를 유지하고 옹이를 비웁니다.
+
+```ts
+type Difficulty = 'easy' | 'medium' | 'hard' | 'expert' | 'master'
+type GameMode = 'classic' | 'daily' | 'weekly' | 'monthly' | 'trail' | 'custom' | 'diagonal' | 'killer'
+
+interface GameRecord {
+  id: string
+  activeSlot?: string          // 진행 중일 때만. 예: 'classic', 'daily:2026-12-23:standard'
+  status: 'active' | 'completed' | 'abandoned'
+  revision: number
+  puzzleId: string
+  generatorVersion: string
+  seed?: string
+  mode: GameMode
+  difficulty: Difficulty
+  dailyDate?: string
+  track?: 'standard' | 'easy' | 'week' | 'month'
+  technique?: TechniqueCode    // 숲길일 때 정거장 기법
+  trailStep?: 'board1' | 'board2' | 'gate'
+  givens: string               // 81자, 0은 빈칸
+  variant?: VariantPayload
+  rating: { version: string; maxTier: 1 | 2 | 3 | 4 | 5; knots: number; path: SolveStep[] }
+  snapshot: Snapshot
+  elapsedMs: number
+  mistakes: number
+  hintsUsed: number
+  directReveals: number        // 0 이상 hintsUsed 이하
+  usedNotes: boolean
+  theme: ThemeId
+  startedAt: string
+  updatedAt: string
+  endedAt?: string             // status가 active가 아니면 필수
+  result?: GameResult          // 완주한 판에만
+}
+
+interface GameResult {
+  seals: { noHint: boolean; noMistake: boolean; beatMyPace: boolean | null } // null은 비교할 기록 부족
+  knots: { fromMs: number; toMs: number; cell: number; digit: number; assisted: boolean; index: number }[] // index는 몇 번째로 놓은 칸인지
+  ring: number[]               // 빈칸 수만큼의 결 굴곡값. 계산은 엔진 명세 7장
 }
 ```
 
----
+### 2.1 필드 의미
 
-## 2. SQLite 스키마 정의 및 마이그레이션 (`src/storage/migrations.ts`)
+- `id`는 시도마다 새로 만든 세션 ID입니다. `puzzleId`는 같은 문제를 식별합니다. 슬롯은 일반 게임은 `classic`, 도전은 `daily:<기간의 첫날>:<트랙>`, 숲길은 `trail`입니다. 나머지는 모드명입니다. 같은 판 다시 풀기는 새 시도로 남깁니다.
+- `rating`에는 채점 버전, 최고 기법 등급, 예상 옹이 수와 추천 경로 재생에 필요한 정보를 둡니다. P2 고정 문제는 검증한 판정 데이터를 번들에 넣습니다.
+- `snapshot`은 형식 버전, 현재 값, 사용자 메모, 소거 근거, 보드 버전, 열린 힌트 ID·단계, 입력 모드와 체크포인트를 담습니다. 해답은 저장하지 않고 로드 시 초기값·변형 제약에서 다시 구해 유일해를 확인합니다. 사용자 메모는 길이 81이며 각 항목은 0~511, 초기 숫자는 불변입니다.
+- `events`는 시간순 변경과 힌트 열람·적용, Undo/Redo, 체크포인트 복귀를 `elapsedMs`와 함께 누적합니다. 순번은 1부터 연속입니다. 시작 상태와 이벤트를 재생해 Undo/Redo 스택을 구성합니다. 재생 결과와 스냅샷이 다르면 원본을 보존하고 복구 안내를 제공합니다.
+- `result`는 완주할 때 이벤트를 한 번 재생해 계산하고 함께 저장합니다. P2는 `ring`만 저장하며, P4에서 옹이와 도장을 추가할 때 이전 완주 기록은 저장된 이벤트로 채웁니다. 홈의 나무는 이 값만 읽으므로 과거 이벤트를 다시 재생하지 않습니다.
+- 시각은 UTC ISO 문자열, 일일 문제 날짜는 시작할 때 고정한 현지 달력 날짜입니다. 완료 당시 현지 날짜도 완주 이벤트에 기록합니다. 기기 시간대 변경으로 과거 결과를 다시 판정하지 않습니다.
 
-앱 부팅 시 `schema_migrations` 테이블을 확인하여 트랜잭션 단위로 순차 마이그레이션을 적용합니다.
+## 3. 자동 저장과 실패 처리
 
-```sql
--- 마이그레이션 버전 추적
-CREATE TABLE IF NOT EXISTS schema_migrations (
-  version INTEGER PRIMARY KEY,
-  applied_at TEXT NOT NULL
-);
+1. 입력, 메모, Undo/Redo, 힌트 단계, 일시정지마다 즉시 직렬 큐에 넣습니다. 진행 중 10초마다 경과 시간도 저장합니다. 처리 중인 요청 뒤에 쌓인 입력은 한 번의 쓰기로 합칩니다. 성공 표시는 띄우지 않고, 실패했을 때만 저장되지 않았음을 알립니다. 실패한 요청을 보존하고 재시도하며 실패한 Promise 때문에 후속 작업이 사라지지 않게 합니다.
+2. 스냅샷과 해당 이벤트는 한 트랜잭션으로 씁니다. 작업은 이전 revision과 활성 상태가 일치할 때만 허용합니다. 같은 변경의 재전송은 이미 저장한 결과와 일치할 때만 성공으로 처리합니다. 두 창에서 같은 판을 열어 쓰기가 충돌하면 뒤늦게 저장한 창을 읽기 전용으로 전환하고 다시 불러오기를 제공합니다.
+3. `startGame`은 같은 슬롯 교체에 동의한 경우에만 이전 세션을 포기 처리하고 새 세션을 만듭니다. **아무 입력도 하지 않은 새 판은 기존 진행 판을 덮어쓰지 않습니다.** `finishGame`은 마지막 입력, 완주 시간, `result`, 세션 상태 전환, 일일 기록, 숲길 진행과 업적 갱신을 한 트랜잭션으로 처리합니다. 완료된 ID에 재요청해도 중복 집계하지 않습니다.
+4. 관련 저장소 전체를 하나의 readwrite 트랜잭션에 포함하고 요청 성공이 아니라 트랜잭션 완료 이벤트를 기다립니다.
+5. Tauri 정상 종료 요청은 쓰기 완료까지 보류하고 실패 시 재시도 또는 저장하지 않고 종료할지 안내합니다. 웹은 숨김 전환 시 즉시 저장을 요청하되 강제 새로고침·프로세스 종료 후에는 마지막 커밋까지만 보장합니다. 시작 시 DB 오류를 빈 게임으로 간주하지 않습니다.
+6. P7 백업에는 `schemaVersion`, 게임과 이벤트, 일일 기록, 업적, 숲길, 설정, 연습 결과를 넣습니다. 예비 문제는 제외합니다. 가져오기 전 구조·크기·참조·날짜·마스크·초기값·이벤트 재생·유일해를 검사합니다. 진행 중 쓰기를 마치고 기존 데이터를 JSON 파일로 내보내 보관한 뒤 한 트랜잭션으로 교체합니다. 실패 시 기존 데이터를 유지하고 원인과 다음 조치를 표시합니다. 손상된 판이 있으면 내보낼 수는 있지만 다시 가져올 수 없으므로 내보낸 자리에서 알립니다. 백업에 설정이 없으면 기본값으로 돌아갑니다.
 
--- 1. 현재 진행 중인 단일 활성 게임 세션 (id = 'current' 고정 슬롯)
-CREATE TABLE IF NOT EXISTS active_session (
-  id TEXT PRIMARY KEY CHECK (id = 'current'),
-  puzzle_id TEXT NOT NULL,
-  seed TEXT NOT NULL,
-  mode TEXT NOT NULL,                 -- 'classic' | 'daily' | 'custom' | 'diagonal' | 'killer'
-  difficulty TEXT NOT NULL,           -- 'easy' | 'medium' | 'hard' | 'expert' | 'master'
-  daily_date TEXT,                    -- 'YYYY-MM-DD' (daily 모드일 때만 값 존재)
-  givens TEXT NOT NULL,               -- 81자 숫자 문자열 ('0' = 빈칸)
-  solution_hash TEXT NOT NULL,        -- SHA-256 / FNV 해시 (평문 노출 최소화 및 무결성 대조)
-  values_str TEXT NOT NULL,           -- 현재 보드 81자 상태
-  notes_json TEXT NOT NULL,           -- 길이 81의 9-bit 정수 배열 JSON
-  variant_payload_json TEXT,          -- Killer 케이지 등 변형 규칙 메타데이터
-  elapsed_sec INTEGER NOT NULL DEFAULT 0,
-  mistakes INTEGER NOT NULL DEFAULT 0,
-  hints_used INTEGER NOT NULL DEFAULT 0,
-  direct_reveals_used INTEGER NOT NULL DEFAULT 0, -- 4단계 직접 공개 횟수 별도 기록
-  history_json TEXT NOT NULL,         -- Undo/Redo BoardDelta 스택 및 북마크
-  updated_at TEXT NOT NULL
-);
+### 3.1 다른 PC와 기록 합치기
 
--- 2. 완주 게임 이력 (통계 산출의 원본 원장)
-CREATE TABLE IF NOT EXISTS game_records (
-  id TEXT PRIMARY KEY,
-  puzzle_id TEXT NOT NULL,
-  seed TEXT NOT NULL,
-  mode TEXT NOT NULL,
-  difficulty TEXT NOT NULL,
-  daily_date TEXT,
-  elapsed_sec INTEGER NOT NULL,
-  mistakes INTEGER NOT NULL,
-  hints_used INTEGER NOT NULL,        -- 0이면 순수 무힌트 완주(Pure Solve)
-  direct_reveals_used INTEGER NOT NULL,
-  used_notes INTEGER NOT NULL,        -- 0 또는 1 (무메모 클리어 업적 판정용)
-  score INTEGER NOT NULL,
-  completed_at TEXT NOT NULL
-);
+- 판은 ID로 합칩니다. 같은 판이 양쪽에 있으면 완주한 쪽을 쓰고, 둘 다 끝나지 않았으면 더 많이 진행한 쪽(`boardRevision`)을 씁니다. 진행이 같으면 그만둔 쪽, 나중에 저장한 쪽 순입니다. 시각을 먼저 보면 옛 상태에서 한 수만 두어도 다른 PC에서 더 푼 것이 사라집니다. 입력 기록은 섞지 않습니다.
+- 같은 자리에서 서로 다른 판이 진행 중이면 나중에 푼 판만 이어지고 다른 판은 그만둔 판이 됩니다. 합치기 전에 그 수를 알립니다.
+- 도전 기록은 두 값을 더하지 않고 합친 뒤의 완주한 판으로 다시 계산합니다. 솔방울과 칭호는 원래 완주한 판에서 계산하므로 저절로 합쳐집니다. 업적은 먼저 얻은 날짜를 남기고, 합쳐서 새로 채운 것도 얻습니다.
+- 설정은 지금 PC의 것을 유지합니다. 정해 둔 이름이 서로 다르면 다른 이름의 기록이라고 알립니다. 이름은 구분하는 데만 쓰며 로그인이 아닙니다.
 
-CREATE INDEX IF NOT EXISTS idx_game_records_mode_diff
-  ON game_records(mode, difficulty, hints_used, elapsed_sec);
+### 3.2 구글 계정에 저장하기
 
--- 3. 일일 도전 달성 현황 (날짜별 최단 기록 및 무힌트 달성 여부)
-CREATE TABLE IF NOT EXISTS daily_challenges (
-  daily_date TEXT PRIMARY KEY,        -- 'YYYY-MM-DD' (현지 달력 기준)
-  difficulty TEXT NOT NULL,
-  seed TEXT NOT NULL,
-  best_elapsed_sec INTEGER NOT NULL,
-  pure_no_hint INTEGER NOT NULL,      -- 1 = 무힌트 클리어 달성
-  completed_at TEXT NOT NULL
-);
+구글 드라이브의 앱 전용 공간(`appDataFolder`)에 기록 파일을 둡니다. 이 공간은 이 앱만 볼 수 있고, 앱은 사용자의 다른 파일을 볼 수 없습니다. 게임 자체는 올리지 않습니다. 게임을 만드는 쪽의 준비는 [구글 로그인 준비](10_GOOGLE_LOGIN_SETUP.md)에 있습니다.
 
--- 4. 즉시 시작용 백그라운드 프리페치 퍼즐 풀
-CREATE TABLE IF NOT EXISTS puzzle_pool (
-  id TEXT PRIMARY KEY,
-  seed TEXT NOT NULL,
-  mode TEXT NOT NULL,
-  difficulty TEXT NOT NULL,
-  givens TEXT NOT NULL,
-  max_technique TEXT NOT NULL,
-  logic_score INTEGER NOT NULL,
-  variant_payload_json TEXT,
-  created_at TEXT NOT NULL
-);
+**로그인**
 
-CREATE INDEX IF NOT EXISTS idx_puzzle_pool_lookup
-  ON puzzle_pool(mode, difficulty, created_at);
+- 첫 화면의 `구글로 로그인`을 누르면 기본 브라우저가 열립니다. 계정을 고르면 묻지 않고 기록을 가져옵니다.
+- 이 PC에 로그인하지 않고 푼 기록이 있고 계정에도 기록이 있을 때만 묻습니다. 합치거나, 이 PC의 기록을 지우고 계정 기록만 쓰거나, 로그인을 취소합니다. 입력이 없는 판은 기록으로 치지 않습니다.
+- 계정이 비어 있으면 이 PC의 기록이 그대로 계정에 저장됩니다.
+- 로그인이 풀리면 같은 계정으로 다시 로그인해 이어 갑니다. 다른 계정을 고르면 받지 않고 먼저 로그아웃하도록 안내합니다.
 
--- 5. 업적 달성 상태
-CREATE TABLE IF NOT EXISTS achievements (
-  code TEXT PRIMARY KEY,
-  progress INTEGER NOT NULL DEFAULT 0,
-  target INTEGER NOT NULL,
-  unlocked_at TEXT
-);
+**저장**
 
--- 6. 사용자 설정 (단일 행 id = 'default')
-CREATE TABLE IF NOT EXISTS user_settings (
-  id TEXT PRIMARY KEY CHECK (id = 'default'),
-  payload_json TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
-```
+- 바뀐 것은 푸는 동안에도 30초 안에 올립니다. 창을 켜 둔 채 자리를 떠나도 다른 자리에서 이어집니다. 창을 벗어날 때, 판에서 나올 때, 완주했을 때, 닫을 때는 바로 올립니다. 닫을 때는 창을 먼저 숨기고 10초까지 기다리며, 다 올리지 못하면 다음에 켤 때 올립니다.
+- 켤 때, 창으로 돌아올 때, 인터넷이 이어졌을 때, 창을 보고 있으면 5분마다 다른 자리에서 푼 기록을 가져옵니다.
+- 열어 둔 판을 다른 자리에서 더 풀었으면 그 내용으로 바꾸고 알립니다. 합치면 열어 둔 판이 그만둔 판이 되는 때에는 그 판에서 나올 때까지 미룹니다.
+- 이름은 마지막으로 바꾼 것을 모든 PC에서 씁니다. 테마 같은 설정은 파일에 들어가지만 다른 PC에 적용하지 않습니다.
+- 인터넷이 없으면 이 PC에 모아 두고 계정 단추에만 표시합니다. 로그인이 풀리거나 저장 공간이 가득 차면 첫 화면에서도 알립니다.
 
----
+**로그아웃**
 
-## 3. 실시간 자동 저장 및 쓰기 안전 정책
+- 계정에 모두 저장한 뒤 이 PC의 기록과 이름을 비웁니다. 다른 사람이 로그인해도 기록이 섞이지 않습니다. 테마 같은 설정은 남습니다.
+- 저장하지 못했으면 로그아웃하지 않고 알립니다. 그래도 로그아웃하려면 기록을 이 PC에 남겨야 합니다.
+- 이 PC의 로그인 정보만 지웁니다. 구글에서 허용을 거두면 다른 PC의 로그인까지 풀리므로 앱이 대신 거두지 않습니다.
 
-1. **지연 없는 직렬화 큐 (Write-Through Serial Queue)**
-   - `setTimeout` 디바운스 대기 중 사용자가 창을 닫아 마지막 입력이 유실되는 일이 없도록, 매 보드 액션마다 즉시 저장 큐에 밀어 넣고 직렬 Promise 체인으로 순서 역전 없이 기록합니다.
-2. **해답 재계산 및 무결성 검증 (`solution_hash`)**
-   - 디스크나 IndexedDB에 정답 문자열을 평문으로 남기지 않고도 `ExactSolver.solve(givens)`가 `1ms` 이내에 유일해를 재계산할 수 있으므로, 저장소에는 `solution_hash`만 보관하고 로드 시 해시를 대조해 손상된 세션을 감지합니다.
-3. **JSON 백업 내보내기 / 가져오기 안전장치 (`P2`)**
-   - 가져오기(`importBackupBundle`) 실행 시 **① JSON 파싱 → ② `schemaVersion === 1` 및 모든 필수 필드·81자 포맷 스키마 선검증 → ③ 현재 데이터를 메모리/임시 테이블에 자동 백업 → ④ 단일 트랜잭션 교체** 순서로 수행합니다. 검증이나 쓰기 중 한 단계라도 실패하면 기존 데이터를 100% 그대로 유지하고 한국어 오류 원인을 안내합니다.
+**파일**
 
----
+- PC마다 `sonamu-sudoku-<PC 번호>.json.gz` 하나에만 씁니다. 두 PC가 같은 파일을 고치지 않아 서로 덮어쓰지 않습니다. 내용은 백업과 같고 gzip으로 줄입니다. 1,000판이 약 0.35MB입니다.
+- 모든 파일을 읽어 3.1의 규칙으로 합칩니다. 같은 계정이면 같은 사람의 기록으로 봅니다. 내용이 그대로인 파일(`md5Checksum`)은 다시 읽지 않습니다. 읽은 파일은 백업을 가져올 때와 똑같이 검사하고, 손상된 파일은 건너뜁니다.
+- 파일은 끝까지 올라가야 바뀝니다. 도중에 끊기면 전에 올린 것이 그대로 남습니다.
+- 가져와서 합치기만 한 PC는 올리지 않습니다. 두 PC가 끝없이 주고받는 것을 막습니다.
+- 이 PC의 파일도 처음에는 읽어서 합칩니다. 읽지 못했거나 더 새로운 버전의 앱이 쓴 파일이면 덮어쓰지 않습니다. 사용자가 구글에서 지웠으면 다시 올립니다.
+- 로그인한 동안 백업으로 바꾸면 계정에 저장된 기록이 다시 합쳐진다고 알립니다.
 
-## 4. 기본 업적(Achievements) 카탈로그
+## 4. 통계와 업적 판정
+
+- 플레이 횟수는 시작이 저장된 판 수, 완주율은 완료 ÷ (완료 + 포기)입니다. 진행 중인 판은 별도 표시합니다. 난이도·모드별로 완료한 판만 시간 집계에 씁니다. 최근 평균 시간은 해당 모드·난이도에서 최근 완료한 최대 10판의 산술평균입니다. 분모가 0이면 기록 없음으로 표시합니다.
+- 한 힌트를 처음 열었을 때 1회, 4단계를 성공적으로 적용한 경우 직접 적용 1회를 추가합니다. 교정, 후보 설명과 맞지 않는 칸이 있다는 마무리 안내도 도움입니다. 자동 메모를 포함해 메모를 한 번이라도 실제로 작성하면 `usedNotes=true`입니다. 스스로 찾는 판에서도 통계용 오답 입력은 집계하고 플레이 중에는 알리지 않습니다. Undo/Redo로 중복 집계하지 않습니다.
+- **내 기록 도장**은 같은 모드·난이도에서 이 판 이전에 완주한 최근 5판의 중앙값보다 빠르면 찍습니다. 이전 기록이 3판 미만이면 도장 대신 필요한 판 수를 표시합니다.
+- 일일 트랙마다 전체 최단 기록과 무힌트 최단 기록을 별도로 유지합니다. 같은 날짜에 두 트랙을 완료해도 달성 일수는 하루입니다. 해당 날짜에 완주한 경우만 연속 기록에 포함하고 지난 날짜 재도전은 달력에 별도 표시합니다. 자정을 넘겨 끝낸 판도 원래 날짜에 귀속합니다. 화면에는 이번 달 달성 일수를 먼저, 연속 일수를 보조로 표시하고 끊긴 기록을 강조하지 않습니다.
+- 주간·월간 도전도 `dailies`에 기간의 첫날과 트랙으로 저장합니다. 그 주나 달 안에 완주하면 제때 푼 것이고, 마지막 날 시작해 자정을 넘겨 끝내도 같습니다. 달성 일수와 연속 일수, `DAILY_*` 업적에는 넣지 않습니다. 백업을 가져올 때 날짜가 기간의 첫날이 아니거나 모드와 트랙이 맞지 않으면 거부합니다.
+- 무힌트율과 직접 적용률은 같은 모드·난이도의 최근 완료 10판 중 해당 판의 비율입니다. 기법별 연습은 최근 10회 중 도움 없이 첫 시도에 성공한 비율을 사용합니다. 표본 수를 함께 보여줍니다. 초기 추천 기준은 10판 중 9판 이상 무힌트면 다음 등급, 연습 5회 이상에서 성공률 60% 미만이면 해당 기법 복습입니다. 최고 등급에서는 승급을 권하지 않습니다.
+- 업적은 최초 충족 시 한 번만 해금합니다. 기법 포함 여부는 엔진의 표준 경로 기준입니다. 한 수 연습은 게임 횟수·업적·연속 기록·나이테에 합산하지 않습니다.
+- 숲길과 변형 판도 난이도 조건을 채우면 업적에 넣습니다. 가져온 문제는 `FIRST_STEP`에만 넣습니다. 쉬운 문제를 골라 넣어 채울 수 있기 때문입니다.
+- 관문을 힌트와 함께 완주하면 게임 기록에는 남지만 숲길 진행은 바꾸지 않습니다.
+
+### 4.1 솔방울과 칭호
+
+솔방울은 따로 저장하지 않고 완주한 판에서 언제나 다시 계산합니다. 그래서 이 기능이 생기기 전의 기록과 가져온 백업에도 그대로 적용됩니다.
+
+| 등급 | 완주 | 힌트 없이 | 실수 없이 |
+| :--- | :---: | :---: | :---: |
+| 초급 | 10 | +3 | +2 |
+| 중급 | 20 | +6 | +4 |
+| 상급 | 35 | +10 | +7 |
+| 전문가 | 60 | +18 | +12 |
+| 마스터 | 100 | +30 | +20 |
+
+- 오늘의 도전은 10개, 주간은 30개, 월간은 60개를 더 줍니다. 가져온 문제는 등급과 관계없이 5개입니다.
+- 틀린 숫자를 바로 알려 주는 판(`checked`)은 받을 솔방울에서 실수 한 번마다 10%씩, 많아도 절반까지 깎고 반올림합니다. 방식은 판을 시작할 때 저장하고 바꾸지 않습니다. 이 항목이 없는 이전 판은 깎지 않습니다.
+- 같은 문제(`puzzleId`)는 가장 많이 받은 한 번만 셉니다. 다시 풀어 더 잘 풀었으면 늘어난 만큼만 받습니다.
+- 칭호에 필요한 솔방울은 씨앗 0, 뿌리 30, 새싹 100, 떡잎 220, 묘목 400, 어린 소나무 700, 푸른 소나무 1,200, 곧은 소나무 2,000, 굳센 소나무 3,200, 큰 소나무 5,000, 노송 8,000, 천년송 12,000입니다. 이 수치는 실제 플레이로 보정하지 않았습니다.
+- 남은 판 수는 힌트를 쓰거나 실수해도 받는 수로(바로 알려 주기를 골랐으면 절반으로) 계산하므로, 안내한 판 수를 다 풀면 반드시 닿습니다.
+
+### 4.2 업적
 
 | 업적 코드 | 명칭 | 해금 조건 |
 | :--- | :--- | :--- |
 | `FIRST_STEP` | 첫 번째 한 판 | 난이도와 무관하게 첫 스도쿠 퍼즐 완주 |
 | `PURE_MIND_HARD` | 순수 논리의 힘 | **상급(Hard)** 이상 퍼즐을 힌트 0회·실수 0회로 완주 |
-| `MENTAL_MATH` | 머릿속의 격자 | 후보 메모를 한 번도 쓰지 않고(`used_notes = 0`) 중급 이상 퍼즐 완주 |
+| `MENTAL_MATH` | 머릿속의 격자 | 후보 메모를 한 번도 쓰지 않고(`usedNotes=false`) 중급 이상 퍼즐 완주 |
 | `SPEED_BREEZE` | 바람 같은 손끝 | 초급 퍼즐을 3분(`180초`) 이내에 무실수로 완주 |
 | `WING_TAMER` | 날개를 읽는 눈 | `X-Wing` 또는 `XY-Wing`이 포함된 전문가 퍼즐을 무힌트로 완주 |
 | `MASTER_SUMMIT` | 마스터의 경지 | **마스터(Master)** 난이도 퍼즐 첫 완주 |
-| `DAILY_STREAK_3` | 사흘의 습관 | 오늘의 스도쿠 3일 연속 완주 |
-| `DAILY_STREAK_7` | 일주일의 루틴 | 오늘의 스도쿠 7일 연속 완주 |
-| `DAILY_MONTH_15` | 보름달 스탬프 | 한 달 동안 오늘의 스도쿠 15회 이상 달성 |
-| `THEME_EXPLORER` | 네 가지 계절 | 4종 감성 테마에서 각각 최소 1판 이상 완주 |
+| `DAILY_STREAK_7` | 일주일의 루틴 | 오늘의 도전 7일 연속 완주 |
+| `DAILY_MONTH_15` | 보름달 스탬프 | 한 달 동안 오늘의 도전을 15일 이상 그날 완주. 두 트랙을 풀어도 하루로 셈 |
+| `TRAIL_HALF` | 숲의 한가운데 | 숲길 관문 6곳 통과 |
+| `TRAIL_END` | 숲을 지난 사람 | 숲길 관문 11곳 모두 통과 |

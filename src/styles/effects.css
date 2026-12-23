@@ -1,0 +1,57 @@
+/* 보드 연출. 시간과 모양은 docs/05 2장. transform과 opacity만 움직인다. */
+:root {
+  /* 스프링(강성 520, 감쇠 26, 질량 0.7)이 0.3초 동안 움직인 자리 */
+  --spring: linear(
+    0, 0.103, 0.319, 0.552, 0.751, 0.896, 0.987, 1.035, 1.052, 1.051, 1.042, 1.029, 1.017, 1.008,
+    1.002, 1
+  );
+}
+.board-effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ripple,
+.note-ghost {
+  position: absolute;
+  opacity: 0;
+}
+.ripple {
+  background: var(--accent);
+  animation: ripple 0.42s ease-out both;
+}
+.note-ghost {
+  animation: fade-out 0.11s ease-out;
+}
+@keyframes ripple {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  35% {
+    opacity: 0.38;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes ripple-fade {
+  from {
+    opacity: 0.38;
+  }
+}
+
+/* base.css의 움직임 줄이기 규칙보다 앞서야 물결이 사라지지 않고 짧은 페이드로 남는다. */
+[data-motion='reduced'] .board-effects .ripple {
+  animation: ripple-fade 0.12s linear !important;
+}
+[data-motion='reduced'] .board-effects .note-ghost {
+  animation: fade-out 0.12s linear !important;
+}

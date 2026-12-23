@@ -1,0 +1,278 @@
+.trail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.75fr);
+  grid-template-rows: auto 1fr;
+  gap: 12px 40px;
+}
+/* 숲길 */
+.trail .path-top {
+  grid-column: 1 / -1;
+}
+
+.trail-map {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, calc((100dvh - 130px) * 820 / 660));
+  aspect-ratio: 820 / 660;
+  container-type: inline-size;
+}
+.trail-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* 지나온 길은 이어진 선, 앞길은 점선이다. */
+.leg {
+  fill: none;
+  stroke: var(--forest-line);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 19;
+}
+.leg.walked {
+  stroke-width: 14;
+  stroke-dasharray: none;
+}
+.stop {
+  --mark: 12.2cqw;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+.stop.current {
+  --mark: 17cqw;
+}
+.stop button {
+  position: absolute;
+  top: calc(var(--mark) / -2);
+  display: grid;
+  justify-items: center;
+  border-radius: 14px;
+  transform: translateX(-50%);
+}
+.station-mark {
+  display: block;
+  width: var(--mark);
+  height: var(--mark);
+}
+.stop-name {
+  margin-top: calc(var(--mark) * -0.09);
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: var(--forest);
+  color: var(--on-forest-muted);
+  font-size: clamp(13px, 2.2cqw, 15px);
+}
+.stop.open .stop-name {
+  color: var(--on-forest);
+}
+.stop.current .stop-name {
+  margin-top: 2px;
+  font-weight: 700;
+}
+.stop button:hover .stop-name {
+  background: var(--forest-raised);
+}
+.stop button[aria-pressed='true'] .stop-name {
+  background: var(--on-forest);
+  color: var(--forest);
+}
+/* 지도에서는 모양으로 보이는 상태를 스크린리더에는 글로 전한다. */
+.stop-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 고른 정거장 */
+.spot {
+  align-self: center;
+}
+.spot h2 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.spot > p {
+  max-width: 28em;
+  margin-top: 8px;
+  color: var(--on-forest-muted);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.spot-steps {
+  margin-top: 14px;
+  border-bottom: 1px solid var(--forest-line);
+}
+.spot-steps li {
+  border-top: 1px solid var(--forest-line);
+}
+.spot-steps li > * {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 4px;
+}
+.spot-steps li > div {
+  color: var(--on-forest-muted);
+}
+.spot-steps button:hover {
+  background: var(--forest-raised);
+}
+.spot-steps button:hover .step-value,
+.spot-steps .upcoming .step-value {
+  color: var(--on-forest);
+}
+.spot-steps .upcoming {
+  font-weight: 650;
+}
+.step-mark {
+  display: grid;
+  place-items: center;
+}
+.step-mark:empty::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--on-forest-muted);
+  border-radius: 50%;
+}
+.upcoming .step-mark:empty::before {
+  border-color: var(--resin);
+  background: var(--resin);
+}
+.step-value {
+  color: var(--on-forest-muted);
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.spot .spot-note {
+  margin-top: 14px;
+  font-size: 15px;
+}
+.spot .spot-notice,
+.spot .ask {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--forest-deep);
+  color: var(--on-forest);
+  font-size: 15px;
+}
+.spot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* 좁은 화면에서는 같은 정거장을 세로로 이어진 목록으로 보여 준다. */
+@media (max-width: 1179px) {
+  .trail {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 12px 32px;
+  }
+  .trail-map {
+    align-self: start;
+    width: 100%;
+    aspect-ratio: auto;
+    container-type: normal;
+  }
+  .trail-map > svg {
+    display: none;
+  }
+  .stop,
+  .stop.current {
+    --mark: 48px;
+    position: relative;
+    left: auto;
+    top: auto;
+  }
+  .stop + .stop::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: -14px;
+    height: 28px;
+    border-left: 3px dotted var(--forest-line);
+  }
+  .stop.open + .stop.open::before {
+    left: 26px;
+    border-left: 7px solid var(--forest-line);
+  }
+  .stop button {
+    position: relative;
+    top: auto;
+    grid-template-columns: 48px 1fr;
+    justify-items: start;
+    align-items: center;
+    column-gap: 12px;
+    width: 100%;
+    min-height: 60px;
+    padding: 4px 6px;
+    transform: none;
+  }
+  .station-mark {
+    grid-row: 1 / 3;
+  }
+  .stop-name,
+  .stop.current .stop-name {
+    align-self: end;
+    margin: 0 0 0 -8px;
+    background: none;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .stop-status {
+    position: static;
+    align-self: start;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--on-forest-muted);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .stop button:hover {
+    background: var(--forest-raised);
+  }
+  .stop button:hover .stop-name {
+    background: none;
+  }
+  .stop button[aria-pressed='true'] {
+    background: var(--forest-deep);
+    box-shadow: inset 0 0 0 1.5px var(--on-forest-muted);
+  }
+  .stop button[aria-pressed='true'] .stop-name {
+    background: none;
+    color: var(--on-forest);
+  }
+}
+@media (max-width: 859px) {
+  .trail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 14px;
+  }
+  .spot {
+    grid-row: 2;
+    margin-bottom: 18px;
+    scroll-margin-top: 12px;
+  }
+  .spot h2 {
+    font-size: 28px;
+  }
+  .spot > p {
+    font-size: 16px;
+  }
+}

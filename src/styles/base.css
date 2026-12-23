@@ -1,0 +1,219 @@
+@font-face {
+  font-family: 'Sonamu Numerals';
+  src: url('../assets/fonts/maruburi-regular.subset.woff2') format('woff2');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'Sonamu Numerals';
+  src: url('../assets/fonts/maruburi-bold.subset.woff2') format('woff2');
+  font-weight: 700;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  min-height: 100%;
+}
+/* 솔숲 화면에 흰 스크롤바가 서지 않게 한다. 플레이와 설정은 테마의 밝기를 따른다. */
+html {
+  scrollbar-color: var(--forest-line) var(--forest);
+}
+html:has(.play),
+.play,
+.settings {
+  scrollbar-color: auto;
+}
+body {
+  margin: 0;
+  background: var(--forest);
+  color: var(--on-forest);
+  font: 400 16px/1.55 var(--font-ui);
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+}
+ol,
+ul {
+  list-style: none;
+}
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--resin);
+  color: var(--resin-ink);
+}
+
+/* 솔숲 화면(홈, 완주, 복구). 화면 전체를 채우는 main에 붙인다. */
+.forest {
+  min-height: 100dvh;
+  background: var(--forest);
+  color: var(--on-forest);
+}
+.forest :focus-visible {
+  outline-color: var(--on-forest);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font-weight: 650;
+  transition:
+    background 0.18s var(--ease),
+    transform 0.12s var(--ease);
+}
+.button:active {
+  transform: scale(0.98);
+}
+.button.main {
+  background: var(--resin);
+  color: var(--resin-ink);
+}
+.button.main:hover {
+  background: var(--resin-hover);
+}
+.button.sub {
+  box-shadow: inset 0 0 0 1.5px var(--forest-line);
+}
+.button.sub:hover {
+  background: var(--forest-raised);
+}
+
+/* 홈, 플레이, 완주가 아닌 화면의 여백. 넓은 창에서는 내용을 가운데에 모은다. */
+.sheet {
+  padding: 20px max(32px, calc((100% - 1216px) / 2)) 48px;
+}
+@media (max-width: 1179px) {
+  .sheet {
+    padding: 16px 24px 40px;
+  }
+}
+@media (max-width: 859px) {
+  .sheet {
+    padding: 12px 16px 32px;
+  }
+}
+/* 홈, 플레이, 완주가 아닌 화면의 맨 윗줄. PageTop.tsx */
+.path-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+}
+.path-top h1 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.path-top h1:focus {
+  outline: none;
+}
+.path-top p {
+  color: var(--on-forest-muted);
+}
+.path-top .button.sub {
+  padding: 0 18px 0 12px;
+}
+.path-top .quiet {
+  margin-left: auto;
+  padding: 0 12px;
+  color: var(--on-forest-muted);
+  font-weight: 550;
+}
+.path-top .quiet:hover {
+  background: var(--forest-raised);
+  color: var(--on-forest);
+}
+@media (max-width: 859px) {
+  .path-top {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .path-top p {
+    order: 1;
+    flex-basis: 100%;
+    font-size: 14px;
+  }
+}
+
+.icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.recovery {
+  display: grid;
+  place-content: center;
+  gap: 16px;
+  padding: 24px;
+}
+.recovery h1 {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.recovery p {
+  max-width: 34em;
+  color: var(--on-forest-muted);
+}
+.recovery .button {
+  justify-self: start;
+}
+
+/* 시스템 설정과 앱 설정을 합쳐 useReducedMotion이 표시한다. */
+[data-motion='reduced'] *,
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.01ms !important;
+}

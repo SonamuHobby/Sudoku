@@ -1,0 +1,520 @@
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(400px, 0.92fr);
+  height: 100dvh;
+  min-height: 620px;
+  overflow: hidden;
+}
+
+/* 왼쪽: 나무 단면 */
+.log {
+  position: relative;
+}
+.log .tree {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(118dvh, 80vw, 1010px);
+  aspect-ratio: 1;
+  transform: translate(calc(-50% - 11% * var(--size, 0)), -49%);
+  overflow: visible;
+}
+.tree[role='slider'] {
+  cursor: pointer;
+}
+/* 화면 밖까지 이어지는 그림이라 테두리 대신 고른 줄과 글에 초점을 표시한다. */
+.tree:focus-visible {
+  outline: none;
+}
+.tree:focus-visible ~ .tally {
+  outline: 3px solid var(--on-forest);
+  outline-offset: 2px;
+}
+.ring-selected {
+  stroke: #b4371b;
+  stroke-width: 3.4;
+  pointer-events: none;
+}
+.tally {
+  position: absolute;
+  left: 32px;
+  bottom: 26px;
+  display: grid;
+  align-items: center;
+  width: 320px;
+  padding: 10px 18px 14px;
+  border-radius: 14px;
+  background: var(--forest-deep);
+}
+/* 칭호와 고른 판을 같은 자리에 겹쳐, 줄을 가리킬 때마다 상자 크기가 바뀌지 않게 한다. */
+.tally > * {
+  grid-area: 1 / 1;
+}
+/* 숨겨도 Tab으로 칭호까지 갈 수 있게 투명하게만 한다. */
+.picking-ring .tally-growth {
+  opacity: 0;
+  pointer-events: none;
+}
+.tally button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+}
+.tally small {
+  margin-right: 4px;
+  color: var(--on-forest-muted);
+  font-size: 14px;
+}
+.tally button strong {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 44px;
+}
+.tally-more {
+  color: var(--on-forest-muted);
+  font-size: 14px;
+  text-underline-offset: 4px;
+}
+.tally button:hover .tally-more {
+  color: var(--on-forest);
+  text-decoration: underline;
+}
+.tally-growth p {
+  margin-top: 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+.tally-growth p span {
+  display: block;
+  color: var(--on-forest-muted);
+}
+.tally-growth .tally-year {
+  margin-top: 6px;
+  color: var(--on-forest-muted);
+  font-size: 13px;
+}
+.tally-ring {
+  pointer-events: none;
+}
+.tally-ring strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 650;
+}
+.tally-ring span {
+  color: var(--on-forest-muted);
+  font-size: 14px;
+}
+
+/* 오른쪽: 할 일 */
+.side {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 14px;
+  padding: 18px 44px 14px 20px;
+  overflow-y: auto;
+}
+.home-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--font-num);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.home-top nav,
+.home-more {
+  display: flex;
+  gap: 4px;
+  margin-right: -12px;
+}
+.home-top nav button,
+.home-more button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--on-forest-muted);
+}
+.home-top nav .sign-in {
+  margin-left: 6px;
+  padding: 0 16px;
+  background: var(--forest-raised);
+  color: var(--on-forest);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.home-top nav .sign-in:not([aria-disabled='true']):hover {
+  background: var(--forest-line);
+}
+.home-top nav .sign-in[aria-disabled='true'] {
+  background: var(--forest-raised);
+  color: var(--on-forest-muted);
+  cursor: default;
+}
+.account span {
+  display: grid;
+  max-width: 132px;
+  line-height: 1.25;
+  text-align: left;
+}
+.account strong {
+  overflow: hidden;
+  color: var(--on-forest);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account small {
+  font-size: 13px;
+}
+.home-top nav button:hover,
+.home-more button:hover {
+  background: var(--forest-raised);
+  color: var(--on-forest);
+}
+.home-more {
+  margin: -10px -12px 0;
+}
+.home-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+}
+
+/* 물어보거나 알리는 자리 */
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--forest-deep);
+}
+.ask p,
+.ask h2 {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+.ask p + .button {
+  margin-top: 4px;
+}
+.ask .button + .button {
+  margin-top: 4px;
+}
+.ask dl {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 0;
+}
+.ask-detail,
+.ask dt {
+  color: var(--on-forest-muted);
+}
+.ask h2 {
+  font-size: 19px;
+  font-weight: 650;
+}
+p.ask {
+  display: block;
+}
+
+.resume {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: var(--resin);
+  color: var(--resin-ink);
+  white-space: normal;
+  transition: background 0.18s var(--ease);
+}
+.resume:hover {
+  background: var(--resin-hover);
+}
+.resume strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.resume strong + span {
+  font-size: 15px;
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  width: 60px;
+}
+.mini i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: linear-gradient(to top, var(--resin-ink) var(--filled), #d9982e var(--filled));
+}
+
+/* 한 줄로 된 할 일. 줄 전체를 누를 수 있다. */
+.lines-title,
+.new-game h2 {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.lines-title {
+  margin-bottom: 6px;
+}
+.lines-title span {
+  margin-left: 6px;
+  color: var(--on-forest-muted);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 0;
+  border-top: 1px solid var(--forest-line);
+  white-space: normal;
+}
+.line strong {
+  font-weight: 600;
+}
+.line-detail {
+  color: var(--on-forest-muted);
+  font-variant-numeric: tabular-nums;
+}
+.line-go {
+  font-weight: 600;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+.line:hover .line-go {
+  text-decoration: underline;
+}
+.trail-line {
+  row-gap: 12px;
+}
+.trail-line strong {
+  font-size: 19px;
+  font-weight: 650;
+}
+.steps {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 5px;
+}
+.steps i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--forest-line);
+}
+.steps .passed {
+  background: var(--on-forest-muted);
+}
+.steps .here {
+  background: var(--resin);
+}
+
+.new-game {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 18px;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--forest-line);
+}
+.new-game-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+.kinds {
+  display: flex;
+}
+.kinds button {
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: 10px;
+  color: var(--on-forest-muted);
+}
+.kinds button:hover {
+  color: var(--on-forest);
+}
+.kinds button[aria-pressed='true'] {
+  background: var(--forest-raised);
+  color: var(--on-forest);
+  font-weight: 650;
+}
+.new-game-text {
+  /* 난이도를 바꿔도 아래 단추가 움직이지 않도록 두 줄을 확보한다. */
+  grid-column: 1 / -1;
+  min-height: 3.1em;
+  color: var(--on-forest-muted);
+  text-wrap: pretty;
+}
+.grades {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin-top: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--forest-deep);
+}
+.grades button {
+  min-height: 44px;
+  border-radius: 9px;
+  color: var(--on-forest-muted);
+  font-weight: 550;
+  text-align: center;
+}
+.grades button:hover {
+  color: var(--on-forest);
+}
+.grades button[aria-pressed='true'] {
+  background: var(--on-forest);
+  color: var(--forest);
+  font-weight: 700;
+}
+.way {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 16px;
+  align-items: center;
+  margin-top: 6px;
+}
+.way h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.way .grades {
+  grid-column: 2;
+  margin-top: 0;
+}
+.way .grades button {
+  min-height: 40px;
+}
+.way p {
+  grid-column: 1 / -1;
+  min-height: 1.55em;
+  color: var(--on-forest-muted);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+.new-game > .ask,
+.new-game > .waiting {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}
+.waiting:empty {
+  display: none;
+}
+.line + .waiting:not(:empty) {
+  margin-top: 8px;
+}
+
+@media (max-width: 1179px) {
+  /* 방식을 바꿔도 아래가 움직이지 않도록 두 줄을 확보한다. */
+  .way p {
+    min-height: 3.1em;
+  }
+  .home {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+  .log .tree {
+    width: min(118dvh, 72vw);
+    transform: translate(calc(-50% - 25% * var(--size, 0)), -49%);
+  }
+  .tally {
+    left: 16px;
+    width: min(320px, 100% - 24px);
+  }
+  .side {
+    padding-right: 28px;
+  }
+}
+@media (max-width: 859px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  /* 나무가 커져도 글을 가리지 않도록 글은 나무 아래에 바탕을 깔고 둔다. */
+  .log {
+    --tree-area: clamp(170px, 30dvh, 250px);
+    padding-top: var(--tree-area);
+    overflow: hidden;
+  }
+  .log .tree {
+    top: calc(var(--tree-area) / 2);
+    width: 400px;
+    transform: translate(-50%, -50%);
+  }
+  .tally {
+    position: relative;
+    left: 0;
+    bottom: 0;
+    width: auto;
+    padding: 10px 20px 0;
+    border-radius: 0;
+    background: var(--forest);
+  }
+  .side {
+    grid-template-rows: auto auto;
+    align-content: start;
+    gap: 14px;
+    padding: 14px 20px 28px;
+    overflow: visible;
+  }
+  .home-body {
+    gap: 20px;
+  }
+}
+@media (max-width: 519px) {
+  .brand {
+    font-size: 23px;
+  }
+  .home-top {
+    flex-wrap: wrap;
+  }
+  .home-top nav button {
+    padding: 0 9px;
+  }
+  .grades button {
+    padding: 0;
+    font-size: 15px;
+  }
+}

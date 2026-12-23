@@ -1,51 +1,90 @@
 # Sonamu Sudoku (소나무 스도쿠)
 
-> **종이 퍼즐의 단정한 조판 감성과 현대적인 손맛, 그리고 논리적 추론 실력이 성장하는 코칭 경험을 담은 프리미엄 스도쿠 스튜디오**  
-> Windows 11 네이티브 데스크톱(`Tauri 2`) & 웹 브라우저 겸용 · `TypeScript + React 19`
+> **한 칸씩 생각하고, 한 판씩 성장합니다.**
 
----
+Windows 11과 웹에서 오프라인으로 즐기는 한국어 스도쿠입니다. 막히는 구간을 스스로 넘는 재미에 집중했고, 한 판의 풀이가 고유한 나이테로 남아 내 나무가 자랍니다.
 
-## 핵심 지향점
+화면 시안은 [docs/design/screens.html](docs/design/screens.html)을 브라우저로 열어 볼 수 있습니다. 설계를 어떻게 검증했는지는 [설계 검증 기록](docs/09_DESIGN_REVIEW.md)에 있습니다.
 
-1. **추측(찍기) 없는 100% 논리 퍼즐 엔진**
-   - 단순 빈칸 개수가 아니라 인간 풀이 기법(`Full House`, `Naked/Hidden Single`, `Pointing Pair`, `Box/Line Reduction`, `Naked/Hidden Pair·Triple`, `X-Wing`, `XY-Wing`, `Swordfish`) 시뮬레이션으로 **5단계 실제 체감 난이도**를 정밀 판정하고 **유일해(Unique Solution)**를 보장합니다.
-2. **생각하는 재미를 지키는 4단계 코칭 힌트**
-   - 정답 숫자를 곧바로 노출해 퍼즐의 재미를 깨뜨리지 않습니다. **① 주목할 구역 안내 → ② 후보·관계 포커스 → ③ 논리 기법 원리 설명(스스로 풀 기회) → ④ 직접 적용/공개**의 4단계로 분리하며, 무힌트 완주 기록을 별도로 보존합니다.
-3. **장시간 집중해도 눈이 편안한 4종 감성 테마**
-   - `Editorial Paper`(인쇄 종이와 먹색 잉크), `Minimal Clean`(모던 라이트), `Starry Midnight`(야간 저피로 다크), `Pine Ink`(소나무 딥 세이지 & 웜 크림) 테마와 색약 친화 비색상 단서를 함께 제공합니다.
-4. **절제되면서도 경쾌한 손맛 (Motion & Procedural Audio)**
-   - 스프링 물리 기반 숫자 착지감, 행·열·3×3 박스 완성 시 순차 물결(Ripple) 연출, 외부 오디오 파일 없이 `Web Audio API`로 실시간 합성하는 부드러운 타건음·펜타토닉 완성 화음을 제공합니다.
-5. **Windows 고해상도 데스크톱 최적화 & 즉시 이어하기**
-   - FHD(`1920×1080 @ 100%`)부터 UHD(`3840×2160 @ 150%`)까지 선 번짐 없는 정수 `px` 보드 렌더링과 셀 입력 단위의 즉시 자동 저장(`SQLite` / `IndexedDB` 듀얼 어댑터)을 지원합니다.
+**설계한 기능(P0~P8)을 모두 구현했습니다.** 무엇을 어떻게 확인했고 무엇을 아직 확인하지 못했는지는 [실행 기록](docs/08_QA_AND_TEST_PLAN.md)에 있습니다.
+
+- **새 판** — 클래식, 대각선, 킬러를 다섯 난이도로 즉석에서 만듭니다. 시작하기 전에 막히는 구간인 옹이가 몇 개인지 알려 줍니다.
+- **도전** — 오늘의 도전은 날마다 두 판, 주간 도전은 전문가 한 판, 월간 도전은 마스터 한 판입니다. 달력에서 지난 도전도 풀 수 있습니다.
+- **숲길** — 기법 11개를 배우기와 관문으로 익히는 길입니다.
+- **빠른 입력** — 칸을 오른쪽 클릭하면 그 자리에서 숫자판이 열립니다. 숫자 고정, 드래그 메모, 키보드 단축키도 있습니다.
+- **힌트와 마법봉** — 힌트는 볼 곳, 근거, 직접 도전, 적용의 네 단계로 돕습니다. 마법봉(`F`)은 다음 한 수를 바로 보여 주고 한 번 더 누르면 놓습니다.
+- **칭호** — 완주하면 솔방울이 모이고 씨앗에서 천년송까지 12단계로 자랍니다. 다음 칭호까지 남은 양이 홈과 플레이 화면에 보입니다.
+- **틀린 숫자** — 판마다 `스스로 찾기`와 `바로 알려 주기` 중에서 고릅니다. 바로 알려 주는 판은 실수할 때마다 솔방울이 줄어듭니다.
+- **테마 8종** — 솔, 종이, 맑음, 노을, 바다, 벚꽃, 밤, 고대비.
+- **기록** — 완주한 판은 나이테가 되고, 풀이를 다시 볼 수 있습니다. 기록은 이 기기에 저장됩니다.
+- **구글 로그인** — Windows 앱의 첫 화면에서 로그인하면 통계와 칭호, 풀던 판이 구글 계정에 저장되어 어느 PC에서나 이어집니다. 이 기능을 켜려면 앱을 만들기 전에 [구글에 한 번 등록](docs/10_GOOGLE_LOGIN_SETUP.md)해야 합니다. 백업 파일로 직접 옮길 수도 있습니다.
+
+## 실행
+
+Node 24와 pnpm 10이 필요합니다.
+
+```powershell
+pnpm install
+```
+
+```powershell
+pnpm dev
+```
+
+Windows 실행 파일은 Rust stable과 Visual Studio C++ 빌드 도구를 갖춘 뒤 만듭니다. 결과는 `src-tauri/target/release/sonamu-sudoku.exe`이고, 설치 파일은 그 아래 `bundle/nsis`에 생깁니다.
+
+```powershell
+pnpm tauri build
+```
+
+버전은 `1.0.<커밋 순번>`입니다. 앞의 두 자리는 `package.json`에서 정하고, 마지막 번호는 빌드할 때 지금까지의 커밋 수로 넣습니다. 커밋한 뒤에 만들어야 번호와 내용이 맞습니다.
+
+검사는 `pnpm typecheck`, `pnpm test:unit`, `pnpm build`, `pnpm test:e2e`로 합니다. 브라우저 검사를 처음 돌릴 때는 `pnpm exec playwright install chromium`이 필요합니다.
+
+## 개발 순서
+
+1. **첫 플레이(P0~P2)** — 클래식 한 판을 키보드와 마우스로 풀고, 중단한 자리에서 이어갑니다.
+2. **클래식 완성(P3~P5)** — 5단계 출제, 4단계 코칭, 테마·음향·나이테 완주 화면, 오늘·주간·월간 도전과 기록, 칭호, Windows 실행 파일과 웹 오프라인.
+3. **확장(P6~P8)** — 숲길과 성장 분석, 외부 문제·백업, 대각선·킬러 스도쿠.
+
+## 핵심 설계
+
+- 모든 출제 문제는 유일해와 허용된 논리 기법만으로 완주 가능한지 각각 검증합니다. 난이도는 풀이에 필요한 가장 어려운 기법으로 정하고, 단서 수와 막히는 구간의 위치까지 조건으로 봅니다.
+- 막히는 구간인 옹이를 미리 알려 주고, 완주하면 어디에서 오래 머물렀고 무엇으로 풀었는지 보여 줍니다. 나이테와 세 도장으로 남기고, 모은 솔방울로 칭호가 자랍니다.
+- 사용자 메모와 엔진 후보를 분리합니다. 구역 안내 → 근거 찾기 → 설명과 직접 도전 → 명시적 적용 순으로 코칭하고 무힌트 기록을 따로 집계합니다.
+- 클래식과 일일 도전을 따로 저장합니다. 사용자 입력 기록과 엔진의 추천 풀이를 구분해 복기합니다.
+- 8종 테마에서 선택·충돌·메모를 색상 외의 단서로도 구별합니다. 화면 배율이 달라도 선이 물리 픽셀에 맞게 그려집니다.
 
 ---
 
 ## 설계 문서 패키지 (`/docs`)
 
-구현 전 아키텍처, 알고리즘, UI/UX 토큰, 저장소 스키마, 단계별 승인 게이트를 `/docs` 아래에 체계화했습니다. 개발 및 검증은 아래 문서 순서를 기준으로 진행합니다.
+처음 구현할 때는 [시작 안내](docs/00_START_HERE.md)와 [단계별 완료 기준](docs/07_IMPLEMENTATION_ROADMAP.md)을 먼저 읽습니다.
 
 | 문서 | 핵심 내용 |
 | :--- | :--- |
-| [docs/00_START_HERE.md](docs/00_START_HERE.md) | 전체 진행 방식, 문서 색인, 7대 핵심 개발 원칙, 환경 기준 |
+| [docs/00_START_HERE.md](docs/00_START_HERE.md) | 전체 진행 방식, 문서 색인, 핵심 개발 원칙, 환경 기준 |
 | [docs/01_PRODUCT_SPEC.md](docs/01_PRODUCT_SPEC.md) | 제품 목표, 사용자 시나리오, 기능 요구사항(`FR-*`), 제외 범위 |
-| [docs/02_ARCHITECTURE.md](docs/02_ARCHITECTURE.md) | Tauri 2 · React · Web Worker · Dual Storage 계층 아키텍처 및 상태 머신 |
-| [docs/03_PUZZLE_ENGINE_AND_HINTS.md](docs/03_PUZZLE_ENGINE_AND_HINTS.md) | 9-bit 비트마스크 솔버, 대칭 생성기, 난이도 평가 수식, 4단계 힌트 및 변형 모드 |
-| [docs/04_UI_UX_AND_DESIGN_SYSTEM.md](docs/04_UI_UX_AND_DESIGN_SYSTEM.md) | 반응형 레이아웃, 4종 테마 디자인 토큰, 입력·단축키 체계, 접근성 규격 |
-| [docs/05_AUDIO_AND_MOTION_SPEC.md](docs/05_AUDIO_AND_MOTION_SPEC.md) | `Motion` 물리 애니메이션 타임라인 및 `Web Audio API` 프로시저럴 음향 명세 |
-| [docs/06_DATA_AND_STORAGE.md](docs/06_DATA_AND_STORAGE.md) | `SQLite` / `IndexedDB` 스키마, 마이그레이션, 자동 저장·JSON 백업 무결성 |
-| [docs/07_IMPLEMENTATION_ROADMAP.md](docs/07_IMPLEMENTATION_ROADMAP.md) | `P0`~`P6` 단계별 구현 작업 계약 및 완료 승인 게이트(`G0`~`G6`) |
-| [docs/08_QA_AND_TEST_PLAN.md](docs/08_QA_AND_TEST_PLAN.md) | `Vitest` · `Playwright` · `axe` · 고DPI · Tauri 네이티브 빌드 검증 계획 |
+| [docs/02_ARCHITECTURE.md](docs/02_ARCHITECTURE.md) | React · Web Worker · IndexedDB · Tauri 2 계층 아키텍처 및 상태 머신 |
+| [docs/03_PUZZLE_ENGINE_AND_HINTS.md](docs/03_PUZZLE_ENGINE_AND_HINTS.md) | 9-bit 비트마스크 솔버, 등급별 출제 조건, 4단계 힌트, 옹이·나이테 계산 및 변형 모드 |
+| [docs/04_UI_UX_AND_DESIGN_SYSTEM.md](docs/04_UI_UX_AND_DESIGN_SYSTEM.md) | 화면 구성, 반응형 레이아웃, 8종 테마 디자인 토큰, 입력·단축키 체계, 접근성 규격 |
+| [docs/05_AUDIO_AND_MOTION_SPEC.md](docs/05_AUDIO_AND_MOTION_SPEC.md) | 물리 애니메이션 타임라인 및 `Web Audio API` 프로시저럴 음향 명세 |
+| [docs/06_DATA_AND_STORAGE.md](docs/06_DATA_AND_STORAGE.md) | `IndexedDB` 구조, 자동 저장과 실패 처리, 통계·업적 판정, JSON 백업 무결성 |
+| [docs/07_IMPLEMENTATION_ROADMAP.md](docs/07_IMPLEMENTATION_ROADMAP.md) | `P0`~`P8` 단계별 작업과 완료 기준(`G0`~`G8`) |
+| [docs/08_QA_AND_TEST_PLAN.md](docs/08_QA_AND_TEST_PLAN.md) | `Vitest` · `Playwright` · `axe` · 고DPI · Tauri 네이티브 빌드 검증 계획과 실행 기록 |
+| [docs/09_DESIGN_REVIEW.md](docs/09_DESIGN_REVIEW.md) | 설계 가정의 실험 결과, 달라진 결정과 이유, 남은 확인 항목 |
+| [docs/10_GOOGLE_LOGIN_SETUP.md](docs/10_GOOGLE_LOGIN_SETUP.md) | 게임을 만드는 쪽이 한 번 하는 구글 등록 |
 
 ---
 
-## 기술 스택 요약
+## 기술 스택
 
 | 영역 | 채택 기술 | 역할 |
 | :--- | :--- | :--- |
 | **언어** | `TypeScript 5.x` (Frontend/Core) · `Rust` (Host) | 타입 안전 퍼즐 코어 및 Tauri 네이티브 호스트 |
 | **UI / 상태** | `React 19` + `Vite` + `Zustand` | 고응답성 선언형 보드 UI 및 도메인별 상태 분리 |
-| **스타일 / 모션** | `Tailwind CSS v4` + `Motion` | CSS 변수 기반 4종 테마 토큰 및 스프링 물리 연출 |
-| **데스크톱** | `Tauri 2` (`sql`, `window-state`) | 저용량 Windows `.exe` 패키징, 창 상태 복원, 로컬 SQLite |
-| **데이터 저장** | `SQLite` (Desktop) / `IndexedDB` (Web Fallback) | 런타임 자동 감지 Dual Storage Adapter |
+| **스타일 / 모션** | CSS 변수 + 일반 CSS, Web Animations | 시안의 토큰에서 넓힌 8종 테마 및 스프링 물리 연출 |
+| **데스크톱** | `Tauri 2` (`window-state`) | 저용량 Windows `.exe` 패키징, 창 상태 복원 |
+| **데이터 저장** | `IndexedDB` | 웹과 Windows가 같은 저장 코드 사용 |
 | **사운드** | `Web Audio API` | 무에셋 실시간 프로시저럴 효과음 합성 |
 | **자동화 검증** | `Vitest` + `Playwright` + `@axe-core/playwright` | 엔진 단위 검증, E2E 상호작용, 접근성 및 반응형 테스트 |
