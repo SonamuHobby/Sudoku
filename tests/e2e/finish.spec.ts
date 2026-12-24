@@ -152,6 +152,33 @@ test('TC-E2E-11 취소한 수도 내 기록에 남고, 복기해도 기록은 �
   expect(await read()).toBe(before)
 })
 
+test('나이테를 눌러도 화면을 가르는 테두리가 생기지 않고, Tab으로 가면 옆의 글에 초점을 표시한다', async ({
+  page,
+}) => {
+  await solveBoard(page, await startGame(page, '초급'))
+  await expect(result(page)).toBeVisible()
+  await openHome(page)
+  const outline = (selector: string) =>
+    page.locator(selector).evaluate(element => getComputedStyle(element).outlineStyle)
+  const tree = page.getByRole('slider', { name: '나이테에서 판 고르기' })
+
+  await tree.click()
+  await expect(tree).toBeFocused()
+  expect(await outline('.tree')).toBe('none')
+  expect(await outline('.tally')).toBe('none')
+
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Shift+Tab')
+  await expect(tree).toBeFocused()
+  expect(await outline('.tree')).toBe('none')
+  expect(await outline('.tally')).toBe('solid')
+
+  await button(page, '기록').click()
+  await tree.click()
+  await expect(tree).toBeFocused()
+  expect(await outline('.tree')).toBe('none')
+})
+
 test('완주한 판은 홈의 나무와 기록에 남고, 기록에서 다시 볼 수 있다', async ({ page }) => {
   await solveBoard(page, await startGame(page, '초급'))
   await expect(result(page)).toBeVisible()
