@@ -123,3 +123,7 @@ pnpm release
 | **データ保存** | `IndexedDB` | ウェブとWindowsで同じ保存コードを使用 |
 | **サウンド** | `Web Audio API` | 音声ファイルを使わず、効果音をリアルタイムに合成 |
 | **自動テスト** | `Vitest` + `Playwright` + `@axe-core/playwright` | エンジンの単体テスト、E2Eの操作テスト、アクセシビリティとレスポンシブのテスト |
+
+## ライセンス
+
+ゲームに含まれるフォントとソフトウェアのライセンスは [src/licenses.txt](src/licenses.txt) にあり、ゲームの設定でも読めます。ライブラリを追加または更新したら、`node scripts/notices.ts` で作り直します。

@@ -4,6 +4,7 @@
 
 - 저작권 — © NAVER Corp. © NAVER Cultural Foundation Corp.
 - 출처 — https://hangeul.naver.com/font
-- 이용 조건 — 네이버는 마루 부리를 나눔 글꼴과 같은 오픈 라이선스 글꼴로 안내하며 번들, 수정, 재배포를 허용합니다. 글꼴 자체의 유료 판매는 제외됩니다. 이 내용은 안내문을 옮긴 https://github.com/fonts-archive/MaruBuri 에서 2026-12-23에 확인했습니다. 공식 페이지의 라이선스 전문은 직접 확인하지 못했으므로 외부에 배포하기 전에 확인합니다.
+- 이용 조건 — SIL Open Font License 1.1. 고친 글꼴에는 `MaruBuri`라는 이름을 쓸 수 없어, 글꼴 안의 이름을 `Sonamu Numerals`로 바꿨습니다(2026-12-24). 글자 모양은 그대로입니다.
+- 고지 — `scripts/licenses/naver-fonts.txt`를 `scripts/notices.ts`가 게임과 홈페이지의 라이선스 글에 넣습니다. 네이버의 [공식 안내](https://help.naver.com/service/30016/contents/18088?lang=ko)를 옮긴 여러 자료에서 같은 문구를 확인했고, 공식 페이지와 직접 대조하지는 못했습니다.
 
 화면 글자에는 npm 패키지 `pretendard`(SIL Open Font License 1.1)를 사용합니다.

@@ -1,0 +1,12 @@
+/* 긴 글이라 설정 창 안에서 따로 넘겨 본다. */
+.licenses {
+  max-height: 320px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--border-cell);
+  border-radius: 10px;
+  font: 400 13px / 1.55 var(--font-ui);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1692,5 +1692,11 @@
     },
     "auto": "Update automatically",
     "autoHelp": "Downloads new versions ahead of time and installs them when you close the game. When it's off, updates download only when you check for them."
+  },
+  "licenses": {
+    "title": "Open-source licenses",
+    "intro": "This game includes fonts and software that other people made and shared.",
+    "show": "View licenses",
+    "failed": "Couldn't load the licenses. Close this and open it again."
   }
 }

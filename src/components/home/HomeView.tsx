@@ -28,6 +28,7 @@ import { CHALLENGE_NAME, daysLeftText, durationText, gameTitle, GRADE } from '..
 import { fullDayText, useToday } from '../records/dates.ts'
 import { AccountSection } from '../settings/AccountSection.tsx'
 import { BackupSection } from '../settings/BackupSection.tsx'
+import { LicenseSection } from '../settings/LicenseSection.tsx'
 import { SettingsDialog } from '../settings/SettingsDialog.tsx'
 import { UpdateSection } from '../settings/UpdateSection.tsx'
 import { AccountButton } from './AccountButton.tsx'
@@ -156,6 +157,7 @@ export function HomeView() {
       >
         <BackupSection />
         <UpdateSection />
+        <LicenseSection />
       </SettingsDialog>
     </main>
   )

@@ -102,6 +102,7 @@ function main(): void {
     existsSync('src-tauri/google-client.json'),
     'src-tauri/google-client.json이 없습니다. 이대로 만들면 구글로 로그인할 수 없습니다.',
   )
+  execFileSync(process.execPath, ['scripts/notices.ts', '--check'], { stdio: 'inherit' })
   if (values['dry-run']) return console.log('배포할 준비가 되었습니다. 아무것도 만들지 않았습니다.')
 
   if (!values['skip-tests']) {
