@@ -91,6 +91,8 @@ d:/MyCode/myhobby/Sudoku/
 │   │   ├── explain.ts         # 기법별 한국어 설명과 조사
 │   │   ├── practice.ts        # 한 수 연습의 답 판정
 │   │   ├── recommend.ts       # 난이도와 복습할 기법 추천
+│   │   ├── weight.ts·fit.ts   # 판의 무게, 기록에 맞는 등급과 무게
+│   │   ├── generateNear.ts    # 여러 판 중 원하는 무게에 가장 가까운 판
 │   │   ├── gameAnalysis.ts    # 입력 기록으로 옹이·나이테·도장 계산
 │   │   ├── seed.ts·generateFromSeed.ts·generator.ts  # 버전 있는 시드와 클래식 생성
 │   │   ├── killer.ts·variantGenerator.ts  # 케이지 합 조합과 변형 생성
@@ -127,7 +129,8 @@ d:/MyCode/myhobby/Sudoku/
 │   ├── src/google.rs          # 구글 로그인, 드라이브의 앱 전용 공간 읽기와 쓰기
 │   ├── src/windows.rs         # 자격 증명 관리자, 기본 브라우저 열기
 │   ├── build.rs               # 구글에 등록한 앱 정보를 실행 파일에 넣기
-│   ├── tauri.conf.json        # 창 크기, 앱 식별자, CSP
+│   ├── nsis/                  # 이전 버전에 바로 덮어쓰는 설치 동작과 한국어 설치 문구
+│   ├── tauri.conf.json        # 창 크기, 앱 식별자, CSP, 설치 파일
 │   └── capabilities/default.json  # 닫기 요청 듣기, 창 숨기기와 닫기 권한만 허용
 └── tests/
     ├── contract/              # 메모리와 IndexedDB가 함께 쓰는 저장 계약 시나리오

@@ -1,3 +1,4 @@
+import type { Weighed } from '../engine/generateNear.ts'
 import type { Generated } from '../engine/generator.ts'
 import { PuzzleSupply } from './puzzleSupply.ts'
 import { repository } from './stores.ts'
@@ -10,6 +11,8 @@ const client = new WorkerClient(
 export const supply = new PuzzleSupply({
   repository,
   generate: seed => client.call<Generated>('generate', seed),
+  generateNear: (seeds, wanted) =>
+    client.call<Weighed | null>('generateNear', seeds, wanted),
   stop: () => client.terminate(),
   newNonce: () => {
     const bytes = crypto.getRandomValues(new Uint8Array(12))

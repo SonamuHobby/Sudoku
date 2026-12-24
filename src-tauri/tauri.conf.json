@@ -41,6 +41,13 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "icon": ["icons/icon.ico"]
+    "icon": ["icons/icon.ico"],
+    "windows": {
+      "nsis": {
+        "languages": ["Korean"],
+        "customLanguageFiles": { "Korean": "nsis/Korean.nsh" },
+        "installerHooks": "nsis/hooks.nsh"
+      }
+    }
   }
 }

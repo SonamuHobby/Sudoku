@@ -1,6 +1,8 @@
+import type { FitGame } from '../engine/fit.ts'
 import { sealsOf } from '../engine/gameAnalysis.ts'
 import { isChallenge } from '../engine/seed.ts'
 import type { Difficulty, Puzzle, TechniqueCode } from '../engine/types.ts'
+import { weightOf } from '../engine/weight.ts'
 import type { GameEvent } from '../state/gameModel.ts'
 import { type Ledger, lessonAfter, trailAfter, unlockedBy } from './achievements.ts'
 import { checkBackup, type Contents, makeBackup } from './backup.ts'
@@ -17,6 +19,7 @@ import {
 import type {
   AchievementRecord,
   DailyRecord,
+  FitPuzzle,
   GameMode,
   GameRecord,
   GameResult,
@@ -61,6 +64,12 @@ export interface ISudokuRepository {
   /** 꺼내지 않고 본다. 새 판의 예상 옹이 수를 보여 줄 때 쓴다. */
   peekReservedPuzzle(difficulty: Difficulty): Promise<Puzzle | null>
   putReservedPuzzle(puzzle: Puzzle): Promise<void>
+  /** 맞춤의 근거가 되는 판. 클래식 규칙으로 풀다 완주했거나 그만둔 것. 순서는 정하지 않는다 */
+  getFitGames(): Promise<FitGame[]>
+  /** 맞춤의 예비 문제. 난이도와 상관없이 하나이고, 꺼내면 지워진다. */
+  takeFitPuzzle(): Promise<FitPuzzle | null>
+  peekFitPuzzle(): Promise<FitPuzzle | null>
+  putFitPuzzle(fit: FitPuzzle): Promise<void>
   getDailyPuzzle(versionedSeed: string): Promise<Puzzle | null>
   putDailyPuzzle(versionedSeed: string, puzzle: Puzzle): Promise<void>
   getStatsSummary(mode?: GameMode): Promise<StatsSummary>
@@ -218,6 +227,24 @@ export function toRing(game: GameFields): RingRecord {
 }
 
 export const reserveKey = (difficulty: Difficulty): string => `reserve:${difficulty}`
+export const FIT_KEY = 'reserve:fit'
+
+/** 숲길과 가져온 문제는 스스로 고른 난이도가 아니고, 대각선과 킬러는 무게를 잴 근거가 없다. */
+export const countsForFit = ({ mode, status }: GameFields): boolean =>
+  (mode === 'classic' || isChallenge(mode)) && status !== 'active'
+
+export const toFitGame = (game: GameRecord): FitGame => ({
+  id: game.id,
+  puzzleId: game.puzzleId,
+  difficulty: game.difficulty,
+  completed: game.status === 'completed',
+  endedAt: game.endedAt!,
+  elapsedMs: game.elapsedMs,
+  hintsUsed: game.hintsUsed,
+  mistakes: game.mistakes,
+  ...(game.checked ? { checked: true as const } : {}),
+  weight: weightOf(game.rating.path),
+})
 
 export const byDay = (a: DailyRecord, b: DailyRecord): number =>
   compareText(a.date, b.date) || compareText(a.track, b.track)
@@ -229,6 +256,7 @@ export class MemoryRepository implements ISudokuRepository {
   private games = new Map<string, GameRecord>()
   private events = new Map<string, GameEvent[]>()
   private puzzles = new Map<string, Puzzle>()
+  private fit: FitPuzzle | null = null
   private dailies = new Map<string, DailyRecord>()
   private trail = new Map<string, TrailRecord>()
   private achievements = new Map<string, AchievementRecord>()
@@ -299,6 +327,24 @@ export class MemoryRepository implements ISudokuRepository {
 
   async putReservedPuzzle(puzzle: Puzzle): Promise<void> {
     this.puzzles.set(reserveKey(puzzle.difficulty), structuredClone(puzzle))
+  }
+
+  async getFitGames(): Promise<FitGame[]> {
+    return this.all().filter(countsForFit).map(toFitGame)
+  }
+
+  async takeFitPuzzle(): Promise<FitPuzzle | null> {
+    const { fit } = this
+    this.fit = null
+    return fit
+  }
+
+  async peekFitPuzzle(): Promise<FitPuzzle | null> {
+    return structuredClone(this.fit)
+  }
+
+  async putFitPuzzle(fit: FitPuzzle): Promise<void> {
+    this.fit = structuredClone(fit)
   }
 
   async getDailyPuzzle(versionedSeed: string): Promise<Puzzle | null> {

@@ -10,12 +10,16 @@ import {
   TRACKS,
 } from '../../engine/seed.ts'
 import { techniqueOf } from '../../engine/techniques/index.ts'
+import { weightOf } from '../../engine/weight.ts'
+import { loadFitPlan } from '../../state/fit.ts'
 import type { GameInfo } from '../../state/gameTypes.ts'
 import { localDateOf } from '../../storage/stats.ts'
 import { useNav } from '../../state/nav.ts'
-import { startClassic, startDaily, startTrail, startVariant } from '../../state/startGame.ts'
-import { repository, useGameStore } from '../../state/stores.ts'
+import { startClassic, startDaily, startFit, startTrail, startVariant } from '../../state/startGame.ts'
+import { repository, useGameStore, useSettingsStore } from '../../state/stores.ts'
+import { supply } from '../../state/supply.ts'
 import type { TrailStep } from '../../storage/types.ts'
+import { comparedText, PICK_LATER, PICKING } from '../common/fitText.ts'
 import { CHALLENGE_NAME, dayText, gameTitle, GRADE } from '../common/text.ts'
 import { levelsOf } from '../home/kinds.ts'
 
@@ -24,6 +28,8 @@ export interface NextStep {
   label: string
   /** 왜 이 판을 권하는지 */
   reason?: string
+  /** 판을 준비해야 알 수 있는 이유. 나오면 reason을 대신하고, 실패하지 않는다 */
+  explain?: () => Promise<string>
   run(): Promise<unknown> | void
   /** 오래 걸리면 준비된 문제로 바꿀 수 있다 */
   replaceable?: true
@@ -35,6 +41,30 @@ const goHome: NextStep = {
   run: () => useGameStore.getState().leave(),
   home: true,
 }
+
+/** 다음 맞춤 판을 준비해 이번 판과 견준다. */
+async function fitReason({ rating }: GameInfo): Promise<string> {
+  try {
+    const plan = await loadFitPlan()
+    await supply.prepareFit(plan)
+    const found = await supply.peekFit(plan)
+    if (!found) return PICK_LATER
+    return comparedText(found.puzzle.difficulty, found.weight, weightOf(rating.path))
+  } catch {
+    return PICK_LATER
+  }
+}
+
+const picksNext = ({ mode }: GameInfo): boolean =>
+  mode === 'classic' && useSettingsStore.getState().settings.pickForMe
+
+const fitStep = (info: GameInfo): NextStep => ({
+  label: '맞춤 한 판 더',
+  reason: PICKING,
+  explain: () => fitReason(info),
+  run: () => startFit(),
+  replaceable: true,
+})
 
 /** 등급을 고르는 판(클래식, 대각선, 킬러). 근거가 충분할 때만 한 등급 위를 권한다. */
 async function freeStep(info: GameInfo): Promise<NextStep> {
@@ -120,15 +150,16 @@ export function findNextStep(info: GameInfo): Promise<NextStep> {
       },
     })
   }
-  return freeStep(info)
+  return picksNext(info) ? Promise.resolve(fitStep(info)) : freeStep(info)
 }
 
 /** 기록을 읽지 못했을 때도 다음 판은 고를 수 있어야 한다. */
-export const plainNextStep = (info: GameInfo): NextStep =>
-  info.mode === 'classic'
-    ? {
-        label: `${GRADE[info.difficulty].name} 한 판 더`,
-        run: () => startClassic(info.difficulty),
-        replaceable: true,
-      }
-    : goHome
+export function plainNextStep(info: GameInfo): NextStep {
+  if (picksNext(info)) return fitStep(info)
+  if (info.mode !== 'classic') return goHome
+  return {
+    label: `${GRADE[info.difficulty].name} 한 판 더`,
+    run: () => startClassic(info.difficulty),
+    replaceable: true,
+  }
+}
