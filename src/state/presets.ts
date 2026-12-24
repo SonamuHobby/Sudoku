@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts'
 import type { PersistedSettings } from '../storage/types.ts'
 
 export type PresetId = 'relaxed' | 'training' | 'challenge'
@@ -18,8 +19,8 @@ export interface Preset {
 export const PRESETS: readonly Preset[] = [
   {
     id: 'relaxed',
-    name: '편안하게',
-    description: '시간을 숨기고, 새로 시작하는 판에서 정답과 다른 숫자를 바로 알립니다.',
+    name: t('preset.relaxed.name'),
+    description: t('preset.relaxed.description'),
     settings: {
       showTimer: false,
       showConflicts: true,
@@ -30,8 +31,8 @@ export const PRESETS: readonly Preset[] = [
   },
   {
     id: 'training',
-    name: '실력 키우기',
-    description: '규칙에 어긋난 숫자만 알리고, 나머지는 스스로 찾습니다.',
+    name: t('preset.training.name'),
+    description: t('preset.training.description'),
     settings: {
       showTimer: true,
       showConflicts: true,
@@ -42,8 +43,8 @@ export const PRESETS: readonly Preset[] = [
   },
   {
     id: 'challenge',
-    name: '실전 도전',
-    description: '같은 숫자 강조와 메모 지우기 없이 풉니다.',
+    name: t('preset.challenge.name'),
+    description: t('preset.challenge.description'),
     settings: {
       showTimer: true,
       showConflicts: true,

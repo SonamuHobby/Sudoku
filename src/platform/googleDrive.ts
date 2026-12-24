@@ -1,3 +1,5 @@
+import { language, t } from '../i18n/index.ts'
+
 /** Windows 앱의 src-tauri/src/sync.rs가 여는 명령. 웹에는 없다. */
 
 export interface LinkInfo {
@@ -34,10 +36,19 @@ async function call<T>(command: string, args?: Record<string, unknown> | Uint8Ar
   return invoke<T>(command, args)
 }
 
+/** 로그인을 마친 뒤 브라우저에 나오는 글. src-tauri/src/google.rs가 페이지로 만든다. */
+const loginPages = () => {
+  const page = (name: 'done' | 'declined' | 'missing') => ({
+    title: t(`browser.${name}.title`),
+    text: t(`browser.${name}.text`),
+  })
+  return { lang: language(), done: page('done'), declined: page('declined'), missing: page('missing') }
+}
+
 export const googleDrive = {
   linked: () => call<LinkInfo | null>('sync_linked'),
   /** 브라우저를 열고 로그인하기를 기다린다. 그만두면 null. confirm할 때까지는 읽기만 한다 */
-  login: () => call<LinkInfo | null>('sync_login'),
+  login: () => call<LinkInfo | null>('sync_login', { pages: loginPages() }),
   /** 로그인이 failed로 끝났을 때 구글이 돌려준 답. 없으면 빈 글 */
   refusal: () => call<string>('sync_refusal'),
   confirm: () => call<void>('sync_confirm'),

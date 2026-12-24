@@ -6,14 +6,24 @@
     <title>개인정보처리방침 | 소나무 스도쿠</title>
     <meta name="description" content="소나무 스도쿠가 어떤 정보를 어디에 저장하고 어떻게 지우는지 설명합니다." />
     <meta name="theme-color" content="#E3EBE2" />
-    <link rel="canonical" href="https://sudoku.sonamudev.com/privacy.html" />
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="canonical" href="https://sudoku.sonamudev.com/ko/privacy" />
+    <link rel="alternate" hreflang="ko" href="https://sudoku.sonamudev.com/ko/privacy" />
+    <link rel="alternate" hreflang="en" href="https://sudoku.sonamudev.com/en/privacy" />
+    <link rel="alternate" hreflang="zh-CN" href="https://sudoku.sonamudev.com/zh-CN/privacy" />
+    <link rel="alternate" hreflang="ja" href="https://sudoku.sonamudev.com/ja/privacy" />
+    <link rel="alternate" hreflang="x-default" href="https://sudoku.sonamudev.com/privacy" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
   </head>
   <body class="paper">
     <nav class="bar" aria-label="주요 메뉴">
       <a class="name" href="./">소나무 스도쿠</a>
-      <a href="#english">English</a>
+      <ul class="languages" aria-label="언어">
+        <li><a href="/ko/privacy" lang="ko" hreflang="ko" aria-current="true">한국어</a></li>
+        <li><a href="/en/privacy" lang="en" hreflang="en">English</a></li>
+        <li><a href="/zh-CN/privacy" lang="zh-CN" hreflang="zh-CN">简体中文</a></li>
+        <li><a href="/ja/privacy" lang="ja" hreflang="ja">日本語</a></li>
+      </ul>
     </nav>
     <main>
       <div class="side">
@@ -64,9 +74,9 @@
           <h2>인터넷으로 연결하는 곳</h2>
           <ul>
             <li><strong>구글:</strong> 로그인했을 때만 기록을 저장하고 가져옵니다.</li>
-            <li><strong>GitHub:</strong> 새 버전을 확인하고 내려받습니다. 다른 웹 사이트처럼 GitHub는 접속한 IP 주소를 알 수 있습니다. 게임 기록과 계정 정보는 보내지 않습니다.</li>
+            <li><strong>이 홈페이지:</strong> 새 버전이 있는지 확인하고 내려받습니다. 설정에서 자동 확인을 끌 수 있습니다. 게임 기록과 계정 정보는 보내지 않습니다.</li>
           </ul>
-          <p>이 홈페이지는 쿠키와 방문 분석 도구를 쓰지 않습니다. 홈페이지를 제공하는 Cloudflare는 보안과 운영을 위해 접속 기록을 남길 수 있습니다.</p>
+          <p>이 홈페이지는 쿠키와 방문 분석 도구를 쓰지 않습니다. 홈페이지를 제공하는 Cloudflare는 보안과 운영을 위해 IP 주소 같은 접속 기록을 남길 수 있습니다.</p>
         </section>
 
         <section>
@@ -87,19 +97,6 @@
         <section id="contact">
           <h2>문의</h2>
           <p>소나무 스도쿠의 개발자이자 개인정보 보호책임자는 소나무입니다. 궁금한 점이나 요청은 <a href="mailto:sudoku@sonamudev.com">sudoku@sonamudev.com</a>으로 보내 주세요.</p>
-        </section>
-
-        <section id="english" lang="en">
-          <h2>Privacy policy in English</h2>
-          <p>Sonamu Sudoku (소나무 스도쿠) is a Sudoku game for Windows. You can play it without signing in.</p>
-          <ul>
-            <li><strong>What is stored.</strong> Your game records, the player name you choose and your settings are stored on your PC. If you sign in with Google, a copy is stored in the app’s private folder in your own Google Drive so that you can continue on another PC.</li>
-            <li><strong>Google user data.</strong> The app requests only the drive.appdata scope. It creates, reads and updates its own record files and cannot see any other file in your Drive. Your account email address (or account name) is shown in the app so you know which account is in use, and is stored only on your PC. The sign-in token is kept in Windows Credential Manager.</li>
-            <li><strong>Sharing.</strong> The developer does not receive, see, sell or share your data and runs no server that collects it. Google user data is not used for advertising, analytics or training AI models.</li>
-            <li><strong>Network connections.</strong> The app connects to Google only when you sign in, and to GitHub to check for and download updates. GitHub can see your IP address, as any website can.</li>
-            <li><strong>Deleting your data.</strong> Sign out on every PC, then delete the app’s hidden data in Google Drive under Settings, Manage apps. To remove the records on a PC, choose to delete them when you uninstall the game. You can withdraw access at any time from your <a href="https://myaccount.google.com/connections">Google Account connections</a>.</li>
-          </ul>
-          <p>Use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. Send questions to <a href="mailto:sudoku@sonamudev.com">sudoku@sonamudev.com</a>.</p>
         </section>
       </div>
     </main>

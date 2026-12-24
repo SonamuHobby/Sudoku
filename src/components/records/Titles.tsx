@@ -1,24 +1,25 @@
+import { numberText, t } from '../../i18n/index.ts'
 import { useSettingsStore } from '../../state/stores.ts'
 import { type Growth, growthOf, TITLES } from '../../storage/growth.ts'
 import { GrowthBar } from '../common/GrowthBar.tsx'
 import { conesText, nextTitleText } from '../common/growthText.ts'
 
-const STATES = { past: '지나온 칭호', now: '지금 칭호', left: '남은 칭호' } as const
-type State = keyof typeof STATES
+type State = 'past' | 'now' | 'left'
 
 /** 칭호 열두 단계. 지나온 단계는 단면이 차 있고, 남은 단계는 점선이다. */
 export function Titles({ cones }: { cones: number }) {
   const settings = useSettingsStore(state => state.settings)
   const growth = growthOf(cones)
+  const [left, games] = nextTitleText(growth, settings)
   return (
     <section className="titles" aria-labelledby="titles-heading">
       <h2 id="titles-heading">
-        칭호 <span>{conesText(cones)}</span>
+        {t('records.titles.heading')} <span>{conesText(cones)}</span>
       </h2>
       <div className="titles-now">
         <strong>{growth.title.name}</strong>
         <GrowthBar progress={growth.progress} />
-        <p>{nextTitleText(growth, settings).filter(Boolean).join('. ')}</p>
+        <p>{games ? t('records.titles.next', { left, games }) : left}</p>
       </div>
       <ol>
         {TITLES.map(({ name, cones: needed }, i) => {
@@ -27,17 +28,15 @@ export function Titles({ cones }: { cones: number }) {
             <li key={name} className={state} aria-current={state === 'now' ? 'step' : undefined}>
               <Slice step={i} />
               <strong>{name}</strong>
-              <span>{needed.toLocaleString('ko-KR')}개</span>
-              <span className={state === 'now' ? 'titles-here' : 'sr-only'}>{STATES[state]}</span>
+              <span>{t('records.titles.needed', { count: numberText(needed) })}</span>
+              <span className={state === 'now' ? 'titles-here' : 'sr-only'}>
+                {t(`records.titles.${state}`)}
+              </span>
             </li>
           )
         })}
       </ol>
-      <p className="titles-how">
-        솔방울은 한 판을 완주할 때마다 초급 10개부터 마스터 100개까지 모이고, 힌트나 실수 없이 풀면
-        더 모입니다. 오늘의 도전은 10개, 주간 도전은 30개, 월간 도전은 60개를 더 얻습니다. 가져온
-        문제는 5개입니다. 푼 문제를 다시 풀면 전보다 더 잘 푼 만큼만 늘어납니다.
-      </p>
+      <p className="titles-how">{t('records.titles.how')}</p>
     </section>
   )
 }

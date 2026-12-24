@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { fill, listText, loadLanguage, numberText, t } from '../../src/i18n/index.ts'
-import { matchLanguage } from '../../src/i18n/language.ts'
+import { matchLanguage } from '../../src/i18n/languages.ts'
 
 afterEach(() => loadLanguage('ko'))
 

@@ -1,1 +1,1696 @@
-{}
+{
+  "app": {
+    "name": "Sonamu Sudoku",
+    "description": "Sudoku where you get past the hard parts yourself and every game leaves a growth ring"
+  },
+  "list": {
+    "two": "{a} and {b}",
+    "separator": ", ",
+    "last": " and ",
+    "sentence": " ",
+    "stop": ". "
+  },
+  "browser": {
+    "done": {
+      "title": "You're signed in",
+      "text": "Close this window and go back to Sonamu Sudoku."
+    },
+    "declined": {
+      "title": "You're not signed in",
+      "text": "You can close this window. The game works just the same without signing in."
+    },
+    "missing": {
+      "title": "Page not found",
+      "text": "Please start again from Sonamu Sudoku."
+    }
+  },
+  "technique": {
+    "FULL_HOUSE": "Full House",
+    "HIDDEN_SINGLE_BOX": "Hidden Single (Box)",
+    "NAKED_SINGLE": "Naked Single",
+    "HIDDEN_SINGLE_LINE": "Hidden Single (Line)",
+    "POINTING_PAIR": "Pointing",
+    "BOX_LINE_REDUCTION": "Box/Line Reduction",
+    "NAKED_PAIR": "Naked Pair",
+    "HIDDEN_PAIR": "Hidden Pair",
+    "NAKED_TRIPLE": "Naked Triple",
+    "HIDDEN_TRIPLE": "Hidden Triple",
+    "NAKED_QUAD": "Naked Quad",
+    "X_WING": "X-Wing",
+    "XY_WING": "XY-Wing",
+    "SWORDFISH": "Swordfish",
+    "SIMPLE_COLORING": "Simple Coloring",
+    "CAGE_SUM": "Cage Sum",
+    "CAGE_45": "Rule of 45"
+  },
+  "unit": {
+    "row": "row {number}",
+    "column": "column {number}",
+    "box": "box {number}",
+    "diagonalDown": "the diagonal from top left to bottom right",
+    "diagonalUp": "the diagonal from top right to bottom left",
+    "cage": "the cage with sum {sum}",
+    "cell": "R{row}C{column}",
+    "kind": {
+      "row": "row",
+      "column": "column",
+      "box": "box",
+      "diagonal": "diagonal"
+    }
+  },
+  "hint": {
+    "lookAt": "Look at {where}",
+    "placeFirst": "There's a digit you can place here.",
+    "removeFirst": "There's a clue here for narrowing down candidates. Check where each digit can go.",
+    "findDigit": "Where can {digit} go?",
+    "watchDigit": "See where {digit} can go",
+    "FULL_HOUSE": {
+      "second": {
+        "title": "Only one empty cell is left",
+        "message": "There's just one empty cell in {where}."
+      },
+      "third": {
+        "title": "Find the missing digit",
+        "message": "Every digit from 1 to 9 goes in {where} exactly once. Check off the ones already placed. Which one is missing?"
+      }
+    },
+    "HIDDEN_SINGLE": {
+      "second": {
+        "shown": "There's no {digit} in {where} yet. See how each highlighted {digit} blocks empty cells in this {kind}.",
+        "erased": "There's no {digit} in {where} yet. Leave out the candidates already removed and count the spots that are left."
+      },
+      "third": {
+        "title": "Rule out the cells that can't be {digit}",
+        "shown": "A cell that shares a {lines} with a highlighted {digit} can't be {digit}. Rule those cells out in {where}, and only one spot for {digit} is left. Where is it?",
+        "shownAndErased": "A cell that shares a {lines} with a highlighted {digit} can't be {digit}. Rule those cells out in {where}, along with the candidates already removed, and only one spot for {digit} is left. Where is it?",
+        "erased": "In {where}, leave out the cells where {digit} has already been removed, and only one spot for {digit} is left. Where is it?",
+        "lines": "line or box",
+        "linesWithCage": "line, box or cage"
+      }
+    },
+    "NAKED_SINGLE": {
+      "second": "Count how many digits can still go in this cell. Anything already in {places} is out.",
+      "third": {
+        "title": "Rule out the digits that can't go here",
+        "seen": "Go from 1 to 9 and cross off every digit already in {places}. Only one is left. Which is it?",
+        "seenAndErased": "Go from 1 to 9 and cross off every digit already in {places}, plus the candidates already removed. Only one is left. Which is it?"
+      }
+    },
+    "POINTING_PAIR": {
+      "second": "The highlighted cells are where {digit} can go in {box}. What shape do they make?",
+      "third": {
+        "title": "The {digit}s line up in {line}",
+        "message": "In {box}, every spot for {digit} is in {line}. Whichever one it is, the {digit} in {line} will be inside this box. What can you remove from the same {kind} in the other boxes?"
+      }
+    },
+    "BOX_LINE_REDUCTION": {
+      "second": "The highlighted cells are where {digit} can go in {line}. Which box are they in?",
+      "third": {
+        "title": "The {digit}s are all in {box}",
+        "message": "In {line}, every spot for {digit} is inside {box}. Whichever one it is, the {digit} in {box} will be in {line}. What can you remove from the other cells in this box?"
+      }
+    },
+    "NAKED_PAIR": {
+      "second": {
+        "title": "Compare the candidates in two cells",
+        "message": "Put together the candidates in the two highlighted cells in {where}. How many different digits are there?"
+      },
+      "third": {
+        "title": "Two digits for two cells",
+        "message": "Together, the two highlighted cells have only {digits}. Each cell takes one of the two digits. What can you remove from the other cells in {where}?"
+      }
+    },
+    "HIDDEN_SUBSET": {
+      "second": "In {where}, find the cells where {digits} can go, one digit at a time. How do the spots overlap?"
+    },
+    "HIDDEN_PAIR": {
+      "third": {
+        "title": "Digits that fit only in the same two cells",
+        "message": "In {where}, the spots for {digits} come to just two cells in all. Those two cells belong to the two digits. Once you've found them, what can you remove from inside?"
+      }
+    },
+    "NAKED_TRIPLE": {
+      "second": {
+        "title": "Compare the candidates in three cells",
+        "message": "Put together the candidates in the three highlighted cells in {where}. How many different digits are there?"
+      },
+      "third": {
+        "title": "Three digits for three cells",
+        "message": "Together, the three highlighted cells have only {digits}. Each cell takes one of the three digits. What can you remove from the other cells in {where}?"
+      }
+    },
+    "HIDDEN_TRIPLE": {
+      "third": {
+        "title": "Digits that fit only in the same three cells",
+        "message": "In {where}, the spots for {digits} come to just three cells in all. Those three cells belong to the three digits. Once you've found them, what can you remove from inside?"
+      }
+    },
+    "NAKED_QUAD": {
+      "second": {
+        "title": "Compare the candidates in four cells",
+        "message": "Put together the candidates in the four highlighted cells in {where}. How many different digits are there?"
+      },
+      "third": {
+        "title": "Four digits for four cells",
+        "message": "Together, the four highlighted cells have only {digits}. Each cell takes one of the four digits. What can you remove from the other cells in {where}?"
+      }
+    },
+    "X_WING": {
+      "row": {
+        "second": "The highlighted cells are where {digit} can go in two rows. Connect them. What do you see?",
+        "third": {
+          "title": "The {digit}s share two columns",
+          "message": "Every spot for {digit} in {bases} is in {covers}. The {digit}s in the two rows fill the two columns, one each. What can you remove from the other cells in {covers}?"
+        }
+      },
+      "column": {
+        "second": "The highlighted cells are where {digit} can go in two columns. Connect them. What do you see?",
+        "third": {
+          "title": "The {digit}s share two rows",
+          "message": "Every spot for {digit} in {bases} is in {covers}. The {digit}s in the two columns fill the two rows, one each. What can you remove from the other cells in {covers}?"
+        }
+      }
+    },
+    "XY_WING": {
+      "first": "There's a clue here that starts from a cell with only two candidates.",
+      "second": {
+        "title": "Link three cells with two candidates each",
+        "message": "Each of the three highlighted cells has two candidates. Which digits do the linked cells share?"
+      },
+      "third": {
+        "title": "Either way, one of them is {z}",
+        "message": "{pivot} has the candidates {xy}. If it's {x}, {a} is {z}. If it's {y}, {b} is {z}. What can you remove from the cells that see both?"
+      }
+    },
+    "SWORDFISH": {
+      "row": {
+        "second": "The highlighted cells are where {digit} can go in three rows. Connect them. What do you see?",
+        "third": {
+          "title": "The {digit}s share three columns",
+          "message": "Every spot for {digit} in {bases} is in {covers}. The {digit}s in the three rows fill the three columns, one each. What can you remove from the other cells in {covers}?"
+        }
+      },
+      "column": {
+        "second": "The highlighted cells are where {digit} can go in three columns. Connect them. What do you see?",
+        "third": {
+          "title": "The {digit}s share three rows",
+          "message": "Every spot for {digit} in {bases} is in {covers}. The {digit}s in the three columns fill the three rows, one each. What can you remove from the other cells in {covers}?"
+        }
+      }
+    },
+    "SIMPLE_COLORING": {
+      "first": {
+        "title": "Look in and around {box}",
+        "message": "There's a clue here where the spots for one digit link up across several lines."
+      },
+      "second": {
+        "title": "Follow the spots for {digit}",
+        "message": "Two linked cells are the only two spots left for {digit} in a line or box. One of them has to be {digit}. What pattern do you see as you follow the links?"
+      },
+      "third": {
+        "title": "Split them into two colors",
+        "message": "Color the linked cells in two alternating colors. One color is all {digit}, and the other has none. Do two cells of the same color meet in a line or box? Is there a cell that sees both colors? What can you remove there?"
+      }
+    },
+    "CAGE_SUM": {
+      "first": "A cage starts in {box}. It has a clue for narrowing down candidates.",
+      "second": {
+        "title": "List the combinations that make the sum",
+        "message": {
+          "one": "This cage has {count} cell and can't repeat a digit. Think of every combination that adds up to {sum}.",
+          "other": "This cage has {count} cells and can't repeat a digit. Think of every combination that adds up to {sum}."
+        }
+      },
+      "third": {
+        "title": "Fit the combinations to the empty cells",
+        "message": "Keep only the combinations you can make with the digits already placed and the candidates in the empty cells. Which candidates are never used?"
+      }
+    },
+    "CAGE_45": {
+      "first": "Compare the cage sums here and you can pin down a digit.",
+      "second": {
+        "title": "Add up the cage sums",
+        "message": "The digits in {places} always add up to {total}. Compare that with the sums of the cages that reach into this area."
+      },
+      "third": {
+        "title": "Look at the cage that crosses the edge",
+        "message": "The area adds up to {total}. Take away the share of the other cages, and you know what the highlighted cage adds up to inside the area. One side of that cage, inside or outside, has a single empty cell. What digit goes there?"
+      }
+    }
+  },
+  "explain": {
+    "removal": "{digits} from {cells}",
+    "removalSeparator": "; ",
+    "FULL_HOUSE": "{cell} is the only empty cell in {where}. The missing digit there is {digit}, so {cell} is {digit}.",
+    "HIDDEN_SINGLE": "The only spot for {digit} in {where} is {cell}. So {cell} is {digit}.",
+    "NAKED_SINGLE": {
+      "seen": "Rule out the digits in {places}, and only {digit} is left for {cell}. So {cell} is {digit}.",
+      "seenAndErased": "Rule out the candidates already removed and the digits in {places}, and only {digit} is left for {cell}. So {cell} is {digit}."
+    },
+    "POINTING_PAIR": "In {box}, every spot for {digit} is in {line}. Whichever one it is, the {digit} in {line} will be inside this box. You can remove {removals}.",
+    "BOX_LINE_REDUCTION": "In {line}, every spot for {digit} is inside {box}. So the {digit} in {box} will be in {line}. You can remove {removals}.",
+    "NAKED_PAIR": "Together, {cells} have only {digits}. Those two cells in {where} take {digits}, one each. You can remove {removals}.",
+    "HIDDEN_PAIR": "The only spots for {digits} in {where} are {cells}. Those two cells belong to the two digits. You can remove {removals}.",
+    "NAKED_TRIPLE": "Together, {cells} have only {digits}. Those three cells in {where} take {digits}, one each. You can remove {removals}.",
+    "HIDDEN_TRIPLE": "The only spots for {digits} in {where} are {cells}. Those three cells belong to the three digits. You can remove {removals}.",
+    "NAKED_QUAD": "Together, {cells} have only {digits}. Those four cells in {where} take {digits}, one each. You can remove {removals}.",
+    "X_WING": {
+      "row": "Every spot for {digit} in {bases} is in {covers}. The {digit}s in the two rows fill the two columns, one each. You can remove {removals}.",
+      "column": "Every spot for {digit} in {bases} is in {covers}. The {digit}s in the two columns fill the two rows, one each. You can remove {removals}."
+    },
+    "XY_WING": "{pivot} has the candidates {xy}. If it's {x}, {a} is {z}. If it's {y}, {b} is {z}. Either way, one of those two is {z}, so a cell that sees both can't be. You can remove {removals}.",
+    "SWORDFISH": {
+      "row": "Every spot for {digit} in {bases} is in {covers}. The {digit}s in the three rows fill the three columns, one each. You can remove {removals}.",
+      "column": "Every spot for {digit} in {bases} is in {covers}. The {digit}s in the three columns fill the three rows, one each. You can remove {removals}."
+    },
+    "SIMPLE_COLORING": {
+      "seesBoth": "Link the lines and boxes where {digit} has only two spots, and color the cells in two alternating colors. One color is all {digit}, and the other has none. A cell that sees both colors can't be {digit} either way. You can remove {removals}.",
+      "meets": "Link the lines and boxes where {digit} has only two spots, and color the cells in two alternating colors. One color is all {digit}, and the other has none. But {cells} are the same color and meet in {where}. The same digit can't go there twice, so no cell of that color is {digit}. You can remove {removals}.",
+      "meetsInCage": "Link the lines and boxes where {digit} has only two spots, and color the cells in two alternating colors. One color is all {digit}, and the other has none. But {cells} are the same color and meet in one cage. The same digit can't go there twice, so no cell of that color is {digit}. You can remove {removals}."
+    },
+    "CAGE_SUM": "Fit the combinations that make the sum into the empty cells of {cage}, and some candidates are never used. You can remove {removals}.",
+    "CAGE_45": {
+      "inside": "The digits in {places} add up to {total}. Take away the share of the other cages, and the cells of {cage} inside the area come to {inside}. Only one of them is empty, so {cell} is {digit}.",
+      "outside": "The digits in {places} add up to {total}. Take away the share of the other cages, and the cells of {cage} inside the area come to {inside}, and the ones outside come to {outside}. Only one cell outside is empty, so {cell} is {digit}."
+    }
+  },
+  "coach": {
+    "complete": "Every cell is filled.",
+    "stuck": "Couldn't find a next step to show you right now.",
+    "fix": {
+      "first": {
+        "title": "Check the digits you've placed first",
+        "message": "There's a digit that needs fixing. Go over what you've placed before you look for the next clue."
+      },
+      "second": {
+        "title": "Check {where}",
+        "clash": "The same digit appears more than once in {where}.",
+        "wrong": "Nothing clashes, but a digit you placed in {where} is wrong."
+      },
+      "third": {
+        "title": "Fix {cell}",
+        "clash": "The {digit} you placed here clashes with the {digit} in {peer}. The same digit can't go in {where} twice.",
+        "wrong": "The {digit} you placed here doesn't clash with anything, but it isn't the answer. Erase it and check the candidates for this cell again."
+      },
+      "done": {
+        "clash": "Erased the {digit} in {cell}. It clashed with the {digit} in {peer}.",
+        "wrong": "Erased the {digit} in {cell}. It didn't clash with anything, but it wasn't the answer."
+      }
+    },
+    "attempt": {
+      "wrong": "This clue doesn't rule out everything you picked. Take another look at it.",
+      "partial": "Everything you picked can go. The same clue rules out more candidates too.",
+      "empty": "Pick the candidates to remove."
+    },
+    "why": {
+      "given": "{cell} was {digit} from the start, so you can't change it.",
+      "filled": "{cell} already has {digit} in it. Ask about an empty cell.",
+      "clash": "{peer} is already {digit}. The same digit can't go in {where} twice, so {cell} can't be {digit}.",
+      "erased": "{technique} already ruled this one out. {reason}",
+      "cageSum": "If {cell} is {digit}, the candidates in the other cells can't make the cage add up to {sum}.",
+      "possible": "It can't be ruled out at this point."
+    }
+  },
+  "guideText": {
+    "FULL_HOUSE": {
+      "summary": "When a row, column or box has only one empty cell, the missing digit goes there.",
+      "how": "Every row, column and box holds each digit from 1 to 9 once. If eight cells are filled, there's only one digit missing and only one place for it.",
+      "lookFor": [
+        "Start with any line or box that already has eight digits.",
+        "Each time you place a digit, check whether its row, column or box is down to one empty cell."
+      ]
+    },
+    "HIDDEN_SINGLE_BOX": {
+      "summary": "When a digit can go in only one cell of a box, place it there.",
+      "how": "Every box needs all the digits from 1 to 9. If a row or column through the box already has a 7, no other cell on that line can be 7. Rule those cells out. If only one cell in the box can still be 7, it's 7, even if it has other candidates.",
+      "lookFor": [
+        "Start with the digits that appear most on the board.",
+        "Take a box that's missing that digit, and rule out the cells in rows and columns that already have it."
+      ]
+    },
+    "NAKED_SINGLE": {
+      "summary": "When only one digit can go in a cell, place it.",
+      "how": "An empty cell can't take any digit already in its row, column or box. Rule out everything in all three. If only one digit is left, it's the only one that fits.",
+      "lookFor": [
+        "Pick an empty cell whose row, column and box are already quite full.",
+        "Count from 1 to 9 and look for a digit that isn't in any of the three."
+      ]
+    },
+    "HIDDEN_SINGLE_LINE": {
+      "summary": "When a digit can go in only one cell of a row or column, place it there.",
+      "how": "Rows and columns hold each digit from 1 to 9 once too. Say a row has four empty cells, and three of them are blocked by a 4 in their column or box. Then the row's 4 goes in the one that's left. When looking at boxes gets you nowhere, scan whole lines and these show up.",
+      "lookFor": [
+        "Pick a row or column with three or four empty cells and note which digits are missing.",
+        "For each missing digit, rule out the cells it can't go in and see if only one is left.",
+        "In Diagonal Sudoku, treat each of the two diagonals as a line and look the same way."
+      ]
+    },
+    "POINTING_PAIR": {
+      "summary": "When all the spots for a digit in a box are on one line, remove it from the rest of that line outside the box.",
+      "how": "Say every spot for 5 in a box is in the same row. Whichever one it turns out to be, that row's 5 is inside this box. A row has only one 5, so no cell of that row in the other boxes can be 5. You can remove them before you know exactly where the 5 goes.",
+      "lookFor": [
+        "In each box, look for a digit with only two or three spots left.",
+        "If those spots are in the same row or column, follow that line out of the box."
+      ]
+    },
+    "BOX_LINE_REDUCTION": {
+      "summary": "When all the spots for a digit on a line are in one box, remove it from the rest of that box.",
+      "how": "Say every spot for 3 in a row is inside one box. Then that row's 3 has to be in this box. A box has only one 3 too, so the other rows of the box can't have it. Pointing starts in a box and removes along a line. This one starts on a line and removes inside a box.",
+      "lookFor": [
+        "In each row and column, look for a digit with only two or three spots left.",
+        "If those spots are all in the same box, check the rest of that box."
+      ]
+    },
+    "NAKED_PAIR": {
+      "summary": "When two cells in a row, column or box have the same two candidates and nothing else, remove those digits from the other cells there.",
+      "how": "If two cells have only 2 and 7, they share those digits between them. You may not know which is which, but there's no 2 or 7 left for any other cell. So you can remove 2 and 7 from the other cells in the row, column or box they share.",
+      "lookFor": [
+        "Find all the cells with only two candidates.",
+        "See if another cell in the same line or box has exactly the same two.",
+        "If both cells share a line and a box, you can remove from both."
+      ]
+    },
+    "HIDDEN_PAIR": {
+      "summary": "When two digits can go only in the same two cells of a row, column or box, remove the other candidates from those cells.",
+      "how": "Say 4 and 9 can each go only in the same two cells of a box. Then those cells belong to 4 and 9. If either cell took another digit, 4 or 9 would have nowhere to go. So every other candidate in the two cells can be removed.",
+      "lookFor": [
+        "Think in digits, not cells. In each line and box, look for digits with only two spots left.",
+        "If another digit has exactly the same two spots, you've found a hidden pair."
+      ]
+    },
+    "NAKED_TRIPLE": {
+      "summary": "When three cells in a row, column or box have only three digits between them, remove those digits from the other cells there.",
+      "how": "Say three cells in a row have 1 and 4, 4 and 8, and 1 and 8. The only digits for these cells are 1, 4 and 8. Three cells need three digits, so 1, 4 and 8 are all used up here. You can remove them from the rest of the row. The cells don't each need all three digits.",
+      "lookFor": [
+        "In a line or box, gather the cells with two or three candidates.",
+        "Put three of them together and count whether there are only three different digits."
+      ]
+    },
+    "HIDDEN_TRIPLE": {
+      "summary": "When three digits can go only in the same three cells of a row, column or box, remove the other candidates from those cells.",
+      "how": "Say all the spots for 2, 5 and 6 in a column come to just three cells. Then 2, 5 and 6 take one cell each. If another digit took even one of them, one of the three would have nowhere to go. The digits don't each need all three spots.",
+      "lookFor": [
+        "Look in lines and boxes that still have plenty of empty cells.",
+        "Pick digits with only two or three spots left, and see if the spots for three of them come to just three cells."
+      ]
+    },
+    "NAKED_QUAD": {
+      "summary": "When four cells in a row, column or box have only four digits between them, remove those digits from the other cells there.",
+      "how": "This is a naked pair or triple stretched to four cells. If only four digits can go in the four cells, each cell takes one of them. There's nothing left over for the other cells, so you can remove those digits there.",
+      "lookFor": [
+        "In a line or box with plenty of empty cells, gather four cells with few candidates.",
+        "They're rare, so look for pairs and triples first."
+      ]
+    },
+    "X_WING": {
+      "summary": "When a digit's spots in two rows are down to the same two columns, remove it from the rest of those columns.",
+      "how": "Say 6 has just two spots in each of two rows, and they're in the same two columns. If the top row's 6 is on the left, the bottom row's 6 is on the right, and the other way around. Either way, both columns get their 6 from these two rows, so no other cell in those columns can be 6. It works the same with rows and columns swapped.",
+      "lookFor": [
+        "Pick a digit and find every row where it has only two spots left.",
+        "If two of those rows use the same two columns, the four cells make a rectangle.",
+        "If you can't find one in the rows, try again with columns."
+      ]
+    },
+    "XY_WING": {
+      "summary": "When three cells with two candidates each fit together, remove one digit from any cell that shares a line or box with both wings.",
+      "how": "Say the middle cell has 1 and 2, and two wings that share a line or box with it have 1 and 3, and 2 and 3. If the middle is 1, the first wing is 3. If the middle is 2, the second wing is 3. Either way, at least one wing is 3. So a cell that shares a line or box with both wings can't be 3.",
+      "lookFor": [
+        "Look through the cells with only two candidates.",
+        "Pick one as the middle, then find two wings that each share one of its digits.",
+        "If the wings have another digit in common, see if there's a cell to remove it from."
+      ]
+    },
+    "SWORDFISH": {
+      "summary": "When all of a digit's spots in three rows are in the same three columns, remove it from the rest of those columns.",
+      "how": "This is an X-Wing stretched to three lines. If every spot for 8 in three rows is within the same three columns, each row's 8 goes in a different column and all three columns are covered. So no other cell in those columns can be 8. A row may have only two spots, and it works with rows and columns swapped too.",
+      "lookFor": [
+        "Pick a digit and find every row where it has only two or three spots left.",
+        "Take three of those rows and see if their spots use only three columns in all.",
+        "If you can't find one in the rows, try again with columns."
+      ]
+    },
+    "SIMPLE_COLORING": {
+      "summary": "Link the lines and boxes where a digit has only two spots, split the cells into two colors, and you'll see where the digit can't go.",
+      "how": "If 3 has only two spots in a row, one is 3 and the other isn't. Keep linking pairs like this and color them in two alternating colors. Every cell of one color is 3, and no cell of the other color is. So a cell that shares a line or box with both colors can't be 3. If two cells of the same color meet in a line or box, they can't both be 3, so remove 3 from every cell of that color.",
+      "lookFor": [
+        "Pick a digit, find the rows, columns and boxes where it has only two spots, and link each pair.",
+        "Follow the links and color the cells in two alternating colors.",
+        "Look for a cell that meets both colors, or a place where the same color meets itself."
+      ]
+    },
+    "CAGE_SUM": {
+      "summary": "Remove the candidates that can't be part of the sum written on the cage.",
+      "how": "A cage is a group of cells inside a dotted line. Its digits are all different and have to add up to the sum shown. Two cells that add up to 3 can only be 1 and 2. For 17, only 8 and 9. Go through every combination that makes the sum, and you can remove any digit that never appears.",
+      "lookFor": [
+        "Start with cages whose sum is very small or very large for their size. They have only a few combinations.",
+        "Each time you place a digit in a cage, work it out again with what's left of the sum."
+      ]
+    },
+    "CAGE_45": {
+      "summary": "Every row, column and box adds up to 45, so you can work out the digit in the one cell that's left.",
+      "how": "The digits from 1 to 9 add up to 45, so every row, column and box does too. Say the cages covering a box add up to 52 and just one cell sticks out of the box. That cell is 52 minus 45, which is 7. Or say the cages completely inside a box add up to 38 and just one cell is left over. That cell is 45 minus 38, which is also 7.",
+      "lookFor": [
+        "Look for a box or line that cages fill exactly, apart from one cell.",
+        "If a single one doesn't work, take two next to each other. Together they add up to 90."
+      ]
+    }
+  },
+  "common": {
+    "retry": "Try again",
+    "confirm": "OK",
+    "stop": "Cancel",
+    "startNew": "Start new",
+    "keepCurrent": "Keep current",
+    "cell": "R{row}C{column}",
+    "back": {
+      "home": "Home",
+      "playing": "Game",
+      "result": "Result",
+      "trail": "Forest Trail",
+      "records": "Records",
+      "guide": "Guide",
+      "practice": "Practice",
+      "replay": "Replay",
+      "custom": "Import"
+    },
+    "damaged": {
+      "text": "This game's saved data doesn't add up, so it can't be resumed. You can play the same puzzle from the start.",
+      "failed": "Couldn't get the game ready. Please try again.",
+      "restart": "Play from the start"
+    }
+  },
+  "grade": {
+    "easy": { "name": "Easy", "description": "Fill it in calmly, one cell at a time." },
+    "medium": { "name": "Medium", "description": "Scan whole lines to find the next cell." },
+    "hard": { "name": "Hard", "description": "Get past knots with pairs and box/line reduction." },
+    "expert": { "name": "Expert", "description": "Some knots need an X-Wing or XY-Wing." },
+    "master": { "name": "Master", "description": "You'll need Swordfish and coloring to finish." }
+  },
+  "date": {
+    "duration": {
+      "s": "{s} sec",
+      "m": "{m} min",
+      "ms": "{m} min {s} sec",
+      "h": "{h} hr",
+      "hs": "{h} hr {s} sec",
+      "hm": "{h} hr {m} min",
+      "hms": "{h} hr {m} min {s} sec"
+    },
+    "todayAt": "Today, {time}",
+    "dayAt": "{day}, {time}",
+    "weekInMonth": "{start}–{endDay}",
+    "weekAcrossMonths": "{start} – {end}",
+    "daysLeft": { "one": "{count} day left", "other": "{count} days left" },
+    "lastDay": "Ends today"
+  },
+  "game": {
+    "challenge": {
+      "daily": "Daily Challenge",
+      "weekly": "Weekly Challenge",
+      "monthly": "Monthly Challenge"
+    },
+    "currentChallenge": "{grade} {challenge}",
+    "pastChallenge": "{grade} {challenge} for {period}",
+    "trail": {
+      "board1": "{technique} Puzzle 1",
+      "board2": "{technique} Puzzle 2",
+      "gate": "{technique} Gate"
+    },
+    "custom": "Imported {grade}",
+    "diagonal": "{grade} Diagonal",
+    "killer": "{grade} Killer",
+    "fit": {
+      "picking": "Picking a puzzle to match the games you've played.",
+      "pickLater": "Your puzzle will match the games you've played.",
+      "first": "Your first game is Medium. After that, each puzzle adjusts to how you play.",
+      "picked": "{grade} this time, to match the games you've played.",
+      "up": "One level up: {grade}. {description}",
+      "upWithKnots": {
+        "one": "One level up: {grade}. {description} {count} knot in all.",
+        "other": "One level up: {grade}. {description} {count} knots in all."
+      },
+      "withKnots": {
+        "one": "{text} It has {count} knot, a stretch where the easy moves run out.",
+        "other": "{text} It has {count} knots, stretches where the easy moves run out."
+      },
+      "withoutKnots": "{text} No knots, so it flows from start to finish.",
+      "compared": {
+        "harder": "Next up is {grade}, a little harder than this one.",
+        "similar": "Next up is {grade}, about the same as this one.",
+        "lighter": "Next up is {grade}, a little lighter than this one."
+      }
+    }
+  },
+  "growth": {
+    "games": { "one": "{count} game", "other": "{count} games" },
+    "cones": { "one": "{count} pinecone", "other": "{count} pinecones" },
+    "owner": "{name}",
+    "ownerless": "Title",
+    "next": "{cones} to your next title, {title}",
+    "reach": "{games} on {grade} will get you there.",
+    "last": "You've reached the last title."
+  },
+  "title": {
+    "names": [
+      "Seed",
+      "Root",
+      "Sprout",
+      "Seedling",
+      "Sapling",
+      "Young Pine",
+      "Green Pine",
+      "Upright Pine",
+      "Sturdy Pine",
+      "Great Pine",
+      "Old Pine",
+      "Thousand-Year Pine"
+    ]
+  },
+  "home": {
+    "tree": {
+      "seeAll": "See all",
+      "empty": "Finish your first game this year to grow a ring.",
+      "year": {
+        "one": "{count} game finished this year. Each ring is one game.",
+        "other": "{count} games finished this year. Each ring is one game."
+      },
+      "yearWithHints": {
+        "one": "{count} game finished this year. Dark rings are games without hints.",
+        "other": "{count} games finished this year. Dark rings are games without hints."
+      },
+      "ring": "{title}. {detail}"
+    },
+    "top": { "label": "Records, settings and account", "records": "Records", "settings": "Settings" },
+    "account": {
+      "signIn": "Sign in with Google",
+      "label": "My account, {name}, {state}",
+      "signedOut": "Signed out",
+      "offline": "Offline",
+      "failed": "Not saved",
+      "saved": "Saved",
+      "reading": "Loading"
+    },
+    "login": {
+      "browser": "Choose your Google account in the browser window that opened.",
+      "reading": "Loading your records.",
+      "problem": {
+        "offline": "Couldn't sign in because you're offline. Connect to the internet and try again.",
+        "denied": "Couldn't sign in because Google wasn't given permission to save your game records. Sign in again and allow it.",
+        "unregistered": "This app isn't registered with Google yet, so you can't sign in.",
+        "apiOff": "Couldn't sign in because this game's storage (the Google Drive API) is turned off at Google. Whoever made this app has to turn it on.",
+        "otherAccount": "That's a different account from the one you're using. To switch, sign out in Settings first.",
+        "failed": "Couldn't sign in. Please try again in a moment."
+      },
+      "detail": "Error details: {detail}"
+    },
+    "sync": {
+      "finishedElsewhere": "The game you had open was already finished somewhere else.",
+      "dropped": {
+        "one": "You're continuing the game played most recently, from somewhere else. {count} game you had going here is now marked as quit.",
+        "other": "You're continuing the game played most recently, from somewhere else. {count} games you had going here are now marked as quit."
+      },
+      "signedOut": "You've been signed out of Google. Your records are on this PC and will be saved to your account when you sign in again.",
+      "signInAgain": "Sign in again",
+      "failed": "Your records aren't being saved to your account. They're still safe on this PC.",
+      "openSettings": "Open Settings"
+    },
+    "merge": {
+      "title": "You have records from before you signed in",
+      "text": "The account {account} has records too. What would you like to do?",
+      "here": "This PC",
+      "account": "My account",
+      "completed": { "one": "{count} finished game", "other": "{count} finished games" },
+      "playing": { "one": "{count} game in progress", "other": "{count} games in progress" },
+      "noGames": "Forest Trail and practice records",
+      "overlap": "Some games in progress overlap. If you merge, you can continue only the one played most recently.",
+      "warning": "If you use only the account's records, the ones on this PC are deleted.",
+      "merge": "Merge into my account",
+      "discard": "Use account records only",
+      "cancel": "Cancel sign-in"
+    },
+    "night": {
+      "label": "Night theme suggestion",
+      "text": "Your device is set to dark mode. Switch the board to the dark Night theme too?",
+      "accept": "Switch to Night",
+      "decline": "Keep as is"
+    },
+    "readFailed": {
+      "title": "Couldn't read your records",
+      "text": "Your saved games and growth rings are still there. Please try again."
+    },
+    "openFailed": "Couldn't read the saved game. Your records are still there, so please try again.",
+    "resume": {
+      "title": "Resume",
+      "detail": {
+        "one": "{game}, {time} so far. {count} cell left.",
+        "other": "{game}, {time} so far. {count} cells left."
+      }
+    },
+    "todayDetail": "{day}, {grade}",
+    "others": "Other games in progress",
+    "line": {
+      "playing": {
+        "one": "{time} so far, {count} cell left",
+        "other": "{time} so far, {count} cells left"
+      },
+      "solved": "Solved in {time}",
+      "resume": "Resume",
+      "again": "Play again",
+      "start": "Play"
+    },
+    "challenges": "Challenges",
+    "challengeFailed": "Couldn't get the challenge ready. Please try again.",
+    "waiting": {
+      "text": "Making a new puzzle. It starts as soon as it's ready.",
+      "slow": "This puzzle is taking a little longer. You can wait, or start right away with one that's ready.",
+      "useReady": "Play a ready one",
+      "wait": "Wait"
+    },
+    "newGame": {
+      "title": "New game",
+      "kinds": "Type",
+      "start": "Start",
+      "grades": "Difficulty",
+      "forMe": "For You",
+      "failed": "Couldn't get a new game ready. Press Start again.",
+      "replace": "Quit your current game ({playing}) and start a new one ({next})? Your current game stays until you place the first digit in the new one."
+    },
+    "kind": {
+      "classic": { "name": "Classic" },
+      "diagonal": {
+        "name": "Diagonal",
+        "description": "Both diagonals hold each digit from 1 to 9 once too."
+      },
+      "killer": {
+        "name": "Killer",
+        "description": "Cells inside a dotted line add up to the sum shown. No digit repeats inside one."
+      }
+    },
+    "wrongDigit": {
+      "title": "Wrong digits",
+      "findMyself": "Find them myself",
+      "findMyselfText": "Mistakes aren't pointed out and don't cost pinecones. This goes for challenges and the Forest Trail too.",
+      "tellMe": "Tell me right away",
+      "tellMeText": "Each mistake costs 10% of the pinecones, up to half. This goes for challenges and the Forest Trail too."
+    },
+    "trail": {
+      "title": "Forest Trail",
+      "start": "Start",
+      "continue": "Continue",
+      "progress": "{path}, {technique}. {left}",
+      "paths": [
+        "Path 1",
+        "Path 2",
+        "Path 3",
+        "Path 4",
+        "Path 5",
+        "Path 6",
+        "Path 7",
+        "Path 8",
+        "Path 9",
+        "Path 10",
+        "Path 11"
+      ],
+      "notStarted": "You haven't walked this one yet.",
+      "twoBoardsLeft": "Two puzzles and the gate to go.",
+      "oneBoardLeft": "One puzzle and the gate to go.",
+      "gateLeft": "Only the gate to go.",
+      "finished": "You've passed all eleven gates."
+    },
+    "more": { "label": "More", "guide": "Technique Guide", "custom": "Import a puzzle" }
+  },
+  "trail": {
+    "title": "Forest Trail",
+    "passed": "{count} of {total} gates passed",
+    "passedAll": "All eleven gates passed",
+    "guide": "Technique Guide",
+    "readFailed": {
+      "title": "Couldn't read your trail records",
+      "text": "The path you've walked is still there. Please try again."
+    },
+    "map": {
+      "label": "Forest Trail stops",
+      "here": "You're here. {status}",
+      "gatePassed": "Gate passed",
+      "locked": "Locked",
+      "gateLeft": "Gate left",
+      "boardsDone": { "one": "{count} puzzle done", "other": "{count} puzzles done" },
+      "lessonDone": "Lesson done",
+      "open": "Open"
+    },
+    "step": {
+      "lesson": "Lesson",
+      "board1": "Puzzle 1",
+      "board2": "Puzzle 2",
+      "gate": "Gate"
+    },
+    "value": {
+      "playing": {
+        "one": "Playing, {count} cell left",
+        "other": "Playing, {count} cells left"
+      },
+      "lessonDone": "Done",
+      "boardDone": "Finished",
+      "gateDone": "Passed",
+      "locked": "Locked",
+      "oneQuestion": "One question",
+      "knots": { "one": "{grade}, {count} knot", "other": "{grade}, {count} knots" },
+      "noKnots": "{grade}, no knots"
+    },
+    "more": "Read more in the guide",
+    "note": {
+      "locked": "Finish one puzzle at the stop before this to open the lesson and puzzles here. If you already know the technique, you can go straight to the gate. {gate}",
+      "gate": "The gate can't be solved without this technique. Finish it without hints to pass.",
+      "gateHinted": "You finished the gate with hints. Finish it without hints to pass. You can try again any time.",
+      "gatePassed": "You passed the gate. You can replay the puzzles here any time."
+    },
+    "openFailed": "Couldn't read your game in progress. Your records are still there, so please try again.",
+    "startFailed": "Couldn't get the game ready. Please try again.",
+    "replace": "Quit your current game ({playing}) and start a new one ({next})? Your current game stays until you place the first digit in the new one.",
+    "action": {
+      "resume": "Resume",
+      "lesson": "Start the lesson",
+      "board1": "Start puzzle 1",
+      "board2": "Start puzzle 2",
+      "gate": "Try the gate",
+      "gateFirst": "Try the gate first",
+      "toCurrent": "Go to my current stop",
+      "resumeOther": "Resume {game}"
+    }
+  },
+  "achievement": {
+    "FIRST_STEP": {
+      "name": "The First One",
+      "how": "Finish your first game on any difficulty."
+    },
+    "PURE_MIND_HARD": {
+      "name": "Pure Logic",
+      "how": "Finish a Hard or higher game with no hints and no mistakes."
+    },
+    "MENTAL_MATH": {
+      "name": "Grid in Your Head",
+      "how": "Finish a Medium or higher game without writing a single note."
+    },
+    "SPEED_BREEZE": {
+      "name": "Fingers Like the Wind",
+      "how": "Finish an Easy game within 3 minutes with no mistakes."
+    },
+    "WING_TAMER": {
+      "name": "An Eye for Wings",
+      "how": "Finish an Expert game that has an X-Wing or XY-Wing without hints."
+    },
+    "MASTER_SUMMIT": { "name": "Master's Summit", "how": "Finish your first Master game." },
+    "DAILY_STREAK_7": {
+      "name": "A Week's Routine",
+      "how": "Finish the Daily Challenge 7 days in a row."
+    },
+    "DAILY_MONTH_15": {
+      "name": "Full Moon Stamp",
+      "how": "Finish the Daily Challenge on 15 or more days in one month."
+    },
+    "TRAIL_HALF": { "name": "Deep in the Forest", "how": "Pass six gates on the Forest Trail." },
+    "TRAIL_END": { "name": "Through the Forest", "how": "Pass all eleven gates on the Forest Trail." }
+  },
+  "boot": {
+    "title": "Couldn't open your saved records",
+    "help": "Your records are still there. Close any other tabs with Sonamu Sudoku open and try again. If it still won't open, check whether your browser is blocking site data.",
+    "retry": "Try again"
+  },
+  "closeGuard": {
+    "title": "Your last moves aren't saved yet",
+    "help": "If you close now, the unsaved moves won't be there next time. If saving keeps failing, check how much storage space is left on your PC.",
+    "failedAgain": "Tried again, but couldn't save.",
+    "saving": "Saving",
+    "saveAndClose": "Save and close",
+    "discard": "Close without saving",
+    "stay": "Don't close"
+  },
+  "settings": {
+    "title": "Settings",
+    "close": "Close",
+    "saveFailed": "Couldn't save your settings. Your changes work for now, and changing any setting again retries the save.",
+    "language": {
+      "title": "Language",
+      "unsaved": "Your current game couldn't be saved, so the language wasn't changed. Please try again in a moment.",
+      "failed": "Your choice couldn't be saved on this device, so the language wasn't changed. Check whether your browser is blocking site data."
+    },
+    "theme": {
+      "title": "Theme",
+      "pine": "Pine",
+      "paper": "Paper",
+      "clean": "Clear Sky",
+      "sunset": "Sunset",
+      "sea": "Ocean",
+      "blossom": "Blossom",
+      "night": "Night",
+      "contrast": "Contrast"
+    },
+    "digitSize": {
+      "title": "Digit size",
+      "small": "Small",
+      "normal": "Medium",
+      "large": "Large"
+    },
+    "group": {
+      "screen": "Display",
+      "alerts": "Alerts",
+      "highlight": "Highlighting",
+      "notes": "Notes"
+    },
+    "toggle": {
+      "showTimer": "Show timer",
+      "focusMode": "Focus mode",
+      "reduceMotion": "Reduce motion",
+      "showConflicts": "Show conflicts",
+      "checkAnswers": "Point out wrong digits",
+      "highlightSameDigit": "Highlight matching digits",
+      "highlightPeers": "Highlight row, column and box",
+      "highlightNotes": "Highlight matching notes",
+      "shadeBlocked": "Shade blocked cells",
+      "autoClearNotes": "Clear notes when placing a digit",
+      "largeNotes": "Large notes"
+    },
+    "toggleHelp": {
+      "focusMode": "Hides the top menu, the small growth ring and the timer.",
+      "reduceMotion": "Cells just brighten for a moment instead of rippling or shaking.",
+      "motionBySystem": "Motion is already reduced by your system settings. Turning this off won't change that.",
+      "checkAnswers": "Applies to games you start from now on. When it's on, each mistake costs you pinecones.",
+      "shadeBlocked": "Darkens the cells where the selected digit can't go.",
+      "autoClearNotes": "Also removes that digit from notes in the same row, column and box."
+    },
+    "controls": {
+      "title": "Controls",
+      "rightClickCell": "Right-click a cell",
+      "openPad": "Open the number pad right there",
+      "rightClickPad": "Right-click the number pad",
+      "padNote": "Write a note in any mode",
+      "enterDigit": "Place a digit, or a note when notes are on",
+      "enterOtherMode": "Use the other mode just once",
+      "memoKeys": "N or M",
+      "toggleMemo": "Turn notes on or off",
+      "wand": "Magic Wand. Press again to play the move",
+      "hint": "Hints, one step at a time",
+      "undoRedo": "Undo, redo",
+      "erase": "Erase",
+      "drag": "Drag",
+      "selectCells": "Select several cells and change their notes together",
+      "pause": "Pause"
+    },
+    "playerName": {
+      "title": "My name",
+      "helpDesktop": "Shown next to your title and in backup files. If you sign in, it's saved to your account too.",
+      "helpWeb": "Shown next to your title and in backup files. It isn't sent anywhere."
+    },
+    "offlineReady": "The app is saved on this device. You can open it and play without the internet."
+  },
+  "preset": {
+    "title": "Play style",
+    "relaxed": {
+      "name": "Relaxed",
+      "description": "Hides the timer. In new games, points out wrong digits right away."
+    },
+    "training": {
+      "name": "Build skills",
+      "description": "Points out only digits that break the rules. You find the rest yourself."
+    },
+    "challenge": {
+      "name": "Real test",
+      "description": "No highlighting of matching digits, and notes aren't cleared for you."
+    },
+    "isCustom": "You're using custom settings. Pick a style and the settings below change to match.",
+    "isPreset": "Change any setting below and it becomes custom. Your current game stays as it is."
+  },
+  "sound": {
+    "title": "Sound",
+    "effects": "Sound effects",
+    "volume": "Volume",
+    "failed": "Couldn't start the sound. You can still play. Check that your speakers or headphones are connected and try again.",
+    "retry": "Try again"
+  },
+  "account": {
+    "title": "My account",
+    "intro": "Sign in to save your stats, titles and current games to your Google account and carry on from any PC.",
+    "privacy": "Uses only this game's own space in Google Drive. It can't see any of your other files.",
+    "signIn": "Sign in with Google",
+    "google": "Google account",
+    "savedAt": "Last saved",
+    "saving": "Saving",
+    "neverSaved": "Not yet",
+    "offline": "You're offline, so your records are being kept on this PC. They'll be saved once you're connected.",
+    "autoSave": "Your progress is saved as you play. Sign in on another PC to carry on from here.",
+    "problem": {
+      "signedOut": "You've been signed out of Google. Sign in again to keep saving.",
+      "full": "Couldn't save because your Google storage is full. Free up some space and saving will start again by itself.",
+      "failed": "Couldn't save to your account. It will try again by itself in a moment.",
+      "newer": "Another PC is using a newer version of the app. Please update this one too.",
+      "damaged": "Some records in your account couldn't be read and were skipped. Everything else was loaded."
+    },
+    "signInAgain": "Sign in again",
+    "saveNow": "Save now",
+    "signOut": "Sign out",
+    "leave": {
+      "title": "Sign out?",
+      "help": "Your records will no longer show on this PC. They're saved to your account and come back when you sign in again.",
+      "saving": "Saving your latest records.",
+      "unsaved": "Some records aren't saved to your account yet, so you haven't been signed out. Connect to the internet and try again. To sign out now, you'll need to leave your records on this PC.",
+      "failed": "Couldn't sign out. Please try again.",
+      "cancel": "Cancel",
+      "keepHere": "Sign out, keep records here"
+    },
+    "detail": {
+      "unsaved": "Unsaved moves",
+      "canceled": "Saving was canceled"
+    }
+  },
+  "backup": {
+    "title": "Back up records",
+    "intro": "Download your growth rings, games in progress, Forest Trail, practice and settings as one file, and bring them back later. You can also import a file from another PC and merge it with your records here.",
+    "export": "Export",
+    "import": "Import",
+    "file": "Backup file",
+    "status": {
+      "saving": "Gathering your records. This takes a few seconds if you have a lot of games.",
+      "saved": "Backup made. Check that {name} is in your Downloads folder.",
+      "savedDamaged": "The backup was made, but some of your records are damaged, so this app can't import the file again. {reason}",
+      "saveFailed": "Couldn't read all your records, so no backup was made. Please try again.",
+      "reading": "Checking the file. This takes a few seconds if it has a lot of games.",
+      "merging": "Merging your records. The screen reloads when it's done.",
+      "replacing": "Replacing your records. The screen reloads when it's done.",
+      "failed": "{reason} Your current records haven't changed."
+    },
+    "ask": {
+      "title": "How do you want to import these records?",
+      "otherName": "These records were kept under a different name ({name}).",
+      "incoming": "Backup",
+      "present": "Now",
+      "merged": "Merged",
+      "mergeKeepsSettings": "Merging keeps the records from both sides and counts the same game only once. Your current settings stay.",
+      "mergeTakesSettings": "Merging keeps the records from both sides and counts the same game only once. The settings come from the backup.",
+      "dropped": {
+        "one": "Games in progress overlap. You can continue the one played most recently, and {count} other game will be marked as quit.",
+        "other": "Games in progress overlap. You can continue the one played most recently, and {count} other games will be marked as quit."
+      },
+      "replaceOrMerge": "Replacing deletes your current records and settings and leaves only what's in the backup. Before merging or replacing, your current records are downloaded as a file.",
+      "replaceOnly": "Replacing deletes your current records and settings and leaves only what's in the backup. Before replacing, your current records are downloaded as a file.",
+      "signedIn": "While you're signed in, the records in your account get merged back in even if you replace. To use only the backup, sign out first.",
+      "damaged": "Some of your current records are damaged, so they can't be merged. If you replace them, the downloaded file can't bring them back either. {reason}",
+      "keep": "Cancel",
+      "merge": "Merge",
+      "replace": "Replace with backup"
+    },
+    "holdings": {
+      "completed": { "one": "{count} finished game", "other": "{count} finished games" },
+      "completedDuring": {
+        "one": "{count} finished game ({period})",
+        "other": "{count} finished games ({period})"
+      },
+      "period": "{first} to {last}",
+      "day": "{day}, {year}",
+      "active": { "one": "{count} game in progress", "other": "{count} games in progress" },
+      "gates": { "one": "{count} Forest Trail gate", "other": "{count} Forest Trail gates" },
+      "practice": { "one": "{count} practice question", "other": "{count} practice questions" }
+    },
+    "error": {
+      "tooBig": "This file is too big to be a backup.",
+      "notJson": "This isn't a backup file, or part of it is missing.",
+      "readFailed": "Couldn't check the file.",
+      "mergeFailed": "Couldn't merge the records.",
+      "replaceFailed": "Couldn't replace the records.",
+      "notOurs": "This isn't a Sonamu Sudoku backup file.",
+      "newer": "This backup was made with a newer version of the app. Update the app and import it again.",
+      "unsupported": "This backup's version isn't supported.",
+      "tooMany": "The backup has too many records to import.",
+      "badValue": "The backup has a value in the wrong format ({place}).",
+      "sameGame": "The same game is in there twice.",
+      "sameDaily": "A challenge record for the same period is in there twice.",
+      "sameAchievement": "The same achievement is in there twice.",
+      "sameTrail": "The same Forest Trail stop is in there twice.",
+      "samePractice": "The same practice record is in there twice.",
+      "sameSlot": "Two games in progress are in the same slot.",
+      "unknownGame": "A record points to a game that isn't in the backup.",
+      "dailyWithoutGame": "There's a challenge record with no finished game.",
+      "noEvents": "The game started on {date} has no record of its moves.",
+      "game": "Game started on {date}: {reason}",
+      "syncFileTooBig": "The records file is too big."
+    },
+    "place": {
+      "part": "{place} {path}",
+      "whole": {
+        "exportedAt": "export time",
+        "games": "games",
+        "events": "moves",
+        "dailies": "challenge records",
+        "achievements": "achievements",
+        "trail": "Forest Trail records",
+        "practice": "practice records",
+        "settings": "settings"
+      },
+      "item": {
+        "games": "game {order}",
+        "dailies": "challenge record {order}",
+        "achievements": "achievement {order}",
+        "trail": "Forest Trail record {order}",
+        "practice": "practice record {order}"
+      }
+    },
+    "gameProblem": {
+      "fields": "The game's status and its saved data don't match.",
+      "givens": "The starting digits have been changed.",
+      "cages": "Some cages overlap.",
+      "order": "The moves aren't in a continuous order.",
+      "givenEdited": "One of the moves changes a starting digit.",
+      "replay": "Playing the moves back doesn't give the saved board.",
+      "notUnique": "The puzzle doesn't have exactly one solution.",
+      "unfinished": "The game is marked as finished, but the board isn't complete."
+    }
+  },
+  "store": {
+    "helpFailed": "Couldn't get the help ready. Please try again.",
+    "conflict": "Conflict",
+    "unitDone": "{unit} complete",
+    "unit": {
+      "row": "Row {number}",
+      "col": "Column {number}",
+      "box": "Box {number}",
+      "diagonalDown": "Diagonal down from top left",
+      "diagonalUp": "Diagonal down from top right"
+    },
+    "undone": "Undone",
+    "redone": "Redone",
+    "memoOn": "Notes on",
+    "memoOff": "Notes off",
+    "pinOn": "Digit lock on",
+    "pinOff": "Digit lock off",
+    "sweepWrong": "Nothing was filled in because some cells are wrong. Fix them and press it again.",
+    "sweepUnready": "Some cells still need thought, so the rest can't be filled in yet.",
+    "checkpointSaved": "Saved as “{name}”",
+    "checkpointSame": "The board already looks like this",
+    "checkpointBack": "Went back to “{name}”"
+  },
+  "play": {
+    "bar": {
+      "focusOff": "Leave focus mode",
+      "home": "Home",
+      "sound": "Sound",
+      "focus": "Focus",
+      "settings": "Settings",
+      "restart": "Restart",
+      "pause": "Pause"
+    },
+    "paused": {
+      "title": "Paused",
+      "text": "The clock is stopped. The digits come back when you resume.",
+      "resume": "Resume"
+    },
+    "status": {
+      "heading": { "one": "{game}, {count} knot", "other": "{game}, {count} knots" },
+      "headingNoKnots": "{game}, no knots",
+      "time": "Time played",
+      "selected": {
+        "one": "{count} cell selected. Press a digit to change its notes.",
+        "other": "{count} cells selected. Press a digit to change their notes together."
+      },
+      "left": { "one": "{count} cell left", "other": "{count} cells left" },
+      "mistakes": { "one": "{count} mistake", "other": "{count} mistakes" },
+      "leftAndMistakes": "{left}, {mistakes}"
+    },
+    "tools": {
+      "label": "Tools",
+      "undo": "Undo",
+      "redo": "Redo",
+      "redoLabel": "Redo",
+      "erase": "Erase",
+      "memo": "Notes",
+      "pin": "Lock digit",
+      "wand": "Wand",
+      "wandTip": "Magic Wand: finds the next move and plays it (F)",
+      "hint": "Hint",
+      "hintTip": "Helps one step at a time, reason first (H)",
+      "explain": "Why?",
+      "fillNotes": "Fill notes",
+      "keep": "Checkpoint"
+    },
+    "pad": {
+      "label": "Number pad",
+      "digitLeft": "Digit {digit}, {count} left",
+      "digitDone": "Digit {digit}, all placed",
+      "zoom": "Enlarge board"
+    },
+    "cellPad": {
+      "placeLabel": "Place a digit in {cell}",
+      "memoLabel": "Write notes in {cell}",
+      "digit": "Digit {digit}",
+      "note": "Note {digit}"
+    },
+    "growth": {
+      "label": "Title",
+      "next": "{cones} to {title}",
+      "last": "Last title",
+      "nothing": "You've solved this one before, so you need to do better to earn more pinecones.",
+      "gain": "Finish this game for {cones}.",
+      "gainLost": "Finish this game for {cones}, {count} fewer for mistakes.",
+      "gainBonus": "Finish this game for {cones}, plus {count} with no mistakes",
+      "promoted": "Finish this game to reach {title}.",
+      "promotedLost": {
+        "one": "Finish this game to reach {title}, with {count} pinecone fewer for mistakes.",
+        "other": "Finish this game to reach {title}, with {count} pinecones fewer for mistakes."
+      },
+      "promotedBonus": {
+        "one": "Finish this game to reach {title}, plus {count} pinecone with no mistakes",
+        "other": "Finish this game to reach {title}, plus {count} pinecones with no mistakes"
+      }
+    },
+    "notice": {
+      "close": "Close",
+      "conflictTitle": "This game was continued in another window",
+      "conflictText": "You can't play on in this window. Load the latest saved version to continue.",
+      "reload": "Reload",
+      "saveFailedTitle": "Couldn't save",
+      "saveFailedText": "Your moves are still in this window and will be saved again automatically in a moment. Don't close the window.",
+      "saveAgain": "Save again",
+      "continuedTitle": "Picking up where you left off elsewhere",
+      "continuedText": "This is the board you played last. Carry on from here.",
+      "fillTitle": "Replace all your notes?",
+      "fillText": "This writes every digit the rules allow in each empty cell. One undo brings your notes back.",
+      "fillReplace": "Replace",
+      "fillKeep": "Keep mine",
+      "helpTitle": "Help",
+      "wrongTitle": "Some cells are wrong",
+      "wrongText": "All 81 cells are filled, but something breaks the rules. Find it and fix it to finish.",
+      "wrongHint": "Find it with a hint",
+      "wrongRestart": "Restart",
+      "sweep": { "one": "Fill in the last cell", "other": "Fill in the last {count} cells" },
+      "rightClickTip": "Right-click a cell to open the number pad right there."
+    },
+    "restart": {
+      "title": "Restart this game?",
+      "text": "The time and mistakes go back to zero too. Your current game stays until you place the first digit in the new one.",
+      "same": "Same puzzle, from the start",
+      "another": "New {grade} puzzle",
+      "keep": "Keep playing",
+      "failed": "Couldn't get the game ready. Please try again.",
+      "makingTitle": "Making a new puzzle",
+      "makingText": "It starts as soon as it's ready. Your current game stays as it is until then.",
+      "useReady": "Play a ready one",
+      "cancel": "Cancel"
+    },
+    "checkpoints": {
+      "title": "Save a checkpoint",
+      "text": "Save the board when the path splits, and you can come back to it. The time and help you've used carry on.",
+      "nameLabel": "Checkpoint name",
+      "defaultName": "Checkpoint {number}",
+      "save": "Save",
+      "listLabel": "Saved checkpoints",
+      "detail": { "one": "{time}, {count} cell left", "other": "{time}, {count} cells left" },
+      "restore": "Go back",
+      "restoreLabel": "Go back to {name}"
+    },
+    "hint": {
+      "searching": "Looking for the next move",
+      "searchingText": "Checking the easiest reasons first.",
+      "stages": "Hint steps",
+      "stageArea": "Area",
+      "stageReason": "Reason",
+      "stageExplain": "Explain",
+      "showReason": "Show the reason",
+      "showExplain": "Explain it",
+      "guide": "About {technique}",
+      "challenge": "Try it myself",
+      "applyEliminate": "Remove for me",
+      "applyFix": "Erase this cell",
+      "applyPlace": "Place it for me",
+      "challengeTitle": "Pick every candidate to remove",
+      "challengeText": "The board shows every digit that's possible right now. Click a candidate, or select a cell and press a digit.",
+      "check": "Check",
+      "checkCount": "Check {count}",
+      "quit": "Cancel"
+    },
+    "wand": {
+      "searching": "Looking for the next move",
+      "searchingText": "Checking the easiest moves first.",
+      "placeTitle": "{digit} in {cell}",
+      "place": "Place it",
+      "fixTitle": "The digit in {cell} is wrong",
+      "fix": "Erase this cell",
+      "eliminateTitle": {
+        "one": "You can remove {count} candidate",
+        "other": "You can remove {count} candidates"
+      },
+      "eliminate": "Remove"
+    },
+    "explain": {
+      "askTitle": "Press a digit to ask about {cell}",
+      "askText": "If something on the board now shows why that digit can't go here, you'll see it. Asking counts as help.",
+      "title": "{digit} in {cell}"
+    },
+    "cage": {
+      "label": "Sum combinations",
+      "impossible": "The digits you've placed can't make this sum."
+    }
+  },
+  "board": {
+    "label": "9 by 9 Sudoku board",
+    "cageSum": { "one": "{count} cell, sum {sum}", "other": "{count} cells, sum {sum}" },
+    "cell": {
+      "separator": ", ",
+      "place": "Row {row}, column {col}, box {box}",
+      "diagonal": "diagonal",
+      "given": "given {digit}",
+      "placed": "your digit {digit}",
+      "empty": "empty",
+      "emptyNotes": "empty, notes {digits}",
+      "emptyCandidates": "empty, candidates {digits}",
+      "picked": "picked {digits}",
+      "conflict": "conflict",
+      "wrong": "wrong digit"
+    }
+  },
+  "result": {
+    "board": "Finished board",
+    "title": "{game} solved in {time}",
+    "game": {
+      "today": "{grade} Daily Challenge",
+      "pastDay": "{grade} Daily Challenge for {day}",
+      "custom": "Imported puzzle",
+      "free": "{game} puzzle"
+    },
+    "leadKnots": "The grain bulges out where you spent a long time. The numbered spots are knots, where you got stuck and then broke through.",
+    "leadNoKnots": "You never got stuck, so there are no knots. The grain bulges out where you spent a long time.",
+    "knot": "{time} here, until {digit} in {cell} opened it up.",
+    "knotAssisted": "{time} here, until {digit} in {cell} opened it up. You had some help with this one.",
+    "seals": {
+      "label": "Seals",
+      "noHint": "No\nhints",
+      "hints": { "one": "{count}\nhint", "other": "{count}\nhints" },
+      "noMistake": "No\nmistakes",
+      "mistakes": { "one": "{count}\nmistake", "other": "{count}\nmistakes" },
+      "faster": "Faster\nthan usual",
+      "needRecords": "{count} more\nto compare",
+      "gapLoading": "Behind by\n",
+      "gap": "Behind by\n{time}",
+      "sameTime": "Same time\nas usual",
+      "stamped": "Seal earned"
+    },
+    "unlocked": "New achievements: {names}",
+    "cones": {
+      "newTitle": "New title: {title}",
+      "gained": "You earned {cones}.",
+      "gainedLess": {
+        "one": "You earned {cones}, after losing some for {count} mistake.",
+        "other": "You earned {cones}, after losing some for {count} mistakes."
+      },
+      "same": "You've solved this one before, so your pinecones stay the same.",
+      "title": "Your title is {title}.",
+      "next": "{left}. {games}"
+    },
+    "next": {
+      "home": "Go home",
+      "fit": "Another one For You",
+      "again": "Another {game}",
+      "up": "Try {game}",
+      "upReason": "You solved {count} of your last {total} games without hints.",
+      "challenge": "Play {grade} {challenge}",
+      "pastDay": "Play {grade} for {day}",
+      "gateAgain": "Try the gate again",
+      "gateReason": "Solve the gate without hints to pass.",
+      "gate": "Try the {technique} gate",
+      "board1": "Play puzzle 1",
+      "board2": "Play puzzle 2",
+      "station": "Next stop: {technique}",
+      "trail": "Back to the Forest Trail",
+      "custom": "Import another puzzle",
+      "failed": "Couldn't get the game ready. Please try again."
+    },
+    "more": {
+      "replay": "Watch the replay",
+      "same": "Same puzzle again",
+      "copySeed": "Copy seed",
+      "copied": "Copied.",
+      "copyFailed": "Couldn't copy. Select it and copy it yourself: {seed}",
+      "home": "Home"
+    }
+  },
+  "rings": {
+    "pick": "Pick a game from the growth rings"
+  },
+  "customView": {
+    "title": "Import a puzzle",
+    "input": "Paste a puzzle or share code",
+    "inputHelp": "Enter all 81 cells in order. For an empty cell, use 0, a period or a space. You can also type straight into the board.",
+    "imported": "Imported puzzle",
+    "board": "Puzzle board. Move with the arrow keys and enter digits with the number keys.",
+    "cell": "{cell}, {digit}",
+    "cellEmpty": "{cell}, empty",
+    "check": "Check puzzle",
+    "play": "Play this puzzle",
+    "cancel": "Cancel",
+    "clear": "Clear all",
+    "replace": "Quit your current game ({game}) and start this puzzle? Your current game stays until you place the first digit in the new one.",
+    "startFailed": "Couldn't start the puzzle. Please try again.",
+    "outcome": {
+      "empty": "Paste a puzzle or enter digits on the board.",
+      "character": "Can't read character {column} ({character}). Use only digits, periods and spaces.",
+      "characterInLine": "Can't read character {column} on line {line} ({character}). Use only digits, periods and spaces.",
+      "tooShort": {
+        "one": "A puzzle needs 81 cells, but only {count} was found. Check for missing cells.",
+        "other": "A puzzle needs 81 cells, but only {count} were found. Check for missing cells."
+      },
+      "tooLong": "A puzzle needs 81 cells, but {count} were found. Check for extra cells.",
+      "conflict": "A row, column or box has the same digit twice. Check {cells}.",
+      "conflictMore": "A row, column or box has the same digit twice. Check {count} cells, including {cells}.",
+      "none": "This puzzle has no solution. Check whether a digit changed while you were copying it.",
+      "multiple": "This puzzle has more than one solution. Check for missing digits.",
+      "ungraded": "This puzzle has exactly one solution. But the techniques this app knows can't solve it all the way, so it can't be rated or give hints, and you can't start it.",
+      "complete": "This board has no empty cells. Enter a puzzle with something left to solve.",
+      "undecided": "Couldn't fully check whether there's only one solution. That doesn't mean there isn't one. If any digits are missing, add them and check again.",
+      "making": "Making the puzzle from the share code.",
+      "failed": "Couldn't make the puzzle. Please check it again.",
+      "damagedCode": "Can't read the share code. Check for missing or changed characters.",
+      "unsupportedCode": "The code is fine, but this app doesn't support its version ({version}). Update the app and try again.",
+      "playable": {
+        "one": "This puzzle is good to play. {game}, {count} knot.",
+        "other": "This puzzle is good to play. {game}, {count} knots."
+      },
+      "playableNoKnots": "This puzzle is good to play. {game}, no knots."
+    }
+  },
+  "records": {
+    "title": "Records",
+    "tabs": "Record types",
+    "tab": {
+      "rings": "Rings",
+      "daily": "Challenges",
+      "stats": "Stats",
+      "achievements": "Titles"
+    },
+    "unread": {
+      "message": "Couldn't read your records. What you've saved is still there.",
+      "retry": "Read again"
+    },
+    "rings": {
+      "empty": "No finished games yet. Each game you finish adds a line here and a growth ring to the tree on the home screen.",
+      "yearTotal": {
+        "one": "{count} game finished in {year}",
+        "other": "{count} games finished in {year}"
+      },
+      "pureTotal": {
+        "one": "Dark rings are games without hints: {count} game in all.",
+        "other": "Dark rings are games without hints: {count} games in all."
+      },
+      "pureNone": "Games you solve without hints leave a darker ring.",
+      "years": "Year",
+      "monthTotal": { "one": "{count} game", "other": "{count} games" },
+      "day": "{weekday} {day}",
+      "replay": "Replay",
+      "replayOf": "Replay {title}, {date}"
+    },
+    "ring": {
+      "trail": "Forest Trail, {technique}",
+      "hints": { "one": "{count} hint", "other": "{count} hints" },
+      "noHint": "No hints",
+      "helpAndKnots": { "one": "{help}, {count} knot", "other": "{help}, {count} knots" },
+      "line": "{date}, {title}, {time}",
+      "solvedWithHints": {
+        "one": "Solved with {count} hint.",
+        "other": "Solved with {count} hints."
+      },
+      "solvedPure": "Solved without hints.",
+      "spoken": "{line}. {solved}"
+    },
+    "daily": {
+      "previousMonth": "Previous",
+      "nextMonth": "Next",
+      "calendar": "Challenge calendar",
+      "weekColumn": "Week",
+      "track": {
+        "standard": "Main",
+        "easy": "Easy",
+        "week": "Weekly",
+        "month": "Monthly"
+      },
+      "done": "{track} finished",
+      "doneLate": "{track} finished late",
+      "weekDone": "Weekly Challenge for {period}, finished",
+      "weekDoneLate": "Weekly Challenge for {period}, finished late",
+      "weekLeft": "Weekly Challenge for {period}, not solved yet",
+      "legendOrder": "Main on the left, Easy on the right.",
+      "legendDone": "On time",
+      "legendLate": "Late",
+      "thisMonthDays": {
+        "one": "{count} day filled this month",
+        "other": "{count} days filled this month"
+      },
+      "thisMonthNone": "No days filled this month",
+      "monthDays": {
+        "one": "{count} day filled in {month}",
+        "other": "{count} days filled in {month}"
+      },
+      "monthNone": "No days filled in {month}",
+      "streak": "You're on a {count}-day streak.",
+      "monthlyDone": "You finished the Monthly Challenge.",
+      "monthlyLate": "You finished the Monthly Challenge after the month was over.",
+      "monthlyLeft": "The Monthly Challenge is still waiting.",
+      "monthlyMissed": "You didn't finish the Monthly Challenge.",
+      "today": "Today, {date}",
+      "trackGrade": "{track}, {grade}",
+      "periodAndResult": "{period}. {result}",
+      "solved": "Solved in {time}.",
+      "solvedPure": "Solved in {time} without hints.",
+      "solvedMany": {
+        "one": "Solved {count} time. Your best is {best}.",
+        "other": "Solved {count} times. Your best is {best}."
+      },
+      "solvedManyPure": {
+        "one": "Solved {count} time. Your best is {best}, or {pure} without hints.",
+        "other": "Solved {count} times. Your best is {best}, or {pure} without hints."
+      },
+      "late": {
+        "standard": "You played it after the day was over.",
+        "easy": "You played it after the day was over.",
+        "week": "You played it after the week was over.",
+        "month": "You played it after the month was over."
+      },
+      "start": "Play",
+      "again": "Play again",
+      "failed": "Couldn't get the puzzle ready. Please try again."
+    },
+    "cards": {
+      "title": "At a glance",
+      "grades": "Difficulty",
+      "completed": "Finished",
+      "noHint": "Without hints",
+      "noMistake": "Without mistakes",
+      "best": "Best time",
+      "average": { "one": "Average, last game", "other": "Average, last {count} games" },
+      "games": { "one": "{count} game", "other": "{count} games" },
+      "added": {
+        "one": "{count} more game in the last 7 days.",
+        "other": "{count} more games in the last 7 days."
+      },
+      "bestSaved": "{time} faster in the last 7 days.",
+      "faster": {
+        "one": "{time} faster than the game before.",
+        "other": "{time} faster than the {count} games before."
+      },
+      "slower": {
+        "one": "{time} slower than the game before.",
+        "other": "{time} slower than the {count} games before."
+      }
+    },
+    "stats": {
+      "empty": "No games yet. Finish one and your records for each difficulty will show up here.",
+      "mode": {
+        "classic": "Classic",
+        "daily": "Daily Challenge",
+        "weekly": "Weekly Challenge",
+        "monthly": "Monthly Challenge",
+        "trail": "Forest Trail",
+        "diagonal": "Diagonal",
+        "killer": "Killer",
+        "custom": "Imported puzzles"
+      },
+      "all": "All games",
+      "completed": "Finished",
+      "completionRate": "Finish rate",
+      "best": "Best time",
+      "noMistake": "No mistakes",
+      "pure": "Games without hints",
+      "recent": "Up to the last 10 games",
+      "average": "Average time",
+      "recentPure": "No hints",
+      "recentDirect": "Filled by hint",
+      "games": { "one": "{count} game", "other": "{count} games" },
+      "ofGames": { "one": "of {count} game", "other": "of {count} games" },
+      "hitOfGames": { "one": "{hit} of {count} game", "other": "{hit} of {count} games" },
+      "none": "None"
+    },
+    "titles": {
+      "heading": "Title",
+      "next": "{left}. {games}",
+      "needed": "{count}",
+      "past": "Earned",
+      "now": "Now",
+      "left": "To come",
+      "how": "Each game you finish earns pinecones, from 10 on Easy to 100 on Master, and more if you use no hints or make no mistakes. The Daily Challenge adds 10, the Weekly Challenge 30 and the Monthly Challenge 60. Imported puzzles earn 5. If you play a puzzle again, you earn only as much as you improve."
+    },
+    "achievements": {
+      "got": "Achievements earned",
+      "left": "Still to earn",
+      "total": "{count}"
+    }
+  },
+  "replay": {
+    "title": "Replay",
+    "note": "{title}, solved on {date} in {time}",
+    "missing": "Couldn't find the record for this game.",
+    "tabs": "Solution type",
+    "mine": "My moves",
+    "guide": "Suggested solution",
+    "broken": "The saved moves don't add up, so they can't be shown in order. You can still use the other tab.",
+    "board": "Board after move {n}",
+    "previous": "Previous",
+    "next": "Next",
+    "order": "Order of moves",
+    "position": "{n} of {total}",
+    "first": "The puzzle as it started.",
+    "event": {
+      "placed": "Placed {digit} in {cell}.",
+      "placedMany": { "one": "Filled in {count} cell.", "other": "Filled in {count} cells." },
+      "erased": "Erased {digit} from {cell}.",
+      "erasedMany": {
+        "one": "Erased the digit from {count} cell.",
+        "other": "Erased the digits from {count} cells."
+      },
+      "noteSame": "The notes didn't change.",
+      "noteAdded": "Noted {digits} in {cell}.",
+      "noteAddedMany": {
+        "one": "Noted {digits} in {count} cell.",
+        "other": "Noted {digits} in {count} cells."
+      },
+      "noteErased": "Erased {digits} from the notes in {cell}.",
+      "noteErasedMany": {
+        "one": "Erased {digits} from the notes in {count} cell.",
+        "other": "Erased {digits} from the notes in {count} cells."
+      },
+      "mistake": "It wasn't the right digit.",
+      "undo": "Undid a move.",
+      "undone": "Undone: {action}",
+      "redo": "Redid a move.",
+      "autoNotes": {
+        "one": "Filled in the notes for {count} empty cell.",
+        "other": "Filled in the notes for {count} empty cells at once."
+      },
+      "sweep": {
+        "one": "Filled in the last cell.",
+        "other": "Filled in the last {count} cells at once."
+      },
+      "restore": "Went back to a checkpoint.",
+      "fix": "A hint pointed out that this digit was wrong.",
+      "hintFilled": "Filled in by a hint.",
+      "hintStruck": "Removed {digits} from the candidates in {cell}.",
+      "hintStruckMany": {
+        "one": "Removed {digits} from the candidates in {count} cell.",
+        "other": "Removed {digits} from the candidates in {count} cells."
+      },
+      "hintStruckBy": "Removed after a hint: {technique}.",
+      "hint": "Opened a hint.",
+      "hintOf": "Opened a hint: {technique}.",
+      "explain": "Asked whether {digit} can go in {cell}.",
+      "check": "Tried to fill in the rest at once and was told some cells are wrong.",
+      "checkpoint": "Saved the board as “{name}”.",
+      "complete": "Filled in the last cell and finished."
+    }
+  },
+  "guide": {
+    "title": "Technique Guide",
+    "note": "Easiest techniques first",
+    "killer": "Killer Sudoku",
+    "rate": "{hit} of {count} right in practice",
+    "all": "See all techniques",
+    "kind": "{group} technique, {english}",
+    "kindOnly": "{group} technique",
+    "why": "Why it works",
+    "lookFor": "How to spot it",
+    "practice": "Practice",
+    "example": "{technique} example board",
+    "recommend": {
+      "stepUp": {
+        "one": "You solved {hit} of your last {count} {now} game without hints. {next} is worth a try.",
+        "other": "You solved {hit} of your last {count} {now} games without hints. {next} is worth a try."
+      },
+      "review": {
+        "one": "{technique}: you got {hit} of your last {count} question right on the first try. Give it another go.",
+        "other": "{technique}: you got {hit} of your last {count} questions right on the first try. Give it another go."
+      },
+      "few": {
+        "one": "You've practiced only {count} time, so it's too early to suggest a technique. Start with the basics: {technique}.",
+        "other": "You've practiced only {count} times, so it's too early to suggest a technique. Start with the basics: {technique}."
+      },
+      "none": "You haven't practiced yet, so it's too early to suggest a technique. Start with the basics: {technique}.",
+      "go": "Practice {technique}"
+    }
+  },
+  "practice": {
+    "lesson": "Lesson",
+    "toTrail": "Back to the trail",
+    "lessonUnsaved": "Couldn't save that you finished the lesson.",
+    "saveAgain": "Save again",
+    "title": "Practice",
+    "progress": "Question {n} of {total}",
+    "nextDrill": "Next question",
+    "finish": "Finish",
+    "unsaved": "Couldn't save your practice result. You can keep practicing, and it will be saved with the next question.",
+    "finished": {
+      "one": "{technique}: {count} question done",
+      "other": "{technique}: {count} questions done"
+    },
+    "hits": "You got {count} right on the first try without help.",
+    "noHits": "None right on the first try without help yet. It's fine to do the same questions again.",
+    "resume": "Back to my game",
+    "again": "Go again",
+    "askPlace": "Use {technique} to find a cell you can solve, and place the digit.",
+    "askStrike": "Use {technique} to pick every candidate you can remove.",
+    "solution": "{technique} solution",
+    "fieldPlace": "{technique} question. Move with the arrow keys and place a digit with the number keys. Press Enter to check.",
+    "fieldStrike": "{technique} question. Move with the arrow keys and pick candidates to remove with the number keys. Press Enter to check.",
+    "board": "Board",
+    "cellFilled": "{cell}, {digit}",
+    "cellNotes": "{cell}, candidates {notes}",
+    "cellPlaced": "{cell}, candidates {notes}, {digit} picked",
+    "cellStruck": "{cell}, candidates {notes}, picked to remove {digits}",
+    "emptyPlace": "Pick a digit to place first.",
+    "emptyStrike": "Pick a candidate to remove first.",
+    "correct": "That's right",
+    "wrong": "{technique} doesn't lead to that answer",
+    "wrongWhy": "On this board, you can find it like this. {explanation}",
+    "retry": "Try again",
+    "digits": "Digits",
+    "check": "Check",
+    "help": "Show help"
+  },
+  "update": {
+    "title": "Updates",
+    "ready": "A new version is ready.",
+    "now": "Update now",
+    "notes": "What's new",
+    "installing": "Updating. The game will close and open again.",
+    "done": "Updated to {version}.",
+    "current": "Current version",
+    "check": "Check for updates",
+    "checking": "Checking for a new version.",
+    "downloading": "Downloading {version}.",
+    "readyVersion": "{version} is ready. The game will close for a moment and open again while it updates.",
+    "result": {
+      "latest": "You have the latest version.",
+      "offline": "Couldn't check because you're offline. You can still play.",
+      "failed": "Couldn't get the new version. Please check again in a moment."
+    },
+    "problem": {
+      "unsaved": "Your last moves aren't saved yet, so the update didn't start. Please try again in a moment.",
+      "busy": "Another copy of the game is open. Close that window and try again.",
+      "failed": "Couldn't update. You can keep playing on this version."
+    },
+    "auto": "Update automatically",
+    "autoHelp": "Downloads new versions ahead of time and installs them when you close the game. When it's off, updates download only when you check for them."
+  }
+}

@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react'
+import { t } from '../../i18n/index.ts'
 import { SWEEP_MAX } from '../../state/createGameStore.ts'
 import { useGameStore } from '../../state/stores.ts'
 import { useSync } from '../../state/sync.ts'
@@ -32,14 +33,14 @@ export function Notice(props: Props) {
     return (
       <Card
         alert
-        title="다른 창에서 이 판을 이어서 풀었습니다"
+        title={t('play.notice.conflictTitle')}
         actions={
           <button className="primary" onClick={() => void game.reload()}>
-            다시 불러오기
+            {t('play.notice.reload')}
           </button>
         }
       >
-        <p>이 창에서는 더 입력할 수 없습니다. 저장된 최신 상태를 불러와 이어서 풀 수 있습니다.</p>
+        <p>{t('play.notice.conflictText')}</p>
       </Card>
     )
   }
@@ -47,22 +48,22 @@ export function Notice(props: Props) {
     return (
       <Card
         alert
-        title="저장하지 못했습니다"
+        title={t('play.notice.saveFailedTitle')}
         actions={
           <button className="primary" onClick={game.retrySave}>
-            다시 저장
+            {t('play.notice.saveAgain')}
           </button>
         }
       >
-        <p>입력한 내용은 이 창에 남아 있고, 잠시 뒤 자동으로 다시 저장합니다. 창을 닫지 마세요.</p>
+        <p>{t('play.notice.saveFailedText')}</p>
       </Card>
     )
   }
   if (phase !== 'playing') return null
   if (continued?.open && continued.id === game.info?.id) {
     return (
-      <Card title="다른 자리에서 푼 데까지 이어집니다" onClose={acknowledge}>
-        <p>마지막으로 푼 보드로 바꿨습니다. 여기서 계속 풀면 됩니다.</p>
+      <Card title={t('play.notice.continuedTitle')} onClose={acknowledge}>
+        <p>{t('play.notice.continuedText')}</p>
       </Card>
     )
   }
@@ -70,17 +71,17 @@ export function Notice(props: Props) {
   if (asking) {
     return (
       <Card
-        title="지금 쓴 메모를 모두 바꿀까요?"
+        title={t('play.notice.fillTitle')}
         actions={
           <>
             <button className="primary" onClick={() => onAnswer(true)}>
-              바꾸기
+              {t('play.notice.fillReplace')}
             </button>
-            <button onClick={() => onAnswer(false)}>그대로 두기</button>
+            <button onClick={() => onAnswer(false)}>{t('play.notice.fillKeep')}</button>
           </>
         }
       >
-        <p>빈칸마다 규칙상 가능한 숫자를 모두 적습니다. 되돌리기 한 번으로 지금 메모가 돌아옵니다.</p>
+        <p>{t('play.notice.fillText')}</p>
       </Card>
     )
   }
@@ -90,7 +91,7 @@ export function Notice(props: Props) {
   if (game.wand) return <WandCard wand={game.wand} onGuide={onGuide} />
   if (note) {
     return (
-      <Card title="풀이 도움" silent onClose={game.closeHint}>
+      <Card title={t('play.notice.helpTitle')} silent onClose={game.closeHint}>
         <p>{note}</p>
       </Card>
     )
@@ -99,17 +100,17 @@ export function Notice(props: Props) {
   if (!left) {
     return (
       <Card
-        title="맞지 않는 칸이 있습니다"
+        title={t('play.notice.wrongTitle')}
         actions={
           <>
             <button className="primary" onClick={() => void game.requestHint()}>
-              힌트로 찾기
+              {t('play.notice.wrongHint')}
             </button>
-            <button onClick={onRestart}>다시 시작</button>
+            <button onClick={onRestart}>{t('play.notice.wrongRestart')}</button>
           </>
         }
       >
-        <p>81칸을 모두 채웠지만 규칙에 맞지 않는 곳이 있습니다. 찾아서 고치면 완주입니다.</p>
+        <p>{t('play.notice.wrongText')}</p>
       </Card>
     )
   }
@@ -118,13 +119,13 @@ export function Notice(props: Props) {
       {/* 보드가 맞는지와 관계없이 같은 조건에서 나온다. */}
       {left <= SWEEP_MAX && (
         <button className="sweep" onClick={game.finishSweep}>
-          남은 {left}칸 한 번에 마무리
+          {t('play.notice.sweep', { count: left })}
         </button>
       )}
       <CageHelper />
       {/* 첫 숫자를 넣기 전에만 보인다. */}
       {!board.undo.length && !board.redo.length && (
-        <p className="tip">칸을 오른쪽 클릭하면 숫자판이 그 자리에서 열립니다.</p>
+        <p className="tip">{t('play.notice.rightClickTip')}</p>
       )}
     </>
   )
@@ -157,7 +158,7 @@ export function Card({ title, alert, silent, actions, onClose, children }: CardP
       <header>
         <h2>{title}</h2>
         {onClose && (
-          <button className="notice-close" aria-label="닫기" onClick={onClose}>
+          <button className="notice-close" aria-label={t('play.notice.close')} onClick={onClose}>
             <Icon name="close" />
           </button>
         )}

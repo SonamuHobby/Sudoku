@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { josa } from '../../engine/explain.ts'
+import { t } from '../../i18n/index.ts'
 import { repository, useGameStore, useSettingsStore } from '../../state/stores.ts'
 import { bestOf, conesFrom, type Growth, growthOf, type Prospect, prospectOf } from '../../storage/growth.ts'
 import { GrowthBar } from '../common/GrowthBar.tsx'
@@ -7,12 +7,17 @@ import { conesText, ownerText } from '../common/growthText.ts'
 
 /** 이 판을 끝내면 어떻게 되는지 한 줄로 */
 function prospectText({ gain, bonus, lost }: Prospect, after: Growth, promoted: boolean): string {
-  if (!gain) return '전에 푼 문제라 더 잘 풀어야 솔방울이 늘어납니다.'
-  const main = promoted
-    ? `이 판을 끝내면 ${josa(after.title.name, '이', '가')} 됩니다`
-    : `이 판을 끝내면 ${conesText(gain)}`
-  if (lost) return `${main}, 실수로 ${lost}개 줄었습니다.`
-  return bonus ? `${main}, 실수가 없으면 ${bonus}개 더` : `${main}.`
+  if (!gain) return t('play.growth.nothing')
+  if (promoted) {
+    const title = after.title.name
+    if (lost) return t('play.growth.promotedLost', { title, count: lost })
+    return bonus
+      ? t('play.growth.promotedBonus', { title, count: bonus })
+      : t('play.growth.promoted', { title })
+  }
+  const cones = conesText(gain)
+  if (lost) return t('play.growth.gainLost', { cones, count: lost })
+  return bonus ? t('play.growth.gainBonus', { cones, count: bonus }) : t('play.growth.gain', { cones })
 }
 
 /** 지금 칭호와 다음 칭호까지 남은 솔방울. 옅은 막대는 이 판을 끝냈을 때 채워질 만큼이다. */
@@ -45,12 +50,16 @@ export function GrowthLine() {
   const promoted = after.step > growth.step
   const { next, title, left } = growth
   return (
-    <section className="growth-line" aria-label="칭호">
+    <section className="growth-line" aria-label={t('play.growth.label')}>
       <p>
         <span>
           <small>{ownerText(name)}</small> <strong>{title.name}</strong>
         </span>
-        <span>{next ? `${next.name}까지 ${conesText(left)}` : '마지막 칭호'}</span>
+        <span>
+          {next
+            ? t('play.growth.next', { title: next.name, cones: conesText(left) })
+            : t('play.growth.last')}
+        </span>
       </p>
       <GrowthBar progress={growth.progress} ahead={promoted ? 1 : after.progress} />
       <p>{prospectText(prospect, after, promoted)}</p>

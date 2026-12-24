@@ -1,9 +1,10 @@
+import { t } from '../../i18n/index.ts'
 import { repository } from '../../state/stores.ts'
 import { conesFrom } from '../../storage/growth.ts'
 import { localDateOf } from '../../storage/stats.ts'
 import type { AchievementRecord } from '../../storage/types.ts'
-import { dayText } from '../common/text.ts'
 import { ACHIEVEMENTS } from './achievementText.ts'
+import { yearDayText } from './dates.ts'
 import { Titles } from './Titles.tsx'
 import { Unread } from './Unread.tsx'
 import { useRecord } from './useRecord.ts'
@@ -20,10 +21,6 @@ export function Achievements() {
   const { data, failed, retry } = useRecord(loadAchievements)
   if (failed) return <Unread onRetry={retry} />
   if (!data) return null
-  const dateOf = (iso: string): string => {
-    const date = localDateOf(iso)
-    return `${date.slice(0, 4)}년 ${dayText(date)}`
-  }
   const list = ACHIEVEMENTS.map(one => ({
     ...one,
     at: data.records.find(record => record.code === one.code)?.unlockedAt,
@@ -37,14 +34,15 @@ export function Achievements() {
         {got.length > 0 && (
           <section>
             <h2>
-              얻은 업적 <span>{got.length}개</span>
+              {t('records.achievements.got')}{' '}
+              <span>{t('records.achievements.total', { count: got.length })}</span>
             </h2>
             <ul>
               {got.map(({ code, name, how, at }) => (
                 <li key={code}>
                   <strong>{name}</strong>
                   <span>{how}</span>
-                  <span className="when">{dateOf(at!)}</span>
+                  <span className="when">{yearDayText(localDateOf(at!))}</span>
                 </li>
               ))}
             </ul>
@@ -53,7 +51,8 @@ export function Achievements() {
         {left.length > 0 && (
           <section className="left">
             <h2>
-              남은 업적 <span>{left.length}개</span>
+              {t('records.achievements.left')}{' '}
+              <span>{t('records.achievements.total', { count: left.length })}</span>
             </h2>
             <ul>
               {left.map(({ code, name, how }) => (

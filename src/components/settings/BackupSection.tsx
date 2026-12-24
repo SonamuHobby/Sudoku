@@ -1,5 +1,6 @@
 import '../../styles/backup.css'
 import { useEffect, useRef, useState } from 'react'
+import { t } from '../../i18n/index.ts'
 import { repository, useGameStore } from '../../state/stores.ts'
 import { useSync } from '../../state/sync.ts'
 import { BackupError, checkBackup, MAX_BYTES, otherNameOf } from '../../storage/backup.ts'
@@ -63,7 +64,8 @@ async function currentBundle(): Promise<SudokuBackupBundleV1> {
 }
 
 const today = (): string => localDateOf(new Date())
-const fullDay = (date: string): string => `${Number(date.slice(0, 4))}년 ${dayText(date)}`
+const fullDay = (date: string): string =>
+  t('backup.holdings.day', { year: Number(date.slice(0, 4)), day: dayText(date) })
 
 /** 완주한 판 132개(2026년 3월 2일부터 2026년 12월 20일까지), 풀던 판 2개, 연습 40회 */
 function describe({
@@ -78,16 +80,20 @@ function describe({
     .sort()
   const [first, last] = [days[0], days.at(-1)]
   const period =
-    first && last && (first === last ? fullDay(first) : `${fullDay(first)}부터 ${fullDay(last)}까지`)
+    first && last && (first === last
+      ? fullDay(first)
+      : t('backup.holdings.period', { first: fullDay(first), last: fullDay(last) }))
   const active = games.filter(({ status }) => status === 'active').length
   const gates = trail.filter(({ gate }) => gate).length
   const parts = [
-    `완주한 판 ${days.length}개${period ? `(${period})` : ''}`,
-    active && `풀던 판 ${active}개`,
-    gates && `숲길 관문 ${gates}곳`,
-    practice.length && `연습 ${practice.length}회`,
+    period
+      ? t('backup.holdings.completedDuring', { count: days.length, period })
+      : t('backup.holdings.completed', { count: days.length }),
+    active && t('backup.holdings.active', { count: active }),
+    gates && t('backup.holdings.gates', { count: gates }),
+    practice.length && t('backup.holdings.practice', { count: practice.length }),
   ]
-  return parts.filter(Boolean).join(', ')
+  return parts.filter(Boolean).join(t('list.separator'))
 }
 
 /** 설정의 기록 백업. 내보내기와 가져오기 */
@@ -119,13 +125,13 @@ export function BackupSection() {
     setState({ step: 'reading' })
     await painted()
     try {
-      if (file.size > MAX_BYTES) throw new BackupError('백업이라기에는 너무 큰 파일입니다.')
+      if (file.size > MAX_BYTES) throw new BackupError(t('backup.error.tooBig'))
       const text = await file.text()
       let bundle: SudokuBackupBundleV1
       try {
         bundle = JSON.parse(text)
       } catch {
-        throw new BackupError('백업 파일이 아니거나 내용이 잘린 파일입니다.')
+        throw new BackupError(t('backup.error.notJson'))
       }
       checkBackup(bundle)
       const present = await currentBundle()
@@ -141,7 +147,7 @@ export function BackupSection() {
         damaged,
       })
     } catch (error) {
-      setState({ step: 'failed', reason: reasonOf(error, '파일을 확인하지 못했습니다.') })
+      setState({ step: 'failed', reason: reasonOf(error, t('backup.error.readFailed')) })
     }
   }
 
@@ -159,7 +165,7 @@ export function BackupSection() {
         merging ? mergeBackups(present, asked.bundle, new Date().toISOString()) : asked.bundle,
       )
     } catch (error) {
-      const fallback = merging ? '기록을 합치지 못했습니다.' : '기록을 바꾸지 못했습니다.'
+      const fallback = t(merging ? 'backup.error.mergeFailed' : 'backup.error.replaceFailed')
       setState({ step: 'failed', reason: reasonOf(error, fallback) })
       return
     }
@@ -169,24 +175,21 @@ export function BackupSection() {
 
   return (
     <fieldset className="backup">
-      <legend>기록 백업</legend>
-      <p>
-        나이테와 풀던 판, 숲길, 연습, 설정을 파일 하나로 내려받고 다시 가져올 수 있습니다. 다른
-        PC에서 내보낸 파일을 가져와 지금 기록과 합칠 수도 있습니다.
-      </p>
+      <legend>{t('backup.title')}</legend>
+      <p>{t('backup.intro')}</p>
       <div className="backup-actions">
         <button aria-disabled={busy} onClick={() => !busy && void save()}>
-          내보내기
+          {t('backup.export')}
         </button>
         <button aria-disabled={busy} onClick={() => !busy && picker.current?.click()}>
-          가져오기
+          {t('backup.import')}
         </button>
         <input
           ref={picker}
           type="file"
           accept=".json,application/json"
           hidden
-          aria-label="백업 파일"
+          aria-label={t('backup.file')}
           onChange={event => {
             const file = event.target.files?.[0]
             // 같은 파일을 다시 골라도 알 수 있게 비운다.
@@ -216,32 +219,25 @@ const reasonOf = (error: unknown, fallback: string): string =>
 function Progress({ state }: { state: State }) {
   switch (state.step) {
     case 'saving':
-      return <p>기록을 모으고 있습니다. 판이 많으면 몇 초 걸립니다.</p>
+      return <p>{t('backup.status.saving')}</p>
     case 'saved':
-      return (
-        <p>백업을 만들었습니다. 다운로드 폴더에 {state.name} 파일이 있는지 확인해 주세요.</p>
-      )
+      return <p>{t('backup.status.saved', { name: state.name })}</p>
     case 'savedDamaged':
       return (
         <p className="settings-error">
-          백업을 만들었지만, 기록에 손상된 부분이 있어 이 앱에서 다시 가져올 수 없는 파일입니다.{' '}
-          {state.reason}
+          {t('backup.status.savedDamaged', { reason: state.reason })}
         </p>
       )
     case 'saveFailed':
-      return (
-        <p className="settings-error">
-          기록을 모두 읽지 못해 백업을 만들지 못했습니다. 다시 눌러 주세요.
-        </p>
-      )
+      return <p className="settings-error">{t('backup.status.saveFailed')}</p>
     case 'reading':
-      return <p>파일을 확인하고 있습니다. 판이 많으면 몇 초 걸립니다.</p>
+      return <p>{t('backup.status.reading')}</p>
     case 'merging':
-      return <p>기록을 합치고 있습니다. 끝나면 화면이 다시 열립니다.</p>
+      return <p>{t('backup.status.merging')}</p>
     case 'replacing':
-      return <p>기록을 바꾸고 있습니다. 끝나면 화면이 다시 열립니다.</p>
+      return <p>{t('backup.status.replacing')}</p>
     case 'failed':
-      return <p className="settings-error">{state.reason} 지금 기록은 그대로 있습니다.</p>
+      return <p className="settings-error">{t('backup.status.failed', { reason: state.reason })}</p>
     default:
       return null
   }
@@ -262,58 +258,41 @@ function Confirm({ asked, onMerge, onReplace, onCancel }: ConfirmProps) {
   useEffect(() => cancel.current?.focus(), [])
   return (
     <div className="backup-ask" role="group" aria-labelledby="backup-ask">
-      <h3 id="backup-ask">이 파일의 기록을 어떻게 가져올까요?</h3>
-      {otherName && <p>다른 이름({otherName})으로 쓰던 기록입니다.</p>}
+      <h3 id="backup-ask">{t('backup.ask.title')}</h3>
+      {otherName && <p>{t('backup.ask.otherName', { name: otherName })}</p>}
       <dl>
-        <dt>백업</dt>
+        <dt>{t('backup.ask.incoming')}</dt>
         <dd>{incoming}</dd>
-        <dt>지금</dt>
+        <dt>{t('backup.ask.present')}</dt>
         <dd>{present}</dd>
         {preview && (
           <>
-            <dt>합치면</dt>
-            <dd>완주한 판 {preview.completed}개</dd>
+            <dt>{t('backup.ask.merged')}</dt>
+            <dd>{t('backup.holdings.completed', { count: preview.completed })}</dd>
           </>
         )}
       </dl>
       {preview && (
         <p>
-          합치면 양쪽의 기록이 모두 남고, 같은 판은 한 번만 셉니다. 설정은{' '}
-          {keepsSettings ? '지금 것을 그대로' : '백업에 있는 것을'} 씁니다.
+          {t(keepsSettings ? 'backup.ask.mergeKeepsSettings' : 'backup.ask.mergeTakesSettings')}
         </p>
       )}
-      {!!preview?.dropped && (
-        <p>
-          풀던 판이 양쪽에서 겹칩니다. 더 나중에 푼 판을 이어서 풀 수 있고, 다른 판{' '}
-          {preview.dropped}개는 그만둔 판이 됩니다.
-        </p>
-      )}
-      <p>
-        백업으로 바꾸면 지금 기록과 설정은 지워지고 백업의 내용만 남습니다.{' '}
-        {preview ? '합치거나 바꾸기 전에' : '바꾸기 전에'} 지금 기록을 파일로 먼저 내려받습니다.
-      </p>
+      {!!preview?.dropped && <p>{t('backup.ask.dropped', { count: preview.dropped })}</p>}
+      <p>{t(preview ? 'backup.ask.replaceOrMerge' : 'backup.ask.replaceOnly')}</p>
       {linked && (
-        <p>
-          로그인한 동안에는 바꾸어도 계정에 저장된 기록이 다시 합쳐집니다. 백업의 내용만 쓰려면 먼저
-          로그아웃하세요.
-        </p>
+        <p>{t('backup.ask.signedIn')}</p>
       )}
       {damaged && (
         <p className="settings-error">
-          지금 기록에 손상된 부분이 있어 합칠 수 없습니다. 바꾸면 내려받은 파일로 되돌릴 수도
-          없습니다. {damaged}
+          {t('backup.ask.damaged', { reason: damaged })}
         </p>
       )}
       <div className="backup-actions">
-        <button ref={cancel} onClick={onCancel}>
-          그대로 두기
-        </button>
+        <button ref={cancel} onClick={onCancel}>{t('backup.ask.keep')}</button>
         {preview && (
-          <button className="primary" onClick={onMerge}>
-            합치기
-          </button>
+          <button className="primary" onClick={onMerge}>{t('backup.ask.merge')}</button>
         )}
-        <button onClick={onReplace}>백업으로 바꾸기</button>
+        <button onClick={onReplace}>{t('backup.ask.replace')}</button>
       </div>
     </div>
   )

@@ -11,6 +11,7 @@ import {
 } from '../../engine/seed.ts'
 import { techniqueOf } from '../../engine/techniques/index.ts'
 import { weightOf } from '../../engine/weight.ts'
+import { t } from '../../i18n/index.ts'
 import { loadFitPlan } from '../../state/fit.ts'
 import type { GameInfo } from '../../state/gameTypes.ts'
 import { localDateOf } from '../../storage/stats.ts'
@@ -37,7 +38,7 @@ export interface NextStep {
 }
 
 const goHome: NextStep = {
-  label: '홈으로',
+  label: t('result.next.home'),
   run: () => useGameStore.getState().leave(),
   home: true,
 }
@@ -59,7 +60,7 @@ const picksNext = ({ mode }: GameInfo): boolean =>
   mode === 'classic' && useSettingsStore.getState().settings.pickForMe
 
 const fitStep = (info: GameInfo): NextStep => ({
-  label: '맞춤 한 판 더',
+  label: t('result.next.fit'),
   reason: PICKING,
   explain: () => fitReason(info),
   run: () => startFit(),
@@ -75,10 +76,10 @@ async function freeStep(info: GameInfo): Promise<NextStep> {
   const up = next.up && levelsOf(kind).includes(next.difficulty)
   const target = up ? next.difficulty : difficulty
   const { hit, total } = next.recentPure
-  const name = gameTitle({ mode: kind, difficulty: target })
+  const game = gameTitle({ mode: kind, difficulty: target })
   return {
-    label: up ? `${name}에 도전` : `${name} 한 판 더`,
-    ...(up && { reason: `최근 ${total}판 가운데 ${hit}판을 힌트 없이 풀었습니다.` }),
+    label: t(up ? 'result.next.up' : 'result.next.again', { game }),
+    ...(up && { reason: t('result.next.upReason', { total, count: hit }) }),
     run: () => (kind === 'classic' ? startClassic(target) : startVariant(kind, target)),
     replaceable: true,
   }
@@ -97,9 +98,11 @@ async function challengeStep({ mode, dailyDate }: GameInfo): Promise<NextStep> {
   if (!track) return goHome
   const date = dateOf(track)
   const past = DAY_TRACKS.includes(track) && date !== today
-  const name = past ? `${dayText(date)}의 판` : CHALLENGE_NAME[challengeMode(track)]
+  const grade = GRADE[dailyDifficulty(date, track)].name
   return {
-    label: `${name} ${GRADE[dailyDifficulty(date, track)].name} 풀기`,
+    label: past
+      ? t('result.next.pastDay', { day: dayText(date), grade })
+      : t('result.next.challenge', { challenge: CHALLENGE_NAME[challengeMode(track)], grade }),
     run: () => startDaily(date, track),
   }
 }
@@ -114,24 +117,28 @@ async function trailStep({ technique, trailStep: done }: GameInfo): Promise<Next
       : !record.gate
         ? 'gate'
         : undefined
-  const name = techniqueOf(technique!).name
   if (done === 'gate' && !record?.gate) {
     return {
-      label: '관문에 다시 도전',
-      reason: '관문은 힌트 없이 풀면 지나갑니다.',
+      label: t('result.next.gateAgain'),
+      reason: t('result.next.gateReason'),
       run: () => startTrail(technique!, 'gate'),
     }
   }
   if (left && done !== 'gate') {
     return {
-      label: left === 'gate' ? `${name} 관문에 도전` : left === 'board1' ? '첫째 판 풀기' : '둘째 판 풀기',
-      ...(left === 'gate' && { reason: '관문은 힌트 없이 풀면 지나갑니다.' }),
+      label:
+        left === 'gate'
+          ? t('result.next.gate', { technique: techniqueOf(technique!).name })
+          : t(`result.next.${left}`),
+      ...(left === 'gate' && { reason: t('result.next.gateReason') }),
       run: () => startTrail(technique!, left),
     }
   }
   const after = TRAIL[TRAIL.findIndex(one => one.technique === technique) + 1]?.technique
   return {
-    label: after ? `다음 길, ${techniqueOf(after).name}` : '숲길로',
+    label: after
+      ? t('result.next.station', { technique: techniqueOf(after).name })
+      : t('result.next.trail'),
     run: async () => {
       if (!(await useGameStore.getState().leave())) return
       useNav.getState().go({ name: 'trail', technique: after ?? technique })
@@ -144,7 +151,7 @@ export function findNextStep(info: GameInfo): Promise<NextStep> {
   if (info.mode === 'trail') return trailStep(info)
   if (info.mode === 'custom') {
     return Promise.resolve({
-      label: '다른 문제 가져오기',
+      label: t('result.next.custom'),
       run: async () => {
         if (await useGameStore.getState().leave()) useNav.getState().go({ name: 'custom' })
       },
@@ -158,7 +165,7 @@ export function plainNextStep(info: GameInfo): NextStep {
   if (picksNext(info)) return fitStep(info)
   if (info.mode !== 'classic') return goHome
   return {
-    label: `${GRADE[info.difficulty].name} 한 판 더`,
+    label: t('result.next.again', { game: GRADE[info.difficulty].name }),
     run: () => startClassic(info.difficulty),
     replaceable: true,
   }

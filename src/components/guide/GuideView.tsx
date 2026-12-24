@@ -4,6 +4,7 @@ import { guideOf, TECHNIQUE_GUIDES, type TechniqueGuide } from '../../data/techn
 import { explainStep } from '../../engine/explain.ts'
 import { type Drill, drillState } from '../../engine/practice.ts'
 import { techniqueOf } from '../../engine/techniques/index.ts'
+import { t } from '../../i18n/index.ts'
 import { useNav } from '../../state/nav.ts'
 import { repository } from '../../state/stores.ts'
 import type { PracticeSummary } from '../../storage/types.ts'
@@ -22,7 +23,7 @@ const GROUPS = [
     name: GRADE[difficulty].name,
     guides: TECHNIQUE_GUIDES.filter(({ tier, example }) => tier === i + 1 && !example.variant),
   })),
-  { name: '킬러 스도쿠', guides: TECHNIQUE_GUIDES.filter(({ example }) => example.variant) },
+  { name: t('guide.killer'), guides: TECHNIQUE_GUIDES.filter(({ example }) => example.variant) },
 ]
 
 function GuideList() {
@@ -35,12 +36,12 @@ function GuideList() {
 
   return (
     <main className="forest sheet guide">
-      <PageTop title="기법 도감" note="쉬운 기법부터 놓여 있습니다" />
+      <PageTop title={t('guide.title')} note={t('guide.note')} />
       <RecommendLine />
       <div className="guide-groups">
-        {GROUPS.map(({ name, guides }) => (
-          <section key={name} aria-labelledby={`guide-${name}`}>
-            <h2 id={`guide-${name}`}>{name}</h2>
+        {GROUPS.map(({ name, guides }, i) => (
+          <section key={name} aria-labelledby={`guide-group-${i}`}>
+            <h2 id={`guide-group-${i}`}>{name}</h2>
             <ul>
               {guides.map(({ code, name: title, summary }) => {
                 const recent = practice.find(({ technique }) => technique === code)?.recent
@@ -50,7 +51,7 @@ function GuideList() {
                       <strong>{title}</strong>
                       {recent && (
                         <span className="guide-rate">
-                          연습 {recent.total}회 중 {recent.hit}회 성공
+                          {t('guide.rate', { count: recent.total, hit: recent.hit })}
                         </span>
                       )}
                       <span className="guide-summary">{summary}</span>
@@ -73,28 +74,29 @@ function GuidePage({ guide }: { guide: TechniqueGuide }) {
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => title.current?.focus({ preventScroll: true }), [])
   const fromList = back.at(-1)?.name === 'guide'
+  const group = example.variant ? t('guide.killer') : GRADE[DIFFICULTIES[tier - 1]!].name
 
   return (
     <main className="forest sheet guide">
-      <PageTop title="기법 도감">
+      <PageTop title={t('guide.title')}>
         {!fromList && (
           <button className="button quiet" onClick={() => go({ name: 'guide' })}>
-            모든 기법 보기
+            {t('guide.all')}
           </button>
         )}
       </PageTop>
       <article className="guide-page">
         <div className="guide-text">
-          <p className="guide-tier">
-            {example.variant ? '킬러 스도쿠' : GRADE[DIFFICULTIES[tier - 1]!].name} 기법, {english}
-          </p>
+          <p className="guide-tier">{english.toLowerCase() === name.toLowerCase()
+              ? t('guide.kindOnly', { group })
+              : t('guide.kind', { group, english })}</p>
           <h2 ref={title} tabIndex={-1}>
             {name}
           </h2>
           <p className="guide-lead">{summary}</p>
-          <h3>왜 그런가요</h3>
+          <h3>{t('guide.why')}</h3>
           <p>{how}</p>
-          <h3>찾는 요령</h3>
+          <h3>{t('guide.lookFor')}</h3>
           <ul>
             {lookFor.map(line => (
               <li key={line}>{line}</li>
@@ -107,7 +109,7 @@ function GuidePage({ guide }: { guide: TechniqueGuide }) {
             className="button main"
             onClick={() => go({ name: 'practice', technique: code })}
           >
-            한 수 연습
+            {t('guide.practice')}
           </button>
         )}
       </article>
@@ -122,7 +124,7 @@ function Example({ name, drill }: { name: string; drill: Drill }) {
   }, [drill])
   return (
     <figure className="guide-example">
-      <StepBoard label={`${name} 예시 보드`} state={state} step={step} />
+      <StepBoard label={t('guide.example', { technique: name })} state={state} step={step} />
       <figcaption>{explainStep(step, state)}</figcaption>
     </figure>
   )

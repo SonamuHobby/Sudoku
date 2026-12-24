@@ -1,13 +1,7 @@
+import { type Language, LANGUAGES } from './languages.ts'
 import { ko } from './messages.ts'
 
-/** 고를 수 있는 언어. 이름은 그 언어로 적는다. */
-export const LANGUAGES = [
-  { id: 'ko', name: '한국어', locale: 'ko-KR' },
-  { id: 'en', name: 'English', locale: 'en-US' },
-  { id: 'zh-CN', name: '简体中文', locale: 'zh-CN' },
-  { id: 'ja', name: '日本語', locale: 'ja-JP' },
-] as const
-export type Language = (typeof LANGUAGES)[number]['id']
+export { type Language, LANGUAGES }
 
 type Messages = typeof ko
 /** 문구 파일 안의 자리. home.start처럼 점으로 잇는다. */

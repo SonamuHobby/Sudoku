@@ -176,11 +176,12 @@ pub fn sync_linked(sync: State<Sync>) -> Option<LinkInfo> {
 pub async fn sync_login(
     window: WebviewWindow,
     sync: State<'_, Sync>,
+    pages: google::Texts,
 ) -> Result<Option<LinkInfo>, Failure> {
     let google = sync.google()?;
     google::take_refusal();
     let session = tokio::select! {
-        session = google.login(windows::open_browser) => session?,
+        session = google.login(windows::open_browser, &pages) => session?,
         () = sync.stop.notified() => None,
     };
     let _ = window.set_focus();

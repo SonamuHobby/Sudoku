@@ -1,9 +1,8 @@
 import { TRAIL } from '../../data/trail.ts'
 import { techniqueOf } from '../../engine/techniques/index.ts'
 import type { TechniqueCode } from '../../engine/types.ts'
+import { t, texts } from '../../i18n/index.ts'
 import type { TrailRecord } from '../../storage/types.ts'
-
-const ORDINALS = ['첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한']
 
 export interface TrailProgress {
   text: string
@@ -12,10 +11,10 @@ export interface TrailProgress {
 }
 
 function leftText(record: TrailRecord | undefined): string {
-  if (!record || (!record.lesson && !record.boards.includes(true))) return '아직 걷지 않은 길입니다.'
+  if (!record || (!record.lesson && !record.boards.includes(true))) return t('home.trail.notStarted')
   const boards = record.boards.filter(done => !done).length
-  if (!boards) return '관문만 남았습니다.'
-  return boards === 2 ? '판 두 개와 관문이 남았습니다.' : '판 하나와 관문이 남았습니다.'
+  if (!boards) return t('home.trail.gateLeft')
+  return t(boards === 2 ? 'home.trail.twoBoardsLeft' : 'home.trail.oneBoardLeft')
 }
 
 /** 홈의 숲길 한 줄 */
@@ -24,8 +23,12 @@ export function trailProgress(records: readonly TrailRecord[]): TrailProgress {
     records.find(({ technique }) => technique === code)
   const passed = TRAIL.map(({ technique }) => recordOf(technique)?.gate ?? false)
   const index = passed.indexOf(false)
-  if (index < 0) return { passed, text: '열한 곳의 관문을 모두 지났습니다.' }
+  if (index < 0) return { passed, text: t('home.trail.finished') }
   const { technique } = TRAIL[index]!
-  const name = `${ORDINALS[index]} 번째 길, ${techniqueOf(technique).name}.`
-  return { passed, text: `${name} ${leftText(recordOf(technique))}` }
+  const text = t('home.trail.progress', {
+    path: texts('home.trail.paths')[index]!,
+    technique: techniqueOf(technique).name,
+    left: leftText(recordOf(technique)),
+  })
+  return { passed, text }
 }

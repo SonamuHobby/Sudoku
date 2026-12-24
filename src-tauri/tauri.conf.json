@@ -44,10 +44,23 @@
     "icon": ["icons/icon.ico"],
     "windows": {
       "nsis": {
-        "languages": ["Korean"],
-        "customLanguageFiles": { "Korean": "nsis/Korean.nsh" },
+        "languages": ["English", "Korean", "SimpChinese", "Japanese"],
+        "customLanguageFiles": {
+          "English": "nsis/English.nsh",
+          "Korean": "nsis/Korean.nsh",
+          "SimpChinese": "nsis/SimpChinese.nsh",
+          "Japanese": "nsis/Japanese.nsh"
+        },
         "installerHooks": "nsis/hooks.nsh"
       }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEVFMzA2MTEzN0IxRDZDQkIKUldTN2JCMTdFMkV3N29MbW9SdHYwWkVydXZVWHJzWEpHb1ZxdE9hd0lCU3YwZGswQ3BJSXhFT04K",
+      "endpoints": ["https://sudoku.sonamudev.com/update/latest.json"],
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
     }
   }
 }

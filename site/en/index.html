@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sonamu Sudoku: Windows Sudoku where every game leaves a growth ring</title>
+    <meta name="description" content="A Sudoku game for Windows where you get past the hard parts yourself and every game leaves a growth ring. No ads, no purchases, and you can play without the internet." />
+    <meta name="theme-color" content="#17392F" />
+    <meta property="og:title" content="Sonamu Sudoku" />
+    <meta property="og:description" content="Sudoku for Windows where every game leaves a growth ring" />
+    <meta property="og:image" content="https://sudoku.sonamudev.com/assets/img/en/og.jpg" />
+    <link rel="canonical" href="https://sudoku.sonamudev.com/en/" />
+    <link rel="alternate" hreflang="ko" href="https://sudoku.sonamudev.com/ko/" />
+    <link rel="alternate" hreflang="en" href="https://sudoku.sonamudev.com/en/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://sudoku.sonamudev.com/zh-CN/" />
+    <link rel="alternate" hreflang="ja" href="https://sudoku.sonamudev.com/ja/" />
+    <link rel="alternate" hreflang="x-default" href="https://sudoku.sonamudev.com/" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
+    <script type="module" src="/tree.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="bar" aria-label="Main menu">
+        <a href="#hint">Hints</a>
+        <a href="#account">Records and account</a>
+        <a href="#install">Install</a>
+      </nav>
+      <div class="tree"><img src="/assets/img/tree.svg" alt="" /></div>
+      <div class="hero-text">
+        <h1 class="name">Sonamu Sudoku</h1>
+        <p class="lead">
+          A Sudoku game for Windows that grows a new ring every time you finish a game. It's all about
+          the fun of getting past the hard parts yourself.
+        </p>
+        <!-- 공개하면 두 단추를 <a class="button" href="/download/<설치 파일>">Download for Windows</a>로 되돌린다. 파일 이름은 pnpm release가 알려 준다. -->
+        <span class="button soon">Download coming soon</span>
+        <p class="terms">Windows 11, about 6 MB. No ads, no purchases, no sign-up.</p>
+        <div class="grow">
+          <label for="games">A tree after <span id="count">64</span> games</label>
+          <input id="games" type="range" min="1" max="80" value="64" />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="light hint" id="hint">
+        <div>
+          <h2 class="rise">First, where to look</h2>
+          <p class="lead rise" style="--i: 1">Asking for a hint doesn't fill in a digit right away. Open only as much as you need and solve the rest yourself.</p>
+          <div class="stages rise" style="--i: 2">
+            <div>
+              <h3>Area</h3>
+              <p>Tells you only where there's something to solve right now.</p>
+            </div>
+            <div>
+              <h3>Reason</h3>
+              <p>Marks the digits on the board that make it work.</p>
+            </div>
+            <div>
+              <h3>Explain</h3>
+              <p>Read why, then place it yourself. If you really need to, you can have it placed for you.</p>
+            </div>
+          </div>
+        </div>
+        <img class="rise" src="/assets/img/en/hint.webp" width="1600" height="1075" loading="lazy" alt="A Medium game in progress. The hint panel on the right shows the second step, Reason." />
+      </section>
+
+      <section class="ring" id="ring">
+        <h2 class="rise">The grain follows how you solved it</h2>
+        <p class="lead rise" style="--i: 1">The grain bulges at cells you thought about for a long time, and a knot stays where you got stuck and then broke through. You can look back at where you got stuck and what got you out.</p>
+        <img class="rise" src="/assets/img/en/result.webp" width="1600" height="870" loading="lazy" alt="A finished Expert game. The growth ring for this game is on the left, with the time and the pinecones earned on the right." />
+      </section>
+
+      <section class="play" id="play">
+        <h2 class="rise">How will you play today?</h2>
+        <div class="play-list">
+          <div class="wide rise">
+            <h3>New game</h3>
+            <p>Classic, Diagonal and Killer puzzles are made on the spot in five difficulties, from Easy to Master. Every puzzle has exactly one solution and can be solved to the end with logic alone, no guessing.</p>
+          </div>
+          <div class="wide rise" style="--i: 1">
+            <h3>For You</h3>
+            <p>Not sure which difficulty to pick? Leave it to the game. It looks at the games you've played and picks puzzles you could solve on your own about four times out of five.</p>
+          </div>
+          <div class="rise">
+            <h3>Challenges</h3>
+            <p>Two Daily Challenge puzzles, one Weekly Challenge and one Monthly Challenge. Missed a day? Play it from the calendar.</p>
+          </div>
+          <div class="rise" style="--i: 1">
+            <h3>Forest Trail</h3>
+            <p>Learn 11 techniques one by one, from Naked Single to Simple Coloring, and pass gates that can't be solved without them.</p>
+          </div>
+          <div class="rise" style="--i: 2">
+            <h3>Titles</h3>
+            <p>Finished games earn pinecones. Start as a Seed and grow through twelve titles to Thousand-Year Pine.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="themes">
+        <div class="themes-head">
+          <h2 class="rise">Pick colors that are easy on your eyes</h2>
+          <p class="lead rise" style="--i: 1">There are eight themes: Pine, Paper, Clear Sky, Sunset, Ocean, Blossom, Night and Contrast. You can also play a whole game with just the keyboard.</p>
+        </div>
+        <div class="themes">
+          <figure class="rise"><img src="/assets/img/sunset.webp" width="900" height="900" loading="lazy" alt="The board in the Sunset theme" /><figcaption>Sunset</figcaption></figure>
+          <figure class="rise" style="--i: 1"><img src="/assets/img/sea.webp" width="900" height="900" loading="lazy" alt="The board in the Ocean theme" /><figcaption>Ocean</figcaption></figure>
+          <figure class="rise" style="--i: 2"><img src="/assets/img/blossom.webp" width="900" height="900" loading="lazy" alt="The board in the Blossom theme" /><figcaption>Blossom</figcaption></figure>
+          <figure class="rise" style="--i: 3"><img src="/assets/img/night.webp" width="900" height="900" loading="lazy" alt="The board in the Night theme" /><figcaption>Night</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="light" id="account">
+        <h2 class="rise">Only on your PC and in your account</h2>
+        <div class="data">
+          <div class="rise">
+            <h3>Without signing in</h3>
+            <p>Your records are saved only on this PC. You can play everything, and you don't need the internet. To move to another PC, use a backup file.</p>
+          </div>
+          <div class="rise" style="--i: 1">
+            <h3>Signed in with Google</h3>
+            <p>Your stats, titles and current games are saved in this game's own space in your Google Drive, so you can carry on from another PC. The game can't see any other files in your Drive, and it uses your account email only to show you which account you're using.</p>
+            <p><a href="privacy">Privacy policy</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="install" id="install">
+        <div>
+          <h2 class="rise">Install it and start playing</h2>
+          <span class="button soon rise" style="--i: 1">Download coming soon</span>
+        </div>
+        <dl>
+          <div class="rise">
+            <dt>If a blue warning appears</dt>
+            <dd>The game doesn't have a signature Windows recognizes yet, so you may see a “Windows protected your PC” window. If you downloaded the file from this page, click More info, then Run anyway.</dd>
+          </div>
+          <div class="rise" style="--i: 1">
+            <dt>When there's a new version</dt>
+            <dd>The game downloads it for you and lets you know on the home screen. Your records and sign-in stay.</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer>
+      <p class="name">Sonamu Sudoku <span lang="ko">소나무 스도쿠</span></p>
+      <ul>
+        <li><a href="privacy">Privacy policy</a></li>
+        <li><a href="privacy#contact">Contact</a></li>
+      </ul>
+      <ul class="languages" aria-label="Language">
+        <li><a href="/ko/" lang="ko" hreflang="ko">한국어</a></li>
+        <li><a href="/en/" lang="en" hreflang="en" aria-current="true">English</a></li>
+        <li><a href="/zh-CN/" lang="zh-CN" hreflang="zh-CN">简体中文</a></li>
+        <li><a href="/ja/" lang="ja" hreflang="ja">日本語</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>

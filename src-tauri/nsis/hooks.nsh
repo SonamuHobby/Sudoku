@@ -2,6 +2,9 @@
 ; Tauri의 기본 화면을 그대로 쓴다.
 ;
 ; 모든 안내 화면은 PassiveMode에서 건너뛰고, UpdateMode에서는 지우지 않고 덮어쓰며 바로 가기도 그대로 둔다.
+;
+; 게임이 스스로 업데이트할 때는 여기서 아무것도 하지 않는다. /P로 열면 아래 함수가 바로 끝나고,
+; /S로 열면 화면이 없어 함수가 불리지 않는다. 다시 켜는 것은 Tauri가 /R을 보고 한 번만 한다.
 
 !define MUI_CUSTOMFUNCTION_GUIINIT UpdateInPlace
 Var Overwriting

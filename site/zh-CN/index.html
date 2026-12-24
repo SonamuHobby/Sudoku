@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sonamu Sudoku：每一局都化作年轮的 Windows 数独</title>
+    <meta name="description" content="自己突破难关，让每一局的解法化作年轮的 Windows 数独。没有广告，没有付费，不联网也能玩。" />
+    <meta name="theme-color" content="#17392F" />
+    <meta property="og:title" content="Sonamu Sudoku" />
+    <meta property="og:description" content="让每一局的解法化作年轮的 Windows 数独" />
+    <meta property="og:image" content="https://sudoku.sonamudev.com/assets/img/zh-CN/og.jpg" />
+    <link rel="canonical" href="https://sudoku.sonamudev.com/zh-CN/" />
+    <link rel="alternate" hreflang="ko" href="https://sudoku.sonamudev.com/ko/" />
+    <link rel="alternate" hreflang="en" href="https://sudoku.sonamudev.com/en/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://sudoku.sonamudev.com/zh-CN/" />
+    <link rel="alternate" hreflang="ja" href="https://sudoku.sonamudev.com/ja/" />
+    <link rel="alternate" hreflang="x-default" href="https://sudoku.sonamudev.com/" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
+    <script type="module" src="/tree.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="bar" aria-label="主菜单">
+        <a href="#hint">提示</a>
+        <a href="#account">记录与账号</a>
+        <a href="#install">安装</a>
+      </nav>
+      <div class="tree"><img src="/assets/img/tree.svg" alt="" /></div>
+      <div class="hero-text">
+        <h1 class="name">Sonamu Sudoku</h1>
+        <p class="lead">
+          一款 Windows 数独游戏，每完成一局，就会多一圈年轮。它看重的，是靠自己突破卡点的乐趣。
+        </p>
+        <!-- 공개하면 두 단추를 <a class="button" href="/download/<설치 파일>">下载 Windows 版</a>로 되돌린다. 파일 이름은 pnpm release가 알려 준다. -->
+        <span class="button soon">下载即将开放</span>
+        <p class="terms">Windows 11，约 6MB。没有广告和付费，无需注册。</p>
+        <div class="grow">
+          <label for="games">完成 <span id="count">64</span> 局后的树</label>
+          <input id="games" type="range" min="1" max="80" value="64" />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="light hint" id="hint">
+        <div>
+          <h2 class="rise">先指方向，不给答案</h2>
+          <p class="lead rise" style="--i: 1">点了提示，数字也不会马上填上。需要多少就看多少，剩下的自己来解。</p>
+          <div class="stages rise" style="--i: 2">
+            <div>
+              <h3>区域</h3>
+              <p>只告诉你现在哪里可以解。</p>
+            </div>
+            <div>
+              <h3>依据</h3>
+              <p>在棋盘上标出是哪些数字让它可以解开。</p>
+            </div>
+            <div>
+              <h3>讲解</h3>
+              <p>读懂原因，再自己填。真正需要时，才让它帮你填入。</p>
+            </div>
+          </div>
+        </div>
+        <img class="rise" src="/assets/img/zh-CN/hint.webp" width="1600" height="1075" loading="lazy" alt="正在解一局中级题目的画面。右侧的提示窗口显示第二步“依据”。" />
+      </section>
+
+      <section class="ring" id="ring">
+        <h2 class="rise">你怎么解，纹路就怎么长</h2>
+        <p class="lead rise" style="--i: 1">思考得久的格子，纹路会鼓起；卡住后又突破的地方，会留下木节。你可以回头看看在哪里卡住、又是怎么解开的。</p>
+        <img class="rise" src="/assets/img/zh-CN/result.webp" width="1600" height="870" loading="lazy" alt="完成一局专家难度后的画面。左侧是这一局的年轮，右侧是用时和获得的松果。" />
+      </section>
+
+      <section class="play" id="play">
+        <h2 class="rise">今天这一局，想怎么玩？</h2>
+        <div class="play-list">
+          <div class="wide rise">
+            <h3>新的一局</h3>
+            <p>经典、对角线、杀手三种玩法，从初级到大师五档难度，题目即时生成。每道题都只有一个解，不用猜，只靠逻辑就能解到底。</p>
+          </div>
+          <div class="wide rise" style="--i: 1">
+            <h3>推荐</h3>
+            <p>不知道选什么难度，就交给它。它会参考你以往的对局，挑选五局里大约有四局能独自解开的题目。</p>
+          </div>
+          <div class="rise">
+            <h3>挑战</h3>
+            <p>每日挑战两局，每周挑战一局，每月挑战一局。错过的日子，可以在日历里补做。</p>
+          </div>
+          <div class="rise" style="--i: 1">
+            <h3>林间小路</h3>
+            <p>从唯一余数到着色法，逐一学会 11 种技巧，再闯过非用这些技巧不可的关卡。</p>
+          </div>
+          <div class="rise" style="--i: 2">
+            <h3>称号</h3>
+            <p>每完成一局都能收集松果。从种子开始，一共成长十二级，直到千年松。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="themes">
+        <div class="themes-head">
+          <h2 class="rise">换上看着舒服的颜色</h2>
+          <p class="lead rise" style="--i: 1">松绿、纸张、晴空、晚霞、大海、樱花、夜色、高对比度，共八款。只用键盘，也能解完一整局。</p>
+        </div>
+        <div class="themes">
+          <figure class="rise"><img src="/assets/img/sunset.webp" width="900" height="900" loading="lazy" alt="晚霞主题的棋盘" /><figcaption>晚霞</figcaption></figure>
+          <figure class="rise" style="--i: 1"><img src="/assets/img/sea.webp" width="900" height="900" loading="lazy" alt="大海主题的棋盘" /><figcaption>大海</figcaption></figure>
+          <figure class="rise" style="--i: 2"><img src="/assets/img/blossom.webp" width="900" height="900" loading="lazy" alt="樱花主题的棋盘" /><figcaption>樱花</figcaption></figure>
+          <figure class="rise" style="--i: 3"><img src="/assets/img/night.webp" width="900" height="900" loading="lazy" alt="夜色主题的棋盘" /><figcaption>夜色</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="light" id="account">
+        <h2 class="rise">记录只在你的电脑和账号里</h2>
+        <div class="data">
+          <div class="rise">
+            <h3>不登录</h3>
+            <p>记录只保存在这台电脑上。所有玩法都能照常玩，也不需要联网。要换到其他电脑，可以使用备份文件。</p>
+          </div>
+          <div class="rise" style="--i: 1">
+            <h3>用 Google 登录</h3>
+            <p>统计、称号和没做完的对局会保存到你的 Google 云端硬盘中本游戏专用的空间，在其他电脑上也能接着玩。游戏看不到云端硬盘里的其他文件，账号邮箱只用于在画面上显示你登录的是哪个账号。</p>
+            <p><a href="privacy">隐私政策</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="install" id="install">
+        <div>
+          <h2 class="rise">装好就能开始</h2>
+          <span class="button soon rise" style="--i: 1">下载即将开放</span>
+        </div>
+        <dl>
+          <div class="rise">
+            <dt>如果出现蓝色警告窗口</dt>
+            <dd>目前还没有 Windows 认可的签名，所以可能会出现“Windows 已保护你的电脑”窗口。如果确认是从本页面下载的文件，请点击“更多信息”，再选择“仍要运行”。</dd>
+          </div>
+          <div class="rise" style="--i: 1">
+            <dt>有新版本时</dt>
+            <dd>游戏会自动下载好，并在主页提醒你。记录和登录状态都会保留。</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer>
+      <p class="name">Sonamu Sudoku</p>
+      <ul>
+        <li><a href="privacy">隐私政策</a></li>
+        <li><a href="privacy#contact">联系我们</a></li>
+      </ul>
+      <ul class="languages" aria-label="语言">
+        <li><a href="/ko/" lang="ko" hreflang="ko">한국어</a></li>
+        <li><a href="/en/" lang="en" hreflang="en">English</a></li>
+        <li><a href="/zh-CN/" lang="zh-CN" hreflang="zh-CN" aria-current="true">简体中文</a></li>
+        <li><a href="/ja/" lang="ja" hreflang="ja">日本語</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>

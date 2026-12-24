@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts'
 import { parseGrid } from './board.ts'
 import { explainStep } from './explain.ts'
 import { type LogicState, techniqueOf } from './techniques/index.ts'
@@ -61,9 +62,7 @@ export function judgeDrill(drill: Drill, answer: DrillAnswer): DrillVerdict {
       if (complete) return correct(complete)
       return {
         status: 'partial',
-        message: answer.length
-          ? '고른 후보는 모두 지울 수 있습니다. 같은 근거로 지울 수 있는 후보가 더 있습니다.'
-          : '지울 후보를 골라 주세요.',
+        message: t(answer.length ? 'coach.attempt.partial' : 'coach.attempt.empty'),
       }
     }
   } else {

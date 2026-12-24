@@ -3,6 +3,7 @@ import '../../styles/trail.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { guideOf } from '../../data/techniques.ts'
 import { TRAIL } from '../../data/trail.ts'
+import { t } from '../../i18n/index.ts'
 import { useNav } from '../../state/nav.ts'
 import { startTrail } from '../../state/startGame.ts'
 import { repository, useGameStore } from '../../state/stores.ts'
@@ -29,10 +30,6 @@ interface TrailData {
 }
 
 type Notice = 'openFailed' | 'startFailed'
-const NOTICES: Record<Notice, string> = {
-  openFailed: '풀던 판을 읽지 못했습니다. 기록은 그대로 있으니 다시 눌러 주세요.',
-  startFailed: '판을 준비하지 못했습니다. 다시 눌러 주세요.',
-}
 
 async function loadTrail(): Promise<TrailData> {
   // 방금 두던 판이 열려 있으면 마지막 입력까지 저장된 뒤에 읽는다.
@@ -66,10 +63,10 @@ export function TrailView() {
   if (data === 'failed') {
     return (
       <main className="forest recovery">
-        <h1>숲길 기록을 읽지 못했습니다</h1>
-        <p>지나온 길은 그대로 있습니다. 다시 시도해 주세요.</p>
+        <h1>{t('trail.readFailed.title')}</h1>
+        <p>{t('trail.readFailed.text')}</p>
         <button className="button main" onClick={() => void refresh()}>
-          다시 시도
+          {t('common.retry')}
         </button>
       </main>
     )
@@ -92,15 +89,15 @@ export function TrailView() {
   return (
     <main className="forest sheet trail">
       <PageTop
-        title="숲길"
+        title={t('trail.title')}
         note={
           passed === stations.length
-            ? '관문 열한 곳을 모두 지났습니다'
-            : `관문 ${stations.length}곳 중 ${passed}곳 통과`
+            ? t('trail.passedAll')
+            : t('trail.passed', { total: stations.length, count: passed })
         }
       >
         <button className="button quiet" onClick={() => go({ name: 'guide' })}>
-          기법 도감
+          {t('trail.guide')}
         </button>
       </PageTop>
       <TrailMap stations={stations} current={current} selected={selected} onSelect={select} />
@@ -171,22 +168,34 @@ function Spot({ ref, station, active, onAhead, onRefresh }: SpotProps) {
   const valueOf = (step: StepId): string => {
     if (mine?.trailStep === step) {
       const left = Array.from(mine.values).filter(value => value === '0').length
-      return `푸는 중, ${left}칸 남음`
+      return t('trail.value.playing', { count: left })
     }
-    if (done[step]) return step === 'lesson' ? '마침' : step === 'gate' ? '통과' : '완주'
-    if (!open && step !== 'gate') return '열리지 않음'
-    if (step === 'lesson') return '한 문제'
+    if (done[step]) {
+      if (step === 'lesson') return t('trail.value.lessonDone')
+      return t(step === 'gate' ? 'trail.value.gateDone' : 'trail.value.boardDone')
+    }
+    if (!open && step !== 'gate') return t('trail.value.locked')
+    if (step === 'lesson') return t('trail.value.oneQuestion')
     const { difficulty, knots } = puzzles[step]
-    return `${GRADE[difficulty].name}, ${knots ? `옹이 ${knots}개` : '옹이 없음'}`
+    const grade = GRADE[difficulty].name
+    return knots
+      ? t('trail.value.knots', { grade, count: knots })
+      : t('trail.value.noKnots', { grade })
   }
   const titleOf = (step: TrailStep): string =>
     gameTitle({ mode: 'trail', difficulty: puzzles[step].difficulty, technique, trailStep: step })
-  const mainLabel = (): string => {
-    if (mine) return '이어서 풀기'
-    if (next === 'lesson') return '한 수 배우기'
-    if (next === 'gate') return open ? '관문에 도전' : '관문부터 도전'
-    return next === 'board1' ? '첫째 판 시작' : '둘째 판 시작'
+  const mainLabel = (step: StepId): string => {
+    if (mine) return t('trail.action.resume')
+    if (step === 'gate' && !open) return t('trail.action.gateFirst')
+    return t(`trail.action.${step}`)
   }
+  const gateNote = t(
+    done.gate
+      ? 'trail.note.gatePassed'
+      : hintedGate
+        ? 'trail.note.gateHinted'
+        : 'trail.note.gate',
+  )
 
   return (
     <section className="spot" ref={ref} aria-labelledby="spot-title">
@@ -201,7 +210,7 @@ function Spot({ ref, station, active, onAhead, onRefresh }: SpotProps) {
           useNav.getState().go({ name: 'guide', technique })
         }}
       >
-        도감에서 자세히 보기
+        {t('trail.more')}
       </button>
       <ol className="spot-steps">
         {STEPS.map(({ id, name: title }) => {
@@ -221,23 +230,17 @@ function Spot({ ref, station, active, onAhead, onRefresh }: SpotProps) {
         })}
       </ol>
       <p className="spot-note">
-        {!open &&
-          '앞 정거장의 판 하나를 완주하면 배우기와 판이 열립니다. 아는 기법이면 관문부터 도전할 수 있습니다. '}
-        {done.gate
-          ? '관문을 통과했습니다. 지나온 판은 언제든 다시 풀 수 있습니다.'
-          : hintedGate
-            ? '관문을 힌트와 함께 완주했습니다. 힌트 없이 완주하면 통과로 남고, 언제든 다시 도전할 수 있습니다.'
-            : '관문은 이 기법 없이는 풀리지 않습니다. 힌트를 쓰지 않고 완주하면 통과합니다.'}
+        {open ? gateNote : t('trail.note.locked', { gate: gateNote })}
       </p>
       {typeof notice === 'string' && (
         <p className="spot-notice" role="alert">
-          {NOTICES[notice]}
+          {t(`trail.${notice}`)}
         </p>
       )}
       {notice && typeof notice === 'object' && <DamagedAsk id={notice.damaged} />}
       {asking && active ? (
         <Ask
-          text={`풀던 ${gameTitle(active)}을 그만두고 ${titleOf(asking)}을 새로 시작할까요? 새 판에 첫 숫자를 넣기 전까지는 풀던 판이 그대로 남아 있습니다.`}
+          text={t('trail.replace', { playing: gameTitle(active), next: titleOf(asking) })}
           onStart={() => play(asking, active.id)}
           onCancel={() => setAsking(null)}
         />
@@ -245,17 +248,17 @@ function Spot({ ref, station, active, onAhead, onRefresh }: SpotProps) {
         <div className="spot-actions">
           {next && (
             <button className="button main" onClick={() => begin(next)}>
-              {mainLabel()}
+              {mainLabel(next)}
             </button>
           )}
           {!next && onAhead && (
             <button className="button main" onClick={onAhead}>
-              지금 정거장으로
+              {t('trail.action.toCurrent')}
             </button>
           )}
           {active && !mine && (
             <button className="button sub" onClick={() => void resume(active.id)}>
-              풀던 {gameTitle(active)} 이어서 풀기
+              {t('trail.action.resumeOther', { game: gameTitle(active) })}
             </button>
           )}
         </div>

@@ -1,10 +1,11 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { t } from '../../i18n/index.ts'
 import { useNav } from '../../state/nav.ts'
 import { repository } from '../../state/stores.ts'
 import type { RingRecord } from '../../storage/types.ts'
 import { dayText, durationText } from '../common/text.ts'
 import { TreeRings } from '../rings/TreeRings.tsx'
-import { weekdayText } from './dates.ts'
+import { monthText, weekdayText, yearText } from './dates.ts'
 import { endDate, helpText, ringLines, rowTitle } from './ringText.ts'
 import { Unread } from './Unread.tsx'
 import { useRecord } from './useRecord.ts'
@@ -20,12 +21,7 @@ export function RingList() {
   if (failed) return <Unread onRetry={retry} />
   if (!data) return null
   if (!data.length) {
-    return (
-      <p className="empty">
-        아직 완주한 판이 없습니다. 한 판을 풀 때마다 여기에 한 줄씩 쌓이고, 홈의 나무에도 나이테가
-        한 줄 생깁니다.
-      </p>
-    )
+    return <p className="empty">{t('records.rings.empty')}</p>
   }
   return <Years rings={data} />
 }
@@ -61,6 +57,7 @@ function Years({ rings }: { rings: readonly RingRecord[] }) {
   }, [shown])
   const pure = shown.filter(ring => !ring.hintsUsed).length
   const ring = selected === null ? undefined : shown[selected]
+  const [line, solved] = ring ? ringLines(ring) : []
 
   return (
     <div className="rings">
@@ -70,20 +67,19 @@ function Years({ rings }: { rings: readonly RingRecord[] }) {
           snug
           selected={selected}
           onSelect={setSelected}
-          valueText={ring && ringLines(ring).join('. ')}
+          valueText={line && solved && t('records.ring.spoken', { line, solved })}
         />
         <p>
-          <strong>{ring ? ringLines(ring)[0] : `${year}년에 완주한 ${shown.length}판`}</strong>
+          <strong>{line ?? t('records.rings.yearTotal', { year, count: shown.length })}</strong>
           <span>
-            {ring
-              ? ringLines(ring)[1]
-              : pure
-                ? `진한 줄은 힌트 없이 푼 판이고, 모두 ${pure}판입니다.`
-                : '힌트 없이 푼 판은 더 진한 줄로 남습니다.'}
+            {solved ??
+              (pure
+                ? t('records.rings.pureTotal', { count: pure })
+                : t('records.rings.pureNone'))}
           </span>
         </p>
         {years.length > 1 && (
-          <div className="years" role="group" aria-label="연도">
+          <div className="years" role="group" aria-label={t('records.rings.years')}>
             {years.map(one => (
               <button
                 key={one}
@@ -93,7 +89,7 @@ function Years({ rings }: { rings: readonly RingRecord[] }) {
                   setYear(one)
                 }}
               >
-                {one}년
+                {yearText(one)}
               </button>
             ))}
           </div>
@@ -103,7 +99,8 @@ function Years({ rings }: { rings: readonly RingRecord[] }) {
         {months.map(([month, items]) => (
           <section key={month} className="month">
             <h2>
-              {Number(month.slice(5))}월 <span>{items.length}판</span>
+              {monthText(month)}{' '}
+              <span>{t('records.rings.monthTotal', { count: items.length })}</span>
             </h2>
             <ul>
               {items.map(({ ring: one, index }) => (
@@ -133,6 +130,7 @@ interface RowProps {
 const Row = memo(function Row({ ring, index, selected, onPoint }: RowProps) {
   const go = useNav(state => state.go)
   const date = endDate(ring)
+  const help = helpText(ring)
   const open = (): void => {
     lastOpened = ring.id
     go({ name: 'replay', gameId: ring.id })
@@ -144,20 +142,21 @@ const Row = memo(function Row({ ring, index, selected, onPoint }: RowProps) {
       onPointerLeave={() => onPoint(null)}
     >
       <span className="ring-day">
-        {Number(date.slice(8))}일 {weekdayText(date).slice(0, 1)}
+        {t('records.rings.day', { day: Number(date.slice(8)), weekday: weekdayText(date) })}
       </span>
       <strong>{rowTitle(ring)}</strong>
       <span className="ring-time tnum">{durationText(ring.elapsedMs)}</span>
       <span className="ring-help">
-        {helpText(ring)}
-        {ring.knotCount > 0 && `, 옹이 ${ring.knotCount}개`}
+        {ring.knotCount > 0
+          ? t('records.ring.helpAndKnots', { help, count: ring.knotCount })
+          : help}
       </span>
       <button
         data-id={ring.id}
-        aria-label={`${dayText(date)} ${rowTitle(ring)} 다시 보기`}
+        aria-label={t('records.rings.replayOf', { date: dayText(date), title: rowTitle(ring) })}
         onClick={open}
       >
-        다시 보기
+        {t('records.rings.replay')}
       </button>
     </li>
   )

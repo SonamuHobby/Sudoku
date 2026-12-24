@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts'
 import { isDesktop } from '../platform/index.ts'
 import { googleDrive } from '../platform/googleDrive.ts'
 import { makeBackup } from '../storage/backup.ts'
@@ -23,7 +24,7 @@ const { store, touch } = createSync({
     async settled() {
       if ((await useGameStore.getState().settle()) === 'failed') {
         // 지금 합치고 다시 읽으면 아직 저장하지 못한 입력을 잃는다.
-        throw new Error('저장하지 못한 입력')
+        throw new Error(t('account.detail.unsaved'))
       }
       const { info, phase } = useGameStore.getState()
       return info && phase !== 'completed' ? info.id : null
@@ -52,7 +53,7 @@ const { store, touch } = createSync({
     },
   },
   async clear() {
-    if (!(await useGameStore.getState().leave())) throw new Error('저장하지 못한 입력')
+    if (!(await useGameStore.getState().leave())) throw new Error(t('account.detail.unsaved'))
     const none = { games: [], events: {}, dailies: [], achievements: [], trail: [], practice: [] }
     await repository.importBackupBundle(
       makeBackup({ ...none, settings: await repository.loadSettings() }, new Date().toISOString()),

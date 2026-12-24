@@ -44,8 +44,11 @@ describe.each(LANGUAGES.filter(({ id }) => id !== 'ko'))('$name 문구 파일', 
     expect(wrong.map(([key]) => key)).toEqual([])
   })
   it('한글과 한국어 표시가 남아 있지 않다', () => {
-    const left = [...entries].filter(([, entry]) =>
-      linesOf(entry).some(line => HANGUL.test(line) || /\{\w+:/.test(line) || !line.trim()),
+    // 문장이나 이름을 잇는 글은 빈칸이거나 없을 수 있다.
+    const left = [...entries].filter(([key, entry]) =>
+      linesOf(entry).some(
+        line => HANGUL.test(line) || /\{\w+:/.test(line) || (!line.trim() && !key.startsWith('list.')),
+      ),
     )
     expect(left.map(([key]) => key)).toEqual([])
   })
@@ -62,7 +65,8 @@ it('한국어 문장에 없는 조사나 닫지 않은 괄호가 없다', () => 
 const EXEMPT = /^src\/i18n\/|^src\/data\/(puzzles|drills|variants|trail|dailyFallback)\.ts$/
 const isInternalError = (node: ts.Node): boolean =>
   !!node.parent &&
-  ((ts.isNewExpression(node.parent) && /^(Error|CancelledError)$/.test(node.parent.expression.getText())) ||
+  ((ts.isNewExpression(node.parent) && /Error$/.test(node.parent.expression.getText())) ||
+    (ts.isCallExpression(node.parent) && node.parent.expression.kind === ts.SyntaxKind.SuperKeyword) ||
     isInternalError(node.parent))
 
 it('화면의 문구를 코드에 직접 쓰지 않는다', () => {

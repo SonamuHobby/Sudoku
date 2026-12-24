@@ -6,6 +6,7 @@ import { guideOf } from '../../data/techniques.ts'
 import { TRAIL } from '../../data/trail.ts'
 import { techniqueOf } from '../../engine/techniques/index.ts'
 import type { TechniqueCode } from '../../engine/types.ts'
+import { t } from '../../i18n/index.ts'
 import { useNav } from '../../state/nav.ts'
 import { repository, useGameStore } from '../../state/stores.ts'
 import type { PracticeAttempt } from '../../storage/types.ts'
@@ -62,20 +63,20 @@ function Lesson({ technique }: { technique: TechniqueCode }) {
   }
   return (
     <main className="forest sheet practice">
-      <PageTop title="한 수 배우기" />
+      <PageTop title={t('practice.lesson')} />
       <Question
         drill={lesson}
         intro={guideOf(technique).how}
         mustSolve
         onFirstCheck={(firstTry, assisted) => void attempts.save(lesson.id, firstTry, assisted)}
         onCorrect={() => void finish()}
-        next={{ label: '숲길로', onClick: goBack }}
+        next={{ label: t('practice.toTrail'), onClick: goBack }}
       />
       {failed && (
         <div className="practice-note" role="alert">
-          <p>배우기를 마친 것을 저장하지 못했습니다.</p>
+          <p>{t('practice.lessonUnsaved')}</p>
           <button className="button sub" onClick={() => void finish()}>
-            다시 저장
+            {t('practice.saveAgain')}
           </button>
         </div>
       )}
@@ -117,7 +118,10 @@ function Practice({ technique }: { technique: TechniqueCode }) {
   }
   return (
     <main className="forest sheet practice">
-      <PageTop title="한 수 연습" note={`${drills.length}문제 중 ${index + 1}번째`} />
+      <PageTop
+        title={t('practice.title')}
+        note={t('practice.progress', { total: drills.length, n: index + 1 })}
+      />
       <Question
         key={index}
         drill={drill}
@@ -126,11 +130,14 @@ function Practice({ technique }: { technique: TechniqueCode }) {
           void attempts.save(drill.id, firstTry, assisted)
         }}
         onCorrect={() => {}}
-        next={{ label: last ? '마치기' : '다음 문제', onClick: () => setIndex(index + 1) }}
+        next={{
+          label: t(last ? 'practice.finish' : 'practice.nextDrill'),
+          onClick: () => setIndex(index + 1),
+        }}
       />
       {attempts.failed && (
         <p className="practice-note" role="alert">
-          연습 결과를 저장하지 못했습니다. 연습은 계속할 수 있고, 다음 문제를 풀 때 다시 저장합니다.
+          {t('practice.unsaved')}
         </p>
       )}
     </main>
@@ -151,25 +158,21 @@ function Finished({ technique, total, hits, onAgain }: FinishedProps) {
   useEffect(() => title.current?.focus(), [])
   return (
     <main className="forest sheet practice">
-      <PageTop title="한 수 연습" />
+      <PageTop title={t('practice.title')} />
       <section className="practice-end">
         <h2 ref={title} tabIndex={-1}>
-          {techniqueOf(technique).name} {total}문제를 마쳤습니다
+          {t('practice.finished', { technique: techniqueOf(technique).name, count: total })}
         </h2>
-        <p>
-          {hits
-            ? `도움 없이 첫 시도에 맞힌 문제는 ${hits}개입니다.`
-            : '도움 없이 첫 시도에 맞힌 문제는 아직 없습니다. 같은 문제를 다시 풀어도 좋습니다.'}
-        </p>
+        <p>{hits ? t('practice.hits', { count: hits }) : t('practice.noHits')}</p>
         <RecommendLine current={technique} />
         <div className="bench-actions">
           {playing && (
             <button className="button main" onClick={reset}>
-              풀던 판으로 돌아가기
+              {t('practice.resume')}
             </button>
           )}
           <button className={playing ? 'button sub' : 'button main'} onClick={onAgain}>
-            한 번 더 풀기
+            {t('practice.again')}
           </button>
         </div>
       </section>

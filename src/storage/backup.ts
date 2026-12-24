@@ -12,6 +12,7 @@ import type {
   Tier,
   VariantPayload,
 } from '../engine/types.ts'
+import { t, type TextKey } from '../i18n/index.ts'
 import {
   type CellChange,
   type ChangeKind,
@@ -132,13 +133,11 @@ const orNull =
   value =>
     value === null ? null : check(value)
 
-const TOO_LARGE = '백업에 담긴 기록이 너무 많아 가져올 수 없습니다.'
-
 const list =
   <T>(item: Check<T>, max: number, min = 0): Check<T[]> =>
   value => {
     if (!Array.isArray(value) || value.length < min) throw new Invalid()
-    if (value.length > max) throw new BackupError(TOO_LARGE)
+    if (value.length > max) throw new BackupError(t('backup.error.tooMany'))
     return value.map((one, i) => inside(i, () => item(one)))
   }
 
@@ -420,32 +419,28 @@ const MAX = {
   practice: 200_000,
 }
 
-const LABELS: Record<string, string> = {
-  exportedAt: '내보낸 시각',
-  games: '번째 판',
-  dailies: '번째 도전 기록',
-  achievements: '번째 업적',
-  trail: '번째 숲길 기록',
-  practice: '번째 연습 기록',
-  settings: '설정',
-}
-
 /** 형식 검사에서 찾은 위치를 읽을 수 있는 말로 바꾼다. */
 function placeOf([section, ...rest]: (string | number)[]): string {
-  if (section === 'events') return `입력 기록 ${rest.join('.')}`
-  const label = LABELS[section!] ?? String(section)
+  const name = section as keyof Contents | 'exportedAt'
   const [first, ...inner] = rest
-  if (typeof first !== 'number') return [label.replace('번째 ', ''), ...rest].join(' ')
-  return `${first + 1}${label}${inner.length ? ` ${inner.join('.')}` : ''}`
+  if (name === 'events' || name === 'settings' || name === 'exportedAt' || typeof first !== 'number') {
+    const place = t(`backup.place.whole.${name}`)
+    // 입력 기록은 판의 ID부터 적는다.
+    return rest.length || name === 'events'
+      ? t('backup.place.part', { place, path: rest.join('.') })
+      : place
+  }
+  const place = t(`backup.place.item.${name}`, { order: first + 1 })
+  return inner.length ? t('backup.place.part', { place, path: inner.join('.') }) : place
 }
 
 const eventsByGame: Check<Record<string, GameEvent[]>> = value => {
   if (!isObject(value)) throw new Invalid()
   const entries = Object.entries(value)
-  if (entries.length > MAX.games) throw new BackupError(TOO_LARGE)
+  if (entries.length > MAX.games) throw new BackupError(t('backup.error.tooMany'))
   let total = 0
   for (const [, events] of entries) total += Array.isArray(events) ? events.length : 0
-  if (total > MAX.events) throw new BackupError(TOO_LARGE)
+  if (total > MAX.events) throw new BackupError(t('backup.error.tooMany'))
   const check = list(event, MAX.eventsOfGame)
   return Object.fromEntries(entries.map(([id, events]) => [id, inside(id, () => check(events))]))
 }
@@ -463,8 +458,8 @@ const bundleOf = record<Contents & { exportedAt: string }>({
 
 /* ---------- 내용 검사 ---------- */
 
-const unique = (keys: readonly string[], what: string): void => {
-  if (new Set(keys).size !== keys.length) throw new BackupError(`${what} 두 번 들어 있습니다.`)
+const unique = (keys: readonly string[], problem: TextKey): void => {
+  if (new Set(keys).size !== keys.length) throw new BackupError(t(problem))
 }
 
 /** 도전의 날짜와 트랙이 모드에 맞고, 날짜가 그 기간의 첫날이다. */
@@ -492,21 +487,22 @@ function checkGame(
   events: readonly GameEvent[],
   solvable: Map<string, boolean>,
 ): void {
-  const fail = (reason: string): never => {
-    throw new BackupError(`${localDateOf(g.startedAt)}에 시작한 판: ${reason}`)
+  const fail = (problem: TextKey): never => {
+    const date = localDateOf(g.startedAt)
+    throw new BackupError(t('backup.error.game', { date, reason: t(problem) }))
   }
-  if (!hasRequiredFields(g)) fail('판의 상태와 저장된 항목이 서로 맞지 않습니다.')
+  if (!hasRequiredFields(g)) fail('backup.gameProblem.fields')
   const givens = parseGrid(g.givens)!
   const saved = parseGrid(g.snapshot.values)!
   if (givens.some((given, i) => given && given !== saved[i])) {
-    fail('처음부터 있던 숫자가 바뀌어 있습니다.')
+    fail('backup.gameProblem.givens')
   }
   const cages = g.variant?.kind === 'killer' ? g.variant.cages.flatMap(cage => cage.cells) : []
-  if (new Set(cages).size !== cages.length) fail('케이지가 서로 겹칩니다.')
+  if (new Set(cages).size !== cages.length) fail('backup.gameProblem.cages')
 
-  if (events.some((one, i) => one.seq !== i + 1)) fail('입력 기록의 순서가 이어지지 않습니다.')
+  if (events.some((one, i) => one.seq !== i + 1)) fail('backup.gameProblem.order')
   if (events.some(one => one.type === 'change' && one.changes.some(c => givens[c.cell]))) {
-    fail('처음부터 있던 숫자를 바꾼 입력 기록이 있습니다.')
+    fail('backup.gameProblem.givenEdited')
   }
   let same = false
   try {
@@ -517,46 +513,46 @@ function checkGame(
   } catch {
     // 되돌릴 동작이 없는데 되돌린 기록
   }
-  if (!same) fail('입력 기록을 다시 실행한 결과가 저장된 보드와 다릅니다.')
+  if (!same) fail('backup.gameProblem.replay')
 
   const rules = rulesFor(g.variant)
   const key = JSON.stringify([g.givens, g.variant])
   if (!solvable.has(key)) {
     solvable.set(key, solveExact(givens, undefined, rules).status === 'unique')
   }
-  if (!solvable.get(key)) fail('답이 하나로 정해지는 문제가 아닙니다.')
+  if (!solvable.get(key)) fail('backup.gameProblem.notUnique')
   if (g.status === 'completed' && !isSolved(givens, saved, rules)) {
-    fail('완주한 판인데 보드가 완성되어 있지 않습니다.')
+    fail('backup.gameProblem.unfinished')
   }
 }
 
 function checkContents({ games, events, dailies, achievements, trail, practice }: Contents): void {
-  unique(games.map(g => g.id), '같은 판이')
-  unique(dailies.map(dailyKey), '같은 기간의 도전 기록이')
-  unique(achievements.map(a => a.code), '같은 업적이')
-  unique(trail.map(t => t.technique), '같은 숲길 정거장이')
-  unique(practice.map(p => p.id), '같은 연습 기록이')
+  unique(games.map(g => g.id), 'backup.error.sameGame')
+  unique(dailies.map(dailyKey), 'backup.error.sameDaily')
+  unique(achievements.map(a => a.code), 'backup.error.sameAchievement')
+  unique(trail.map(t => t.technique), 'backup.error.sameTrail')
+  unique(practice.map(p => p.id), 'backup.error.samePractice')
   const slots = games.flatMap(g => (g.status === 'active' && g.activeSlot ? [g.activeSlot] : []))
-  unique(slots, '진행 중인 판이 같은 자리에')
+  unique(slots, 'backup.error.sameSlot')
 
   const ids = new Set(games.map(g => g.id))
   const missing =
     Object.keys(events).some(id => !ids.has(id)) ||
     achievements.some(a => a.gameId !== undefined && !ids.has(a.gameId))
-  if (missing) throw new BackupError('백업에 없는 판을 가리키는 기록이 있습니다.')
+  if (missing) throw new BackupError(t('backup.error.unknownGame'))
   const played = new Set(
     games
       .filter(g => isChallenge(g.mode) && g.status === 'completed')
       .map(g => dailyKey({ date: g.dailyDate, track: g.track })),
   )
   if (dailies.some(d => !played.has(dailyKey(d)))) {
-    throw new BackupError('완주한 판이 없는 도전 기록이 있습니다.')
+    throw new BackupError(t('backup.error.dailyWithoutGame'))
   }
 
   const solvable = new Map<string, boolean>()
   for (const g of games) {
     if (!Object.hasOwn(events, g.id)) {
-      throw new BackupError(`${localDateOf(g.startedAt)}에 시작한 판의 입력 기록이 없습니다.`)
+      throw new BackupError(t('backup.error.noEvents', { date: localDateOf(g.startedAt) }))
     }
     checkGame(g, events[g.id]!, solvable)
   }
@@ -565,21 +561,19 @@ function checkContents({ games, events, dailies, achievements, trail, practice }
 /** 백업을 저장해도 되는지 모두 확인하고, 아는 항목만 담은 새 값을 돌려준다. docs/06 3장 6번. */
 export function checkBackup(bundle: unknown): Contents {
   if (!isObject(bundle) || bundle.app !== 'sonamu-sudoku') {
-    throw new BackupError('소나무 스도쿠의 백업 파일이 아닙니다.')
+    throw new BackupError(t('backup.error.notOurs'))
   }
   const version = bundle.schemaVersion
   if (typeof version === 'number' && version > 1) {
-    throw new BackupError(
-      '더 새로운 버전의 앱에서 만든 백업입니다. 앱을 업데이트한 뒤 다시 가져와 주세요.',
-    )
+    throw new BackupError(t('backup.error.newer'))
   }
-  if (version !== 1) throw new BackupError('지원하지 않는 버전의 백업입니다.')
+  if (version !== 1) throw new BackupError(t('backup.error.unsupported'))
   let contents: Contents
   try {
     contents = bundleOf(bundle)
   } catch (error) {
     if (!(error instanceof Invalid)) throw error
-    throw new BackupError(`백업에 형식이 맞지 않는 값이 있습니다(${placeOf(error.path)}).`)
+    throw new BackupError(t('backup.error.badValue', { place: placeOf(error.path) }))
   }
   checkContents(contents)
   return contents

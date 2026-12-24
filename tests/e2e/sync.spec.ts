@@ -281,7 +281,7 @@ test.describe('TC-E2E-21 구글 로그인', () => {
     await cellAt(pc.page, blanks[0]!).click()
     await padKey(pc.page, solution[blanks[0]!]!).click()
     await expectWrite(cloud, 'home', pc.close)
-    await expect.poll(() => pc.window).toEqual(['hide', 'destroy'])
+    await expect.poll(() => pc.window).toEqual(['set_title', 'hide', 'destroy'])
   })
 
   test('로그인이 풀리면 첫 화면에서 다시 로그인하고, 인터넷이 없는 것은 단추에만 보인다', async ({ browser }) => {

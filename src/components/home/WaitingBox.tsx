@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../../i18n/index.ts'
 import type { Waiting } from './useStarter.ts'
 
 interface Props {
@@ -24,18 +25,14 @@ function WaitingChoice({ onBundled, onCancel }: Pick<Props, 'onBundled' | 'onCan
   const [opener] = useState(() => document.activeElement)
   return (
     <div className="ask">
-      <p>
-        {patient
-          ? '새 문제를 만들고 있습니다. 나오는 대로 시작합니다.'
-          : '새 문제를 만드는 데 조금 더 걸립니다. 기다리거나, 미리 준비된 문제로 바로 시작할 수 있습니다.'}
-      </p>
+      <p>{t(patient ? 'home.waiting.text' : 'home.waiting.slow')}</p>
       {!patient && (
         <>
           <button className="button main" onClick={onBundled}>
-            준비된 문제로 시작
+            {t('home.waiting.useReady')}
           </button>
           <button className="button sub" onClick={() => setPatient(true)}>
-            기다리기
+            {t('home.waiting.wait')}
           </button>
         </>
       )}
@@ -49,7 +46,7 @@ function WaitingChoice({ onBundled, onCancel }: Pick<Props, 'onBundled' | 'onCan
             if (opener instanceof HTMLElement) opener.focus()
           }}
         >
-          그만두기
+          {t('common.stop')}
         </button>
       )}
     </div>

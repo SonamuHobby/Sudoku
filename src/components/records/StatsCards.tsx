@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Difficulty } from '../../engine/types.ts'
+import { numberText, t } from '../../i18n/index.ts'
 import type { RingRecord } from '../../storage/types.ts'
 import { Icon, type IconName } from '../common/Icon.tsx'
 import { clockText, DIFFICULTIES, durationText, GRADE } from '../common/text.ts'
@@ -21,10 +22,10 @@ const countCard = (
 ): Card => ({
   icon,
   name,
-  value: `${value.toLocaleString('ko-KR')}판`,
+  value: t('records.cards.games', { count: numberText(value) }),
   ...(added && {
     change: { better: true, text: String(added) },
-    note: `최근 7일 동안 ${added}판 늘었습니다.`,
+    note: t('records.cards.added', { count: added }),
   }),
 })
 
@@ -32,25 +33,28 @@ function cardsOf({ completed, noHint, noMistake, best, average }: Highlights): C
   const { savedMs, games, before } = average
   const gap = Math.abs(savedMs)
   return [
-    countCard('crown', '완주한 판', completed),
-    countCard('star', '힌트 없는 완주', noHint),
-    countCard('flag', '실수 없는 완주', noMistake),
+    countCard('crown', t('records.cards.completed'), completed),
+    countCard('star', t('records.cards.noHint'), noHint),
+    countCard('flag', t('records.cards.noMistake'), noMistake),
     {
       icon: 'stopwatch',
-      name: '가장 빠른 시간',
+      name: t('records.cards.best'),
       value: clockText(best.ms),
       ...(best.savedMs && {
         change: { better: true, text: clockText(best.savedMs) },
-        note: `최근 7일 동안 ${durationText(best.savedMs)} 줄였습니다.`,
+        note: t('records.cards.bestSaved', { time: durationText(best.savedMs) }),
       }),
     },
     {
       icon: 'clock',
-      name: `최근 ${games}판 평균 시간`,
+      name: t('records.cards.average', { count: games }),
       value: clockText(average.ms),
       ...(savedMs && {
         change: { better: savedMs > 0, text: clockText(gap) },
-        note: `그 앞 ${before}판보다 ${durationText(gap)} ${savedMs > 0 ? '빨라졌습니다' : '느려졌습니다'}.`,
+        note: t(savedMs > 0 ? 'records.cards.faster' : 'records.cards.slower', {
+          count: before,
+          time: durationText(gap),
+        }),
       }),
     },
   ]
@@ -66,8 +70,8 @@ export function StatsCards({ rings }: { rings: readonly RingRecord[] }) {
   const grades = DIFFICULTIES.filter(one => list.some(ring => ring.difficulty === one))
   return (
     <section className="stats-cards" aria-labelledby="stats-cards-heading">
-      <h2 id="stats-cards-heading">한눈에 보기</h2>
-      <div className="grades" role="group" aria-label="난이도">
+      <h2 id="stats-cards-heading">{t('records.cards.title')}</h2>
+      <div className="grades" role="group" aria-label={t('records.cards.grades')}>
         {grades.map(one => (
           <button key={one} aria-pressed={one === grade} onClick={() => setPicked(one)}>
             {GRADE[one].name}

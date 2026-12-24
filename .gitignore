@@ -11,6 +11,9 @@ dist-ssr/
 src-tauri/target/
 src-tauri/gen/schemas/
 
+# 배포할 설치 파일. pnpm release가 만들고 wrangler가 올린다
+site/download/*.exe
+
 # 구글에 등록한 앱 정보
 src-tauri/google-client.json
 client_secret_*.json

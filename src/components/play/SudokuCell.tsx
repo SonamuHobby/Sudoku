@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { digitsFromMask, digitToBit } from '../../engine/bitmask.ts'
 import { boxOf, colOf, rowOf } from '../../engine/topology.ts'
+import { t } from '../../i18n/index.ts'
 
 export const PEER = 1
 export const SAME = 2
@@ -48,6 +49,9 @@ interface Props {
   picked?: number
 }
 
+const digitsText = (mask: number): string => digitsFromMask(mask).join(t('list.separator'))
+
+/** 칸을 읽어 주는 글. 자리, 규칙, 적힌 숫자, 상태 순으로 있는 것만 잇는다. */
 export function cellLabel(
   cell: number,
   value: number,
@@ -57,16 +61,23 @@ export function cellLabel(
   picked?: number,
   rule?: string,
 ): string {
-  const place = `${rowOf(cell) + 1}행 ${colOf(cell) + 1}열, ${boxOf(cell) + 1}번 박스${rule ? `, ${rule}` : ''}`
   const content = value
-    ? `${given ? '고정' : '입력'} 숫자 ${value}`
+    ? t(given ? 'board.cell.given' : 'board.cell.placed', { digit: value })
     : notes
-      ? `빈 칸, ${picked === undefined ? '메모' : '후보'} ${digitsFromMask(notes).join(', ')}`
-      : '빈 칸'
-  const chosen = picked ? `, 고른 후보 ${digitsFromMask(picked).join(', ')}` : ''
-  const conflict = flags & CONFLICT ? ', 규칙 충돌' : ''
-  const wrong = flags & WRONG ? ', 정답과 다름' : ''
-  return `${place}, ${content}${chosen}${conflict}${wrong}`
+      ? t(picked === undefined ? 'board.cell.emptyNotes' : 'board.cell.emptyCandidates', {
+          digits: digitsText(notes),
+        })
+      : t('board.cell.empty')
+  return [
+    t('board.cell.place', { row: rowOf(cell) + 1, col: colOf(cell) + 1, box: boxOf(cell) + 1 }),
+    rule,
+    content,
+    picked && t('board.cell.picked', { digits: digitsText(picked) }),
+    flags & CONFLICT && t('board.cell.conflict'),
+    flags & WRONG && t('board.cell.wrong'),
+  ]
+    .filter(Boolean)
+    .join(t('board.cell.separator'))
 }
 
 /** 바뀐 칸만 다시 그리도록 원시값만 받는다. */

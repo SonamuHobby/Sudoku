@@ -1,8 +1,10 @@
 # Sonamu Sudoku (소나무 스도쿠)
 
+**한국어** | [English](README.en.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
+
 > **한 칸씩 생각하고, 한 판씩 성장합니다.**
 
-Windows 11과 웹에서 오프라인으로 즐기는 한국어 스도쿠입니다. 막히는 구간을 스스로 넘는 재미에 집중했고, 한 판의 풀이가 고유한 나이테로 남아 내 나무가 자랍니다.
+Windows 11과 웹에서 오프라인으로 즐기는 스도쿠입니다. 한국어, 영어, 중국어 간체, 일본어로 할 수 있습니다. 막히는 구간을 스스로 넘는 재미에 집중했고, 한 판의 풀이가 고유한 나이테로 남아 내 나무가 자랍니다.
 
 화면 시안은 [docs/design/screens.html](docs/design/screens.html)을 브라우저로 열어 볼 수 있습니다. 설계를 어떻게 검증했는지는 [설계 검증 기록](docs/09_DESIGN_REVIEW.md)에 있습니다.
 
@@ -15,9 +17,11 @@ Windows 11과 웹에서 오프라인으로 즐기는 한국어 스도쿠입니�
 - **힌트와 마법봉** — 힌트는 볼 곳, 근거, 직접 도전, 적용의 네 단계로 돕습니다. 마법봉(`F`)은 다음 한 수를 바로 보여 주고 한 번 더 누르면 놓습니다.
 - **칭호** — 완주하면 솔방울이 모이고 씨앗에서 천년송까지 12단계로 자랍니다. 다음 칭호까지 남은 양이 홈과 플레이 화면에 보입니다.
 - **틀린 숫자** — 판마다 `스스로 찾기`와 `바로 알려 주기` 중에서 고릅니다. 바로 알려 주는 판은 실수할 때마다 솔방울이 줄어듭니다.
+- **네 언어** — 처음에는 기기의 언어로 켜지고, 설정에서 한국어, English, 简体中文, 日本語 가운데 고릅니다. 바꿔도 기록과 칭호는 그대로입니다.
 - **테마 8종** — 솔, 종이, 맑음, 노을, 바다, 벚꽃, 밤, 고대비.
 - **기록** — 완주한 판은 나이테가 되고, 풀이를 다시 볼 수 있습니다. 기록은 이 기기에 저장됩니다.
 - **구글 로그인** — Windows 앱의 첫 화면에서 로그인하면 통계와 칭호, 풀던 판이 구글 계정에 저장되어 어느 PC에서나 이어집니다. 이 기능을 켜려면 앱을 만들기 전에 [구글에 한 번 등록](docs/10_GOOGLE_LOGIN_SETUP.md)해야 합니다. 백업 파일로 직접 옮길 수도 있습니다.
+- **자동 업데이트** — Windows 앱은 새 버전을 뒤에서 받아 두고 첫 화면에서만 알립니다. 바로 업데이트하거나, 게임을 끌 때 조용히 설치되게 둘 수 있습니다. 설정에서 끌 수 있습니다.
 
 ## 실행
 
@@ -39,7 +43,34 @@ pnpm tauri build
 
 버전은 `1.0.<커밋 순번>`입니다. 앞의 두 자리는 `package.json`에서 정하고, 마지막 번호는 빌드할 때 지금까지의 커밋 수로 넣습니다. 커밋한 뒤에 만들어야 번호와 내용이 맞습니다.
 
-업데이트할 때는 지울 필요 없이 새 설치 파일을 실행하면 됩니다. 이전 버전이 있으면 묻지 않고 덮어쓴 뒤 게임을 켭니다. 게임이 켜져 있으면 닫아도 되는지만 묻습니다.
+직접 업데이트할 때는 지울 필요 없이 새 설치 파일을 실행하면 됩니다. 이전 버전이 있으면 묻지 않고 덮어쓴 뒤 게임을 켭니다. 게임이 켜져 있으면 닫아도 되는지만 묻습니다.
+
+### 문구 고치기
+
+화면에 나오는 문구는 모두 `src/locales`에 언어별 JSON으로 있습니다. 코드를 몰라도 따옴표 안의 문장만 고치면 되고, `pnpm dev`를 켜 두었으면 저장하는 대로 화면에 나옵니다.
+
+| 파일 | 언어 |
+| :--- | :--- |
+| [ko.json](src/locales/ko.json) | 한국어(기준) |
+| [en.json](src/locales/en.json) | English |
+| [zh-CN.json](src/locales/zh-CN.json) | 简体中文 |
+| [ja.json](src/locales/ja.json) | 日本語 |
+
+- `{days}`는 게임이 값을 넣는 자리입니다. 지우거나 이름을 바꾸지 않고, 문장 안에서 옮기는 것은 괜찮습니다.
+- `{digit:을/를}`은 받침에 맞는 조사를 붙이고, `{count:한}판`은 `한 판`, `열 판`, `11판`처럼 셉니다. 한국어에서만 씁니다.
+- `{ "one": …, "other": … }`는 하나와 여럿이 다른 문장입니다. 영어에서만 씁니다.
+
+고친 뒤 `pnpm exec vitest run tests/unit/locales.test.ts`를 돌리면 빠진 번역과 잘못 지운 자리를 알려 줍니다. 설치 화면의 문구는 `src-tauri/nsis`에 따로 있습니다.
+
+### 배포하기
+
+```powershell
+pnpm release
+```
+
+검사를 모두 돌리고 서명한 설치 파일과 업데이트 정보를 `site`에 놓습니다. 올리는 것은 직접 합니다. 서명 키와 자세한 절차는 [공개 계획](docs/12_PUBLIC_RELEASE_PLAN.md) 3장에 있습니다.
+
+### 검사하기
 
 검사는 `pnpm typecheck`, `pnpm test:unit`, `pnpm build`, `pnpm test:e2e`로 합니다. 브라우저 검사를 처음 돌릴 때는 `pnpm exec playwright install chromium`이 필요합니다.
 
@@ -76,6 +107,8 @@ pnpm tauri build
 | [docs/08_QA_AND_TEST_PLAN.md](docs/08_QA_AND_TEST_PLAN.md) | `Vitest` · `Playwright` · `axe` · 고DPI · Tauri 네이티브 빌드 검증 계획과 실행 기록 |
 | [docs/09_DESIGN_REVIEW.md](docs/09_DESIGN_REVIEW.md) | 설계 가정의 실험 결과, 달라진 결정과 이유, 남은 확인 항목 |
 | [docs/10_GOOGLE_LOGIN_SETUP.md](docs/10_GOOGLE_LOGIN_SETUP.md) | 게임을 만드는 쪽이 한 번 하는 구글 등록 |
+| [docs/11_FIT_PUZZLE_DESIGN.md](docs/11_FIT_PUZZLE_DESIGN.md) | 기록에 맞는 판을 고르는 `맞춤`의 설계 |
+| [docs/12_PUBLIC_RELEASE_PLAN.md](docs/12_PUBLIC_RELEASE_PLAN.md) | 공개, 자동 업데이트, 네 언어의 계획과 배포 절차 |
 
 ---
 
@@ -86,7 +119,7 @@ pnpm tauri build
 | **언어** | `TypeScript 5.x` (Frontend/Core) · `Rust` (Host) | 타입 안전 퍼즐 코어 및 Tauri 네이티브 호스트 |
 | **UI / 상태** | `React 19` + `Vite` + `Zustand` | 고응답성 선언형 보드 UI 및 도메인별 상태 분리 |
 | **스타일 / 모션** | CSS 변수 + 일반 CSS, Web Animations | 시안의 토큰에서 넓힌 8종 테마 및 스프링 물리 연출 |
-| **데스크톱** | `Tauri 2` (`window-state`) | 저용량 Windows `.exe` 패키징, 창 상태 복원 |
+| **데스크톱** | `Tauri 2` (`window-state`, `updater`) | 저용량 Windows `.exe` 패키징, 창 상태 복원, 자동 업데이트 |
 | **데이터 저장** | `IndexedDB` | 웹과 Windows가 같은 저장 코드 사용 |
 | **사운드** | `Web Audio API` | 무에셋 실시간 프로시저럴 효과음 합성 |
 | **자동화 검증** | `Vitest` + `Playwright` + `@axe-core/playwright` | 엔진 단위 검증, E2E 상호작용, 접근성 및 반응형 테스트 |

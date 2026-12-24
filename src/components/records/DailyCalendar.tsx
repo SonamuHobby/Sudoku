@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useMemo, useRef, useState } from 'react'
 import { dailyDifficulty, DAY_TRACKS, periodStart, TRACKS } from '../../engine/seed.ts'
+import { t } from '../../i18n/index.ts'
 import { startDaily } from '../../state/startGame.ts'
 import { repository } from '../../state/stores.ts'
 import { achievedDays, currentStreak, daysInMonth } from '../../storage/stats.ts'
@@ -8,16 +9,22 @@ import { durationText, GRADE, periodText } from '../common/text.ts'
 import { useStarter } from '../home/useStarter.ts'
 import { WaitingBox } from '../home/WaitingBox.tsx'
 import { DamagedAsk } from '../common/DamagedAsk.tsx'
-import { datesOf, fullDayText, shiftMonth, useToday, weekdayText } from './dates.ts'
+import {
+  datesOf,
+  dayInMonthText,
+  fullDayText,
+  monthText,
+  shiftMonth,
+  useToday,
+  weekdayText,
+  yearMonthText,
+} from './dates.ts'
 import { Unread } from './Unread.tsx'
 import { useRecord } from './useRecord.ts'
 
-const TRACK_NAME: Record<Track, string> = {
-  standard: '기본',
-  easy: '초급',
-  week: '주간',
-  month: '월간',
-}
+const trackName = (track: Track): string => t(`records.daily.track.${track}`)
+/** 달력의 첫 줄. 2023년 1월 1일이 일요일이다. */
+const WEEKDAYS = datesOf('2023-01').slice(0, 7).map(weekdayText)
 
 const loadDailies = (): Promise<DailyRecord[]> => repository.listDailyRecords()
 
@@ -71,41 +78,48 @@ export function DailyCalendar() {
   }
   const doneText = (date: string, track: Track): string | undefined => {
     const record = recordOf(date, track)
-    return record && `${TRACK_NAME[track]} ${record.onDay ? '완주' : '지나서 완주'}`
+    const values = { track: trackName(track) }
+    return record && t(record.onDay ? 'records.daily.done' : 'records.daily.doneLate', values)
   }
-  /** 날짜 숫자에 이어서 읽어 줄 요일과 완주 여부 */
-  const restOf = (date: string): string =>
-    [`일 ${weekdayText(date)}`, ...DAY_TRACKS.map(track => doneText(date, track))]
+  /** 날짜를 읽어 줄 말. 23일 수요일, 기본 완주 */
+  const labelOf = (date: string): string =>
+    [dayInMonthText(date), ...DAY_TRACKS.map(track => doneText(date, track))]
       .filter(Boolean)
-      .join(', ')
+      .join(t('list.separator'))
   /** 달력 한 줄이 한 주다. 아직 오지 않은 주는 비워 둔다. */
   const weekOf = (week: readonly (string | null)[]): string | null => {
     const start = periodStart(week.find(date => date !== null)!, 'week')
     return start <= today ? start : null
   }
 
+  const monthlyText = monthly
+    ? t(monthly.onDay ? 'records.daily.monthlyDone' : 'records.daily.monthlyLate')
+    : t(isThisMonth ? 'records.daily.monthlyLeft' : 'records.daily.monthlyMissed')
+  const streakText =
+    isThisMonth && streak > 1
+      ? t('records.daily.streak', { count: streak }) + t('list.sentence')
+      : ''
+
   return (
     <div className="daily">
       <section>
         <div className="month-bar">
-          <button onClick={() => showMonth(-1)}>이전 달</button>
-          <h2 aria-live="polite">
-            {month.slice(0, 4)}년 {Number(month.slice(5))}월
-          </h2>
+          <button onClick={() => showMonth(-1)}>{t('records.daily.previousMonth')}</button>
+          <h2 aria-live="polite">{yearMonthText(month)}</h2>
           <button onClick={() => showMonth(1)} disabled={isThisMonth}>
-            다음 달
+            {t('records.daily.nextMonth')}
           </button>
         </div>
-        <table ref={grid} role="grid" aria-label="도전 달력" onKeyDown={move}>
+        <table ref={grid} role="grid" aria-label={t('records.daily.calendar')} onKeyDown={move}>
           <thead>
             <tr>
-              {Array.from('일월화수목금토', name => (
+              {WEEKDAYS.map(name => (
                 <th key={name} scope="col">
                   {name}
                 </th>
               ))}
               <th scope="col" className="week-col">
-                주간
+                {t('records.daily.weekColumn')}
               </th>
             </tr>
           </thead>
@@ -120,13 +134,11 @@ export function DailyCalendar() {
                     {date && date <= today && (
                       <button
                         className={date === today ? 'day today' : 'day'}
+                        aria-label={labelOf(date)}
                         tabIndex={date === day ? 0 : -1}
                         onClick={() => setPicked(date)}
                       >
-                        <span>
-                          {Number(date.slice(8))}
-                          <span className="sr-only">{restOf(date)}</span>
-                        </span>
+                        <span>{Number(date.slice(8))}</span>
                         <span className="marks-row">
                           {DAY_TRACKS.map(track => (
                             <i key={track} className={markOf(recordOf(date, track))} />
@@ -142,31 +154,26 @@ export function DailyCalendar() {
           </tbody>
         </table>
         <p className="legend">
-          <span>왼쪽이 기본, 오른쪽이 초급입니다.</span>
+          <span>{t('records.daily.legendOrder')}</span>
           <span>
-            <i className="mark done" /> 제때 푼 판
+            <i className="mark done" /> {t('records.daily.legendDone')}
           </span>
           <span>
-            <i className="mark later" /> 지나서 푼 판
+            <i className="mark later" /> {t('records.daily.legendLate')}
           </span>
         </p>
       </section>
       <section className="day-side">
         <p className="month-sum">
           <strong>
-            {isThisMonth ? '이번 달' : `${Number(month.slice(5))}월`}
-            {count ? ` ${count}일을 채웠습니다` : '에는 채운 날이 없습니다'}
+            {isThisMonth
+              ? t(count ? 'records.daily.thisMonthDays' : 'records.daily.thisMonthNone', { count })
+              : t(count ? 'records.daily.monthDays' : 'records.daily.monthNone', {
+                  month: monthText(month),
+                  count,
+                })}
           </strong>
-          <span>
-            {isThisMonth && streak > 1 && `${streak}일째 이어지고 있습니다. `}
-            {monthly
-              ? monthly.onDay
-                ? '월간 도전을 완주했습니다.'
-                : '월간 도전은 달이 지난 뒤에 완주했습니다.'
-              : isThisMonth
-                ? '월간 도전은 아직 남아 있습니다.'
-                : '월간 도전은 완주하지 않았습니다.'}
-          </span>
+          <span>{streakText + monthlyText}</span>
         </p>
         <DayDetail
           key={day}
@@ -188,14 +195,14 @@ interface WeekProps {
 /** 그 주의 주간 도전을 풀었는지. 푸는 단추는 날짜를 고르면 옆에 나온다. */
 function WeekMark({ start, recordOf }: WeekProps) {
   const record = start ? recordOf(start, 'week') : undefined
+  const state = record ? (record.onDay ? 'weekDone' : 'weekDoneLate') : 'weekLeft'
   return (
     <td className="week-col">
       {start && (
         <>
           <i className={markOf(record)} />
           <span className="sr-only">
-            {periodText(start, 'week')} 주간 도전{' '}
-            {record ? (record.onDay ? '완주' : '지나서 완주') : '아직 풀지 않음'}
+            {t(`records.daily.${state}`, { period: periodText(start, 'week') })}
           </span>
         </>
       )}
@@ -214,12 +221,14 @@ function DayDetail({ date, today, recordOf }: DayProps) {
   return (
     <>
       <h2 className="lines-title">
-        {date === today && '오늘, '}
-        {fullDayText(date)}
+        {date === today ? t('records.daily.today', { date: fullDayText(date) }) : fullDayText(date)}
       </h2>
       {TRACKS.map(track => {
         const record = recordOf(track)
         const grade = GRADE[dailyDifficulty(date, track)].name
+        const name = trackName(track)
+        const period = DAY_TRACKS.includes(track) ? '' : periodText(date, track)
+        const result = record ? recordText(record) : ''
         return (
           <button
             key={track}
@@ -227,16 +236,17 @@ function DayDetail({ date, today, recordOf }: DayProps) {
             aria-disabled={waiting?.key === track}
             onClick={() => void run(track, () => startDaily(date, track))}
           >
-            <strong>{track === 'easy' ? '초급' : `${TRACK_NAME[track]}, ${grade}`}</strong>
+            <strong>
+              {track === 'easy' ? name : t('records.daily.trackGrade', { track: name, grade })}
+            </strong>
             <span className="line-detail">
-              {[
-                !DAY_TRACKS.includes(track) && periodText(date, track),
-                record && recordText(record),
-              ]
-                .filter(Boolean)
-                .join('. ')}
+              {period && result
+                ? t('records.daily.periodAndResult', { period, result })
+                : period || result}
             </span>
-            <span className="line-go">{record ? '다시 풀기' : '풀기'}</span>
+            <span className="line-go">
+              {t(record ? 'records.daily.again' : 'records.daily.start')}
+            </span>
           </button>
         )
       })}
@@ -244,29 +254,24 @@ function DayDetail({ date, today, recordOf }: DayProps) {
       {failure?.damaged && <DamagedAsk id={failure.damaged} />}
       {failure && !failure.damaged && (
         <p className="ask" role="alert">
-          문제를 준비하지 못했습니다. 다시 눌러 주세요.
+          {t('records.daily.failed')}
         </p>
       )}
     </>
   )
 }
 
-const PERIOD: Record<Track, string> = {
-  standard: '그날이',
-  easy: '그날이',
-  week: '그 주가',
-  month: '그 달이',
-}
-
 function recordText({ track, bestMs, bestPureMs, completions, onDay }: DailyRecord): string {
   const best = durationText(bestMs)
-  const later = onDay ? '' : ` ${PERIOD[track]} 지난 뒤에 푼 판입니다.`
+  const later = onDay ? '' : t('list.sentence') + t(`records.daily.late.${track}`)
   if (completions === 1) {
-    return `${best}에${bestPureMs === null ? '' : ' 힌트 없이'} 풀었습니다.${later}`
+    const key = bestPureMs === null ? 'records.daily.solved' : 'records.daily.solvedPure'
+    return t(key, { time: best }) + later
   }
-  const pure =
-    bestPureMs === null || bestPureMs === bestMs
-      ? ''
-      : `, 힌트 없이는 ${durationText(bestPureMs)}`
-  return `${completions}번 풀었고 가장 빠른 기록은 ${best}${pure}입니다.${later}`
+  const count = completions
+  if (bestPureMs === null || bestPureMs === bestMs) {
+    return t('records.daily.solvedMany', { count, best }) + later
+  }
+  const pure = durationText(bestPureMs)
+  return t('records.daily.solvedManyPure', { count, best, pure }) + later
 }

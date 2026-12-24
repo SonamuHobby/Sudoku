@@ -1,4 +1,5 @@
 import { type KeyboardEvent, memo, type PointerEvent, useMemo } from 'react'
+import { t } from '../../i18n/index.ts'
 import type { RingRecord } from '../../storage/types.ts'
 import { DIFFICULTIES } from '../common/text.ts'
 import { coarsen, ringPath, shapeAt, TAU } from './ringPath.ts'
@@ -144,7 +145,7 @@ export const TreeRings = memo(function TreeRings(props: Props) {
         ? {
             role: 'slider',
             tabIndex: 0,
-            'aria-label': '나이테에서 판 고르기',
+            'aria-label': t('rings.pick'),
             'aria-valuemin': 1,
             'aria-valuemax': lines.length,
             'aria-valuenow': (selected ?? lines.length - 1) + 1,

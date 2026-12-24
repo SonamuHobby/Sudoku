@@ -5,6 +5,7 @@ import { HomeView } from './components/home/HomeView.tsx'
 import { clearDuration } from './components/play/BoardEffects.tsx'
 import { PlayView } from './components/play/PlayView.tsx'
 import { ResultView } from './components/result/ResultView.tsx'
+import { t } from './i18n/index.ts'
 import { type Screen, useNav } from './state/nav.ts'
 import { repository, useGameStore, useSettingsStore } from './state/stores.ts'
 import { startSync, useSync } from './state/sync.ts'
@@ -93,14 +94,9 @@ export function App() {
     // 저장소를 열지 못한 것을 빈 기록으로 취급하지 않는다.
     return (
       <main className="forest recovery">
-        <h1>저장된 기록을 열지 못했습니다</h1>
-        <p>
-          기록은 그대로 있습니다. 소나무 스도쿠를 연 다른 탭을 닫고 다시 시도해 주세요. 계속 열리지
-          않으면 브라우저의 사이트 데이터 저장이 막혀 있는지 확인해 주세요.
-        </p>
-        <button className="button main" onClick={() => void start()}>
-          다시 시도
-        </button>
+        <h1>{t('boot.title')}</h1>
+        <p>{t('boot.help')}</p>
+        <button className="button main" onClick={() => void start()}>{t('boot.retry')}</button>
       </main>
     )
   }

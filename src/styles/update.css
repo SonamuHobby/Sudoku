@@ -1,0 +1,13 @@
+/* 달라진 점은 줄을 나누어 적은 글 그대로 보여 준다. */
+.update-notes {
+  white-space: pre-line;
+}
+.backup > .update-notes {
+  margin-top: 12px;
+}
+.backup > .setting {
+  margin-top: 10px;
+}
+.backup > .setting p {
+  font-size: 14px;
+}

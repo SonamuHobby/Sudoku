@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { t } from '../../i18n/index.ts'
 import { type BlockedClose, onCloseRequest } from '../../platform/index.ts'
 import { useGameStore } from '../../state/stores.ts'
 import { lastSync } from '../../state/sync.ts'
@@ -53,22 +54,17 @@ export function CloseGuard() {
       // 뒤에 있는 보드의 단축키가 이 안의 키 입력을 가로채지 않게 한다.
       onKeyDown={event => event.stopPropagation()}
     >
-      <h2 id={`${id}-title`}>마지막 입력을 아직 저장하지 못했습니다</h2>
-      <p id={`${id}-text`}>
-        지금 닫으면 저장하지 못한 입력은 다음에 열 때 남아 있지 않습니다. 계속 저장되지 않으면 PC의
-        남은 저장 공간을 확인해 주세요.
-      </p>
+      <h2 id={`${id}-title`}>{t('closeGuard.title')}</h2>
+      <p id={`${id}-text`}>{t('closeGuard.help')}</p>
       {failedAgain && (
-        <p className="close-guard-error" role="alert">
-          다시 시도했지만 저장하지 못했습니다.
-        </p>
+        <p className="close-guard-error" role="alert">{t('closeGuard.failedAgain')}</p>
       )}
       <div className="close-guard-actions">
         <button className="primary" disabled={retrying} onClick={() => void retry()}>
-          {retrying ? '저장하는 중' : '다시 저장하고 닫기'}
+          {t(retrying ? 'closeGuard.saving' : 'closeGuard.saveAndClose')}
         </button>
-        <button onClick={() => void asking?.close.discard()}>저장하지 않고 닫기</button>
-        <button onClick={() => dialog.current?.close()}>닫지 않기</button>
+        <button onClick={() => void asking?.close.discard()}>{t('closeGuard.discard')}</button>
+        <button onClick={() => dialog.current?.close()}>{t('closeGuard.stay')}</button>
       </div>
     </dialog>
   )

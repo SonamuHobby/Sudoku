@@ -246,10 +246,19 @@ fn browser(fake: &Shared, answer: &'static str) -> impl FnOnce(&str) -> bool {
             let _idle = Socket::connect(&place).unwrap();
             assert!(visit(&place, "/favicon.ico").contains("404"));
             assert!(visit(&place, "/?state=other&code=stolen").contains("404"));
-            assert!(visit(&place, &format!("/?state={state}&{answer}")).contains("200 OK"));
+            let shown = visit(&place, &format!("/?state={state}&{answer}"));
+            assert!(shown.contains("200 OK") && shown.contains("lang=\"ja\""));
+            assert!(shown.contains("&lt;b&gt;") && !shown.contains("<b>"));
         });
         true
     }
+}
+
+/// 화면에서 받은 글은 꾸밈으로 읽히지 않아야 한다.
+fn pages() -> Texts {
+    let page = json!({ "title": "<b>ログイン</b>", "text": "<b>" });
+    let all = json!({ "lang": "ja", "done": page, "declined": page, "missing": page });
+    serde_json::from_value(all).unwrap()
 }
 
 fn visit(place: &str, path: &str) -> String {
@@ -268,7 +277,11 @@ const CODE: &str = "code=4%2F%EC%BD%94%EB%93%9C&scope=x";
 fn 로그인하고_기록을_올리고_다시_읽는다() {
     let (google, fake) = start();
     block_on(async {
-        let session = google.login(browser(&fake, CODE)).await.unwrap().unwrap();
+        let session = google
+            .login(browser(&fake, CODE), &pages())
+            .await
+            .unwrap()
+            .unwrap();
         assert_eq!(
             (session.account.as_str(), session.refresh.as_str()),
             ("pine@example.com", "1//refresh")
@@ -314,16 +327,19 @@ fn 목록이_여러_쪽이어도_모두_읽는다() {
 fn 거절하면_조용히_끝나고_권한을_빼면_알린다() {
     let (google, fake) = start();
     assert!(
-        block_on(google.login(browser(&fake, "error=access_denied")))
+        block_on(google.login(browser(&fake, "error=access_denied"), &pages()))
             .unwrap()
             .is_none()
     );
     fake.lock().unwrap().scope = "openid".into();
     assert_eq!(
-        block_on(google.login(browser(&fake, CODE))).err(),
+        block_on(google.login(browser(&fake, CODE), &pages())).err(),
         Some(DENIED)
     );
-    assert_eq!(block_on(google.login(|_| false)).err(), Some(FAILED));
+    assert_eq!(
+        block_on(google.login(|_| false, &pages())).err(),
+        Some(FAILED)
+    );
 }
 
 #[test]

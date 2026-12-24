@@ -26,7 +26,7 @@
 .mark-digit text,
 .mark-struck text {
   fill: var(--ink-given);
-  font-family: var(--font-ui);
+  font-family: var(--font-digit);
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -93,12 +93,15 @@
 }
 .cages text {
   fill: var(--ink-given);
-  font-family: var(--font-ui);
+  font-family: var(--font-digit);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
+/* 크기의 비율은 play.css의 .desk에 있어 플레이 밖의 보드에서는 따로 정한다. */
 .static-slot {
+  --digit: 0.66;
+  --note: 0.26;
   width: 100%;
 }
 .board.static {

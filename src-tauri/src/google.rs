@@ -120,7 +120,11 @@ impl Google {
     }
 
     /// 브라우저에서 로그인하기를 기다린다. 사용자가 거절하면 None
-    pub async fn login(&self, open: impl FnOnce(&str) -> bool) -> Result<Option<Session>, Failure> {
+    pub async fn login(
+        &self,
+        open: impl FnOnce(&str) -> bool,
+        pages: &Texts,
+    ) -> Result<Option<Session>, Failure> {
         let listener = TcpListener::bind(("127.0.0.1", 0))
             .await
             .map_err(|_| FAILED)?;
@@ -142,7 +146,7 @@ impl Google {
         if !open(url.as_str()) {
             return Err(FAILED);
         }
-        let Some(code) = answer(&listener, &state).await? else {
+        let Some(code) = answer(&listener, &state, pages).await? else {
             return Ok(None);
         };
         let tokens = self
@@ -310,7 +314,7 @@ impl Session {
         let name = user["emailAddress"]
             .as_str()
             .or_else(|| user["displayName"].as_str());
-        Ok(name.unwrap_or("구글 계정").into())
+        Ok(name.unwrap_or("Google").into())
     }
 
     pub async fn list(&self, google: &Google) -> Result<Vec<DriveFile>, Failure> {
@@ -440,11 +444,30 @@ enum Answer {
 }
 
 /// 로그인을 마친 브라우저가 이 PC의 주소로 보내는 요청을 읽는다.
-async fn answer(listener: &TcpListener, state: &str) -> Result<Option<String>, Failure> {
+/// 로그인을 마친 브라우저에 보일 글. 언어는 화면이 정하므로 화면에서 받는다.
+#[derive(Default, Deserialize)]
+pub struct Texts {
+    lang: String,
+    done: Text,
+    declined: Text,
+    missing: Text,
+}
+
+#[derive(Default, Deserialize)]
+struct Text {
+    title: String,
+    text: String,
+}
+
+async fn answer(
+    listener: &TcpListener,
+    state: &str,
+    pages: &Texts,
+) -> Result<Option<String>, Failure> {
     loop {
         let (stream, _) = listener.accept().await.map_err(|_| FAILED)?;
         // 브라우저는 쓰지 않을 연결을 미리 열어 두기도 한다.
-        match timeout(Duration::from_secs(2), respond(stream, state)).await {
+        match timeout(Duration::from_secs(2), respond(stream, state, pages)).await {
             Ok(Some(Answer::Code(code))) => return Ok(Some(code)),
             Ok(Some(Answer::Declined)) => return Ok(None),
             _ => {}
@@ -452,7 +475,7 @@ async fn answer(listener: &TcpListener, state: &str) -> Result<Option<String>, F
     }
 }
 
-async fn respond(mut stream: TcpStream, state: &str) -> Option<Answer> {
+async fn respond(mut stream: TcpStream, state: &str, pages: &Texts) -> Option<Answer> {
     let mut request = Vec::new();
     while !request.windows(4).any(|end| end == b"\r\n\r\n") {
         let mut part = [0; 2048];
@@ -463,24 +486,15 @@ async fn respond(mut stream: TcpStream, state: &str) -> Option<Answer> {
         }
     }
     let answer = parse(&String::from_utf8_lossy(&request), state);
-    let (status, title, text) = match answer {
-        Some(Answer::Code(_)) => (
-            "200 OK",
-            "로그인했습니다",
-            "이 창을 닫고 소나무 스도쿠로 돌아가세요.",
-        ),
-        Some(Answer::Declined) => (
-            "200 OK",
-            "로그인하지 않았습니다",
-            "이 창을 닫아도 됩니다. 앱은 그대로 쓸 수 있습니다.",
-        ),
-        None => (
-            "404 Not Found",
-            "찾을 수 없습니다",
-            "소나무 스도쿠에서 다시 시작해 주세요.",
-        ),
+    let (status, shown) = match answer {
+        Some(Answer::Code(_)) => ("200 OK", &pages.done),
+        Some(Answer::Declined) => ("200 OK", &pages.declined),
+        None => ("404 Not Found", &pages.missing),
     };
-    let page = PAGE.replace("{title}", title).replace("{text}", text);
+    let page = PAGE
+        .replace("{lang}", &escape(&pages.lang))
+        .replace("{title}", &escape(&shown.title))
+        .replace("{text}", &escape(&shown.text));
     let head = format!(
         "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\n\
          Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'\r\n\
@@ -493,10 +507,17 @@ async fn respond(mut stream: TcpStream, state: &str) -> Option<Answer> {
     answer
 }
 
-const PAGE: &str = r#"<!doctype html><html lang="ko"><meta charset="utf-8"><title>{title}</title>
+fn escape(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+const PAGE: &str = r#"<!doctype html><html lang="{lang}"><meta charset="utf-8"><title>{title}</title>
 <meta name="viewport" content="width=device-width"><style>
 body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;
-background:#17392f;color:#f1f5ef;font:1.125rem/1.6 "Malgun Gothic",sans-serif}
+background:#17392f;color:#f1f5ef;font:1.125rem/1.6 system-ui,"Malgun Gothic",sans-serif}
 h1{margin:0 0 .5rem;font-size:1.75rem}p{margin:0}</style>
 <h1>{title}</h1><p>{text}</p></html>"#;
 

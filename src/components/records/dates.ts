@@ -1,13 +1,27 @@
 import { useEffect, useState } from 'react'
+import { locale } from '../../i18n/index.ts'
 import { localDateOf } from '../../storage/stats.ts'
-import { dayText } from '../common/text.ts'
 
-/** 2026-12-23 → 수요일. 날짜만 있는 문자열은 UTC 자정으로 읽힌다. */
-export const weekdayText = (date: string): string =>
-  `${'일월화수목금토'[new Date(date).getUTCDay()]}요일`
+/** 날짜만 있는 문자열은 UTC 자정으로 읽히므로 적을 때도 UTC로 적는다. */
+function dateFormat(options: Intl.DateTimeFormatOptions): (date: string) => string {
+  const format = new Intl.DateTimeFormat(locale(), { ...options, timeZone: 'UTC' })
+  return date => format.format(new Date(date))
+}
 
+/** 2026-12-23 → 수 */
+export const weekdayText = dateFormat({ weekday: 'short' })
+/** 23일 수요일 */
+export const dayInMonthText = dateFormat({ day: 'numeric', weekday: 'long' })
 /** 12월 23일 수요일 */
-export const fullDayText = (date: string): string => `${dayText(date)} ${weekdayText(date)}`
+export const fullDayText = dateFormat({ month: 'long', day: 'numeric', weekday: 'long' })
+/** 2026년 12월 23일 */
+export const yearDayText = dateFormat({ year: 'numeric', month: 'long', day: 'numeric' })
+/** 2026-12 → 2026년 12월 */
+export const yearMonthText = dateFormat({ year: 'numeric', month: 'long' })
+/** 2026-12 → 12월 */
+export const monthText = dateFormat({ month: 'long' })
+/** 2026 → 2026년 */
+export const yearText = dateFormat({ year: 'numeric' })
 
 /** 2026-12, -1 → 2026-11 */
 export function shiftMonth(yearMonth: string, months: number): string {

@@ -1,4 +1,5 @@
 import { type ComponentProps, type KeyboardEvent, type Ref, useRef } from 'react'
+import { t } from '../../i18n/index.ts'
 import { StaticBoard } from '../board/StaticBoard.tsx'
 
 const MOVES: Record<string, [number, number]> = {
@@ -69,7 +70,7 @@ export function BoardField(props: Props) {
     >
       <StaticBoard
         {...board}
-        label="보드"
+        label={t('practice.board')}
         cursor={cursor}
         onPick={(cell, digit) => {
           onCursor(cell)

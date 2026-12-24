@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { josa } from '../../engine/explain.ts'
+import { t } from '../../i18n/index.ts'
+import { rich } from '../../i18n/rich.tsx'
 import type { GameInfo } from '../../state/gameTypes.ts'
 import { conesFrom } from '../../storage/growth.ts'
 import { localDateOf } from '../../storage/stats.ts'
@@ -27,12 +28,16 @@ let drawnGame = ''
 function whatText(info: GameInfo): string {
   const { mode, difficulty, dailyDate } = info
   if (mode === 'daily' && dailyDate) {
-    const day = dailyDate === localDateOf(new Date()) ? '오늘의 도전' : `${dayText(dailyDate)}의 판`
-    return `${day} ${GRADE[difficulty].name}`
+    const grade = GRADE[difficulty].name
+    return dailyDate === localDateOf(new Date())
+      ? t('result.game.today', { grade })
+      : t('result.game.pastDay', { day: dayText(dailyDate), grade })
   }
   if (mode === 'weekly' || mode === 'monthly') return gameTitle(info, localDateOf(new Date()))
   if (mode === 'trail') return gameTitle(info)
-  return mode === 'custom' ? '가져온 문제' : `${gameTitle(info)} 한 판`
+  return mode === 'custom'
+    ? t('result.game.custom')
+    : t('result.game.free', { game: gameTitle(info) })
 }
 
 interface Extras {
@@ -121,7 +126,7 @@ export function ResultView() {
     <main className={skipped || reduced ? 'forest result drawn' : 'forest result'}>
       <div className="face">
         <ResultRing shape={ring} knots={knots} />
-        <div className="solved" role="img" aria-label="완성한 보드">
+        <div className="solved" role="img" aria-label={t('result.board')}>
           {board.values.map((value, cell) => {
             const knot = knots.find(one => one.cell === cell)
             const names = [
@@ -138,12 +143,10 @@ export function ResultView() {
       </div>
       <div className="result-text">
         <h1 ref={heading} tabIndex={-1}>
-          {josa(whatText(info), '을', '를')} {time}에 풀었습니다
+          {t('result.title', { game: whatText(info), time })}
         </h1>
         <p className="lead">
-          {knots.length
-            ? '오래 머문 칸에서 결이 바깥으로 부풀었습니다. 숫자를 적은 자리가 막혔다가 풀린 옹이입니다.'
-            : '한 번도 막히지 않아 옹이가 없습니다. 오래 머문 칸에서는 결이 바깥으로 부풀었습니다.'}
+          {t(knots.length ? 'result.leadKnots' : 'result.leadNoKnots')}
         </p>
         {knots.length > 0 && <KnotList knots={knots} />}
         <Seals
@@ -153,7 +156,9 @@ export function ResultView() {
           paceGapMs={extras?.paceGapMs ?? null}
         />
         {!!extras?.unlocked.length && (
-          <p className="unlocked">새로 얻은 업적: {extras.unlocked.join(', ')}</p>
+          <p className="unlocked">
+            {t('result.unlocked', { names: extras.unlocked.join(t('list.separator')) })}
+          </p>
         )}
         {(!extras || extras.cones) && (
           <div className="cone-gain">
@@ -181,15 +186,21 @@ export function ResultView() {
           {failure?.damaged && <DamagedAsk id={failure.damaged} />}
           {failure && !failure.damaged && (
             <p className="ask" role="alert">
-              판을 준비하지 못했습니다. 다시 눌러 주세요.
+              {t('result.next.failed')}
             </p>
           )}
         </div>
         <div className="result-more">
-          <button onClick={() => go({ name: 'replay', gameId: info.id })}>풀이 다시 보기</button>
-          <button onClick={() => void run('same', () => restartSame(info))}>같은 문제 다시</button>
+          <button onClick={() => go({ name: 'replay', gameId: info.id })}>
+            {t('result.more.replay')}
+          </button>
+          <button onClick={() => void run('same', () => restartSame(info))}>
+            {t('result.more.same')}
+          </button>
           {info.seed && <CopySeed seed={info.seed} />}
-          {next && !next.home && <button onClick={() => void leave()}>홈</button>}
+          {next && !next.home && (
+            <button onClick={() => void leave()}>{t('result.more.home')}</button>
+          )}
         </div>
       </div>
     </main>
@@ -205,8 +216,11 @@ const KnotList = ({ knots }: { knots: readonly Knot[] }) => (
           {i + 1}
         </span>
         <p>
-          <strong>{durationText(toMs - fromMs)}</strong> 머물렀고, {cellName(cell)}에{' '}
-          {josa(digit, '을', '를')} 놓으면서 풀렸습니다.{assisted && ' 이때 도움을 받았습니다.'}
+          {rich(assisted ? 'result.knotAssisted' : 'result.knot', {
+            time: <strong>{durationText(toMs - fromMs)}</strong>,
+            cell: cellName(cell),
+            digit,
+          })}
         </p>
       </li>
     ))}
@@ -229,14 +243,10 @@ function CopySeed({ seed }: { seed: string }) {
   }
   return (
     <>
-      <button onClick={copy}>시드 복사</button>
+      <button onClick={copy}>{t('result.more.copySeed')}</button>
       <span className="seed-status" role="status">
-        {state === 'copied' && '복사했습니다.'}
-        {state === 'manual' && (
-          <>
-            복사하지 못했습니다. 직접 골라 복사해 주세요. <code>{seed}</code>
-          </>
-        )}
+        {state === 'copied' && t('result.more.copied')}
+        {state === 'manual' && rich('result.more.copyFailed', { seed: <code>{seed}</code> })}
       </span>
     </>
   )

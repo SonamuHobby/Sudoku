@@ -37,6 +37,14 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
+/* 띄어 쓰지 않는 언어는 어디서나 줄을 바꿔야 넘치지 않는다. 일본어는 되도록 어절에서 바꾼다. */
+body:lang(zh-CN) {
+  word-break: normal;
+}
+body:lang(ja) {
+  word-break: normal;
+  word-break: auto-phrase;
+}
 h1,
 h2,
 p,

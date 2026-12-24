@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts'
 import { canSwapPuzzle, restartSame, startAnother } from '../../state/startGame.ts'
 import { useGameStore } from '../../state/stores.ts'
 import { supply } from '../../state/supply.ts'
@@ -18,25 +19,25 @@ export function RestartCard({ onClose }: { onClose(): void }) {
   if (waiting?.slow) {
     return (
       <Card
-        title="새 문제를 만들고 있습니다"
+        title={t('play.restart.makingTitle')}
         actions={
           <>
             {info.mode === 'classic' && (
               <button className="primary" onClick={() => supply.useBundled()}>
-                준비된 문제로 시작
+                {t('play.restart.useReady')}
               </button>
             )}
-            <button onClick={cancel}>그만두기</button>
+            <button onClick={cancel}>{t('play.restart.cancel')}</button>
           </>
         }
       >
-        <p>나오는 대로 시작합니다. 그동안 지금 판은 그대로 있습니다.</p>
+        <p>{t('play.restart.makingText')}</p>
       </Card>
     )
   }
   return (
     <Card
-      title="이 판을 다시 시작할까요?"
+      title={t('play.restart.title')}
       actions={
         <>
           <button
@@ -44,25 +45,22 @@ export function RestartCard({ onClose }: { onClose(): void }) {
             aria-disabled={waiting !== null}
             onClick={() => !waiting && start('same', () => restartSame(info))}
           >
-            같은 문제 처음부터
+            {t('play.restart.same')}
           </button>
           {canSwapPuzzle(info) && (
             <button
               aria-disabled={waiting !== null}
               onClick={() => !waiting && start('another', () => startAnother(info))}
             >
-              {GRADE[info.difficulty].name} 새 문제
+              {t('play.restart.another', { grade: GRADE[info.difficulty].name })}
             </button>
           )}
-          <button onClick={onClose}>그대로 두기</button>
+          <button onClick={onClose}>{t('play.restart.keep')}</button>
         </>
       }
     >
-      <p>
-        시간과 실수 횟수도 처음으로 돌아갑니다. 새로 연 판에 첫 숫자를 넣기 전까지는 지금 판이 남아
-        있습니다.
-      </p>
-      {failure && <p className="feedback">판을 준비하지 못했습니다. 다시 눌러 주세요.</p>}
+      <p>{t('play.restart.text')}</p>
+      {failure && <p className="feedback">{t('play.restart.failed')}</p>}
     </Card>
   )
 }

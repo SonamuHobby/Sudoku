@@ -12,6 +12,7 @@ import {
 import { digitToBit } from '../../engine/bitmask.ts'
 import { conflictCells, legalCandidates } from '../../engine/board.ts'
 import { boxOf, colOf, rowOf } from '../../engine/topology.ts'
+import { t } from '../../i18n/index.ts'
 import type { GameState } from '../../state/gameTypes.ts'
 import { useGameStore, useSettingsStore } from '../../state/stores.ts'
 import { BoardMarks, type Marks } from '../board/BoardMarks.tsx'
@@ -227,7 +228,7 @@ export function SudokuBoard({ geometry, scrolls }: { geometry: BoardGeometry; sc
         ref={element}
         className={`board ${rules.kind}${scrolls ? ' scrolls' : ''}${hint?.picks ? ' picking' : ''}${marks ? ' marked' : ''}`}
         role="grid"
-        aria-label="9곱하기 9 스도쿠 보드"
+        aria-label={t('board.label')}
         aria-multiselectable="true"
         aria-rowcount={9}
         aria-colcount={9}

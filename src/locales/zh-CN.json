@@ -1,1 +1,1575 @@
-{}
+{
+  "app": {
+    "name": "Sonamu Sudoku",
+    "description": "自己突破难关，让每一局的解法化作年轮的数独"
+  },
+  "list": {
+    "two": "{a}和{b}",
+    "separator": "、",
+    "last": "和",
+    "sentence": "",
+    "stop": "。"
+  },
+  "browser": {
+    "done": {
+      "title": "登录成功",
+      "text": "请关闭此窗口，回到 Sonamu Sudoku。"
+    },
+    "declined": {
+      "title": "没有登录",
+      "text": "可以关闭此窗口。不登录也能照常玩。"
+    },
+    "missing": {
+      "title": "找不到页面",
+      "text": "请在 Sonamu Sudoku 中重新开始。"
+    }
+  },
+  "technique": {
+    "FULL_HOUSE": "最后一格",
+    "HIDDEN_SINGLE_BOX": "宫内排除",
+    "NAKED_SINGLE": "唯一余数",
+    "HIDDEN_SINGLE_LINE": "行列排除",
+    "POINTING_PAIR": "宫区块",
+    "BOX_LINE_REDUCTION": "行列区块",
+    "NAKED_PAIR": "显性数对",
+    "HIDDEN_PAIR": "隐性数对",
+    "NAKED_TRIPLE": "显性三数组",
+    "HIDDEN_TRIPLE": "隐性三数组",
+    "NAKED_QUAD": "显性四数组",
+    "X_WING": "X-Wing",
+    "XY_WING": "XY-Wing",
+    "SWORDFISH": "剑鱼",
+    "SIMPLE_COLORING": "着色法",
+    "CAGE_SUM": "虚线框组合",
+    "CAGE_45": "45法则"
+  },
+  "unit": {
+    "row": "第{number}行",
+    "column": "第{number}列",
+    "box": "第{number}宫",
+    "diagonalDown": "左上到右下的对角线",
+    "diagonalUp": "右上到左下的对角线",
+    "cage": "和为{sum}的虚线框",
+    "cell": "第{row}行第{column}列",
+    "kind": {
+      "row": "行",
+      "column": "列",
+      "box": "宫",
+      "diagonal": "对角线"
+    }
+  },
+  "hint": {
+    "lookAt": "看看{where}",
+    "placeFirst": "这里可以确定一个数字。",
+    "removeFirst": "这里有能删减候选数的线索。逐个数字看看，它们各能填在哪些格子。",
+    "findDigit": "找找{digit}的位置",
+    "watchDigit": "观察{digit}的位置",
+    "FULL_HOUSE": {
+      "second": {
+        "title": "只剩一个空格",
+        "message": "{where}只剩下一个空格了。"
+      },
+      "third": {
+        "title": "找出缺少的数字",
+        "message": "{where}要填入1到9，每个数字各一次。把已有的数字依次数一遍，还缺哪一个？"
+      }
+    },
+    "HIDDEN_SINGLE": {
+      "second": {
+        "shown": "{where}还没有{digit}。看看标出的{digit}是怎样挡住这一{kind}的空格的。",
+        "erased": "{where}还没有{digit}。除去之前已删掉{digit}的格子，数数还剩几个位置。"
+      },
+      "third": {
+        "title": "排除不能填{digit}的格子",
+        "shown": "与标出的{digit}处在{lines}的格子，都不能再填{digit}。在{where}中排除这些格子，能填{digit}的就只剩一格。是哪一格？",
+        "shownAndErased": "与标出的{digit}处在{lines}的格子，都不能再填{digit}。在{where}中排除这些格子，再除去之前删掉的候选数，能填{digit}的就只剩一格。是哪一格？",
+        "erased": "在{where}中排除已经删掉{digit}的格子，能填{digit}的就只剩一格。是哪一格？",
+        "lines": "同一条线或同一宫",
+        "linesWithCage": "同一条线、同一宫或同一虚线框"
+      }
+    },
+    "NAKED_SINGLE": {
+      "second": "数一数这一格还能填几个数字。{places}中已有的数字都不能填。",
+      "third": {
+        "title": "排除不能填的数字",
+        "seen": "从1到9中，逐个去掉{places}里已有的数字，最后只剩一个。是哪个？",
+        "seenAndErased": "从1到9中，逐个去掉{places}里已有的数字和之前删掉的候选数，最后只剩一个。是哪个？"
+      }
+    },
+    "POINTING_PAIR": {
+      "second": "已标出{box}中能填{digit}的格子。它们排成了什么形状？",
+      "third": {
+        "title": "{digit}集中在{line}",
+        "message": "{box}中能填{digit}的格子都在{line}。无论填在哪一格，{line}的{digit}都落在这个宫里。那么这一{kind}在其他宫的格子里，可以删掉什么？"
+      }
+    },
+    "BOX_LINE_REDUCTION": {
+      "second": "已标出{line}中能填{digit}的格子。它们在哪个宫里？",
+      "third": {
+        "title": "{digit}集中在{box}",
+        "message": "{line}中能填{digit}的格子都在{box}里。无论填在哪一格，{box}的{digit}都落在{line}。那么这个宫的其余格子里，可以删掉什么？"
+      }
+    },
+    "NAKED_PAIR": {
+      "second": {
+        "title": "比较两格的候选数",
+        "message": "把{where}中标出的两格的候选数合在一起，一共有几个不同的数字？"
+      },
+      "third": {
+        "title": "两个数字分占两格",
+        "message": "标出的两格合起来，候选数只有{digits}。这两个数字各占其中一格。那么{where}的其他格子里，可以删掉什么？"
+      }
+    },
+    "HIDDEN_SUBSET": {
+      "second": "在{where}中，分别找出能填{digits}的格子。它们的位置是怎样重叠的？"
+    },
+    "HIDDEN_PAIR": {
+      "third": {
+        "title": "只能填在同样两格的数字",
+        "message": "在{where}中，能填{digits}的格子合起来只有两格，所以这两格一定归这两个数字。找到这两格后，看看里面可以删掉什么？"
+      }
+    },
+    "NAKED_TRIPLE": {
+      "second": {
+        "title": "比较三格的候选数",
+        "message": "把{where}中标出的三格的候选数合在一起，一共有几个不同的数字？"
+      },
+      "third": {
+        "title": "三个数字分占三格",
+        "message": "标出的三格合起来，候选数只有{digits}。这三个数字各占其中一格。那么{where}的其他格子里，可以删掉什么？"
+      }
+    },
+    "HIDDEN_TRIPLE": {
+      "third": {
+        "title": "只能填在同样三格的数字",
+        "message": "在{where}中，能填{digits}的格子合起来只有三格，所以这三格一定归这三个数字。找到这三格后，看看里面可以删掉什么？"
+      }
+    },
+    "NAKED_QUAD": {
+      "second": {
+        "title": "比较四格的候选数",
+        "message": "把{where}中标出的四格的候选数合在一起，一共有几个不同的数字？"
+      },
+      "third": {
+        "title": "四个数字分占四格",
+        "message": "标出的四格合起来，候选数只有{digits}。这四个数字各占其中一格。那么{where}的其他格子里，可以删掉什么？"
+      }
+    },
+    "X_WING": {
+      "row": {
+        "second": "已标出两行中能填{digit}的格子。把它们的位置连起来，能看出什么？",
+        "third": {
+          "title": "{digit}集中在两列",
+          "message": "{bases}的{digit}都只能填在{covers}。两行的{digit}各占一列。那么{covers}的其他格子里，可以删掉什么？"
+        }
+      },
+      "column": {
+        "second": "已标出两列中能填{digit}的格子。把它们的位置连起来，能看出什么？",
+        "third": {
+          "title": "{digit}集中在两行",
+          "message": "{bases}的{digit}都只能填在{covers}。两列的{digit}各占一行。那么{covers}的其他格子里，可以删掉什么？"
+        }
+      }
+    },
+    "XY_WING": {
+      "first": "这里有一条线索，从只剩两个候选数的格子开始。",
+      "second": {
+        "title": "把三个双候选数的格子连起来",
+        "message": "标出的三格各有两个候选数。相连的格子之间，共有哪个数字？"
+      },
+      "third": {
+        "title": "无论如何，总有一格是{z}",
+        "message": "{pivot}的候选数是{xy}。如果它是{x}，{a}就是{z}；如果它是{y}，{b}就是{z}。那么能同时看到这两格的格子里，可以删掉什么？"
+      }
+    },
+    "SWORDFISH": {
+      "row": {
+        "second": "已标出三行中能填{digit}的格子。把它们的位置连起来，能看出什么？",
+        "third": {
+          "title": "{digit}集中在三列",
+          "message": "{bases}的{digit}都只能填在{covers}。三行的{digit}各占一列。那么{covers}的其他格子里，可以删掉什么？"
+        }
+      },
+      "column": {
+        "second": "已标出三列中能填{digit}的格子。把它们的位置连起来，能看出什么？",
+        "third": {
+          "title": "{digit}集中在三行",
+          "message": "{bases}的{digit}都只能填在{covers}。三列的{digit}各占一行。那么{covers}的其他格子里，可以删掉什么？"
+        }
+      }
+    },
+    "SIMPLE_COLORING": {
+      "first": {
+        "title": "看看{box}和它周围",
+        "message": "这里有一条线索：同一个数字的位置，沿着好几条线连在一起。"
+      },
+      "second": {
+        "title": "顺着{digit}的位置看",
+        "message": "相连的两格，是{digit}在同一条线或同一宫里仅剩的两个位置，其中必有一个是{digit}。顺着连线看下去，能发现什么规律？"
+      },
+      "third": {
+        "title": "分成两种颜色",
+        "message": "给相连的格子交替涂上两种颜色，那么一种颜色全是{digit}，另一种全都不是。有没有同色的格子在同一条线或同一宫里相遇？有没有格子能同时看到两种颜色？那里可以删掉什么？"
+      }
+    },
+    "CAGE_SUM": {
+      "first": "这个虚线框从{box}开始，里面有能删减候选数的线索。",
+      "second": {
+        "title": "数数能凑出这个和的组合",
+        "message": "这个虚线框有{count}格，数字不能重复。想想和为{sum}的组合一共有哪些。"
+      },
+      "third": {
+        "title": "把组合套进剩下的格子",
+        "message": "只留下能用已填数字和剩余格子的候选数凑成的组合。哪些候选数在任何组合里都用不上？"
+      }
+    },
+    "CAGE_45": {
+      "first": "比较虚线框的和，就能确定一个数字。",
+      "second": {
+        "title": "把虚线框的和加起来",
+        "message": "{places}中的数字全部相加，和总是{total}。拿它和这里各个虚线框的和比一比。"
+      },
+      "third": {
+        "title": "看看跨在边界上的虚线框",
+        "message": "从和为{total}的区域中减去其他虚线框所占的部分，就能知道标出的虚线框在区域内的和。区域内外，只剩一个空格的那一侧该填什么数字？"
+      }
+    }
+  },
+  "explain": {
+    "removal": "{cells}中的{digits}",
+    "removalSeparator": "；",
+    "FULL_HOUSE": "{where}只剩{cell}这一个空格。{where}还缺{digit}，所以{cell}是{digit}。",
+    "HIDDEN_SINGLE": "在{where}中，能填{digit}的只有{cell}，所以{cell}是{digit}。",
+    "NAKED_SINGLE": {
+      "seen": "去掉{places}中已有的数字后，{cell}只剩下{digit}，所以{cell}是{digit}。",
+      "seenAndErased": "去掉{places}中已有的数字和之前删掉的候选数后，{cell}只剩下{digit}，所以{cell}是{digit}。"
+    },
+    "POINTING_PAIR": "{box}中能填{digit}的格子都在{line}。无论填在哪一格，{line}的{digit}都落在这个宫里。因此可以删掉{removals}。",
+    "BOX_LINE_REDUCTION": "{line}中能填{digit}的格子都在{box}里，所以{box}的{digit}一定落在{line}。因此可以删掉{removals}。",
+    "NAKED_PAIR": "{cells}合起来，候选数只有{digits}。{where}的{digits}在这两格中各占一格。因此可以删掉{removals}。",
+    "HIDDEN_PAIR": "在{where}中，能填{digits}的只有{cells}，所以这两格一定归这两个数字。因此可以删掉{removals}。",
+    "NAKED_TRIPLE": "{cells}合起来，候选数只有{digits}。{where}的{digits}在这三格中各占一格。因此可以删掉{removals}。",
+    "HIDDEN_TRIPLE": "在{where}中，能填{digits}的只有{cells}，所以这三格一定归这三个数字。因此可以删掉{removals}。",
+    "NAKED_QUAD": "{cells}合起来，候选数只有{digits}。{where}的{digits}在这四格中各占一格。因此可以删掉{removals}。",
+    "X_WING": {
+      "row": "{bases}中能填{digit}的格子只在{covers}。两行的{digit}各占一列。因此可以删掉{removals}。",
+      "column": "{bases}中能填{digit}的格子只在{covers}。两列的{digit}各占一行。因此可以删掉{removals}。"
+    },
+    "XY_WING": "{pivot}的候选数是{xy}。如果它是{x}，{a}就是{z}；如果它是{y}，{b}就是{z}。所以这两格中必有一个是{z}。能同时看到这两格的格子不能填{z}，因此可以删掉{removals}。",
+    "SWORDFISH": {
+      "row": "{bases}中能填{digit}的格子只在{covers}。三行的{digit}各占一列。因此可以删掉{removals}。",
+      "column": "{bases}中能填{digit}的格子只在{covers}。三列的{digit}各占一行。因此可以删掉{removals}。"
+    },
+    "SIMPLE_COLORING": {
+      "seesBoth": "把{digit}只剩两个位置的线和宫连起来，交替涂上两种颜色，那么一种颜色全是{digit}，另一种全都不是。能同时看到两种颜色的格子，无论如何都不会是{digit}。因此可以删掉{removals}。",
+      "meets": "把{digit}只剩两个位置的线和宫连起来，交替涂上两种颜色，那么一种颜色全是{digit}，另一种全都不是。但同色的{cells}都在{where}，而同一处不能有两个{digit}，所以这种颜色全都不是{digit}。因此可以删掉{removals}。",
+      "meetsInCage": "把{digit}只剩两个位置的线和宫连起来，交替涂上两种颜色，那么一种颜色全是{digit}，另一种全都不是。但同色的{cells}在同一个虚线框里，而同一处不能有两个{digit}，所以这种颜色全都不是{digit}。因此可以删掉{removals}。"
+    },
+    "CAGE_SUM": "在{cage}的剩余格子里逐一套用能凑出这个和的组合，会发现有些候选数一次也用不上。因此可以删掉{removals}。",
+    "CAGE_45": {
+      "inside": "{places}中的数字全部相加是{total}。减去其他虚线框所占的部分，{cage}在区域内的格子之和是{inside}。区域内只剩一个空格，所以{cell}是{digit}。",
+      "outside": "{places}中的数字全部相加是{total}。减去其他虚线框所占的部分，{cage}在区域内的格子之和是{inside}，在区域外的格子之和是{outside}。区域外只剩一个空格，所以{cell}是{digit}。"
+    }
+  },
+  "coach": {
+    "complete": "所有格子都填好了。",
+    "stuck": "目前没有找到可以提示的下一步。",
+    "fix": {
+      "first": {
+        "title": "先检查一下填过的数字",
+        "message": "有需要改正的数字。寻找下一条线索之前，先检查一下已填的数字。"
+      },
+      "second": {
+        "title": "检查一下{where}",
+        "clash": "{where}里有重复的数字。",
+        "wrong": "没有重复的数字，但{where}里填的数字中，有与答案不符的。"
+      },
+      "third": {
+        "title": "改正{cell}",
+        "clash": "这一格填的{digit}与{peer}的{digit}重复了。{where}里不能有两个相同的数字。",
+        "wrong": "这一格填的{digit}没有重复，但与答案不符。擦掉它，再看看这一格的候选数。"
+      },
+      "done": {
+        "clash": "已擦掉{cell}的{digit}。它与{peer}的{digit}重复了。",
+        "wrong": "已擦掉{cell}的{digit}。它没有重复，但与答案不符。"
+      }
+    },
+    "attempt": {
+      "wrong": "选中的候选数里，有的不能凭这个依据删掉。再看看依据。",
+      "partial": "选中的候选数都可以删掉。凭同样的依据，还有别的候选数可以删。",
+      "empty": "请选择要删掉的候选数。"
+    },
+    "why": {
+      "given": "{cell}是题目给出的{digit}，不能更改。",
+      "filled": "{cell}已经填了{digit}。请选一个空格来问。",
+      "clash": "{peer}已经有{digit}了。{where}里不能有两个相同的数字，所以{cell}不能填{digit}。",
+      "erased": "这个候选数之前已用{technique}删掉。{reason}",
+      "cageSum": "如果{cell}填{digit}，剩余格子的候选数就凑不出虚线框的和{sum}。",
+      "possible": "目前还不能排除。"
+    }
+  },
+  "guideText": {
+    "FULL_HOUSE": {
+      "summary": "一行、一列或一宫只剩一个空格时，缺少的数字就填在那里。",
+      "how": "每行、每列、每宫都要填入1到9，每个数字各一次。如果已经填满八格，缺少的数字只有一个，能填的位置也只有一个。",
+      "lookFor": [
+        "先看已有八个数字的行、列和宫。",
+        "每填一个数字，就看看所在的行、列、宫是不是只剩一个空格。"
+      ]
+    },
+    "HIDDEN_SINGLE_BOX": {
+      "summary": "一个宫里，某个数字只有一格能填，就填在那一格。",
+      "how": "每个宫都要填齐1到9。如果穿过这个宫的某行或某列已经有7，那么这一行或这一列的格子就不能再填7。这样排除之后，如果能填7的只剩一格，那么即使这一格还有别的候选数，答案也是7。",
+      "lookFor": [
+        "先挑棋盘上出现次数多的数字。",
+        "找一个还没有这个数字的宫，把已有这个数字的行和列上的格子逐个排除。"
+      ]
+    },
+    "NAKED_SINGLE": {
+      "summary": "一个格子只剩一个数字能填，就填那个数字。",
+      "how": "空格所在的行、列、宫里已有的数字，都不能填进这一格。把这三处的数字全部去掉后，如果只剩一个，这一格就只能填它。",
+      "lookFor": [
+        "挑选所在的行、列、宫里已有很多数字的空格。",
+        "从1数到9，找出三处都没有出现的数字。"
+      ]
+    },
+    "HIDDEN_SINGLE_LINE": {
+      "summary": "一行或一列里，某个数字只有一格能填，就填在那一格。",
+      "how": "每行、每列也要填入1到9，每个数字各一次。假如一行有四个空格，其中三格因为所在的列或宫里已有4而不能填，那么这一行的4就填在剩下的那一格。只看宫找不到时，把整行整列扫一遍就能发现。",
+      "lookFor": [
+        "挑一个还剩三四个空格的行或列，列出缺少的数字。",
+        "对每个缺少的数字，排除不能填的格子，看是否只剩一格。",
+        "在对角线数独中，两条对角线也当作一条线，用同样的方法找。"
+      ]
+    },
+    "POINTING_PAIR": {
+      "summary": "一个宫里，某个数字的位置都集中在同一行或同一列，就从这一行或这一列的宫外格子里删掉它。",
+      "how": "如果一个宫里能填5的格子都在同一行，那么无论填在哪一格，这一行的5都在这个宫里。一行只能有一个5，所以这一行在其他宫的格子不能填5。即使还不知道5的确切位置，也可以删。",
+      "lookFor": [
+        "在每个宫里找出只剩两三个位置的数字。",
+        "如果这些位置在同一行或同一列，就沿着这条线看宫外的格子。"
+      ]
+    },
+    "BOX_LINE_REDUCTION": {
+      "summary": "一行或一列里，某个数字的位置都在同一个宫内，就从这个宫的其余格子里删掉它。",
+      "how": "如果某一行能填3的格子都在同一个宫里，那么这一行的3一定在这个宫内。一个宫也只能有一个3，所以这个宫的其他行不能填3。宫区块是从宫向行列删，行列区块是从行列向宫删。",
+      "lookFor": [
+        "在每行、每列里找出只剩两三个位置的数字。",
+        "如果这些位置都在同一个宫里，就看看这个宫的其余格子。"
+      ]
+    },
+    "NAKED_PAIR": {
+      "summary": "同一行、列或宫里，有两格只剩完全相同的两个候选数，就从其他格子里删掉这两个数字。",
+      "how": "如果有两格都只剩2和7，这两个数字就由这两格分掉。虽然还不知道哪格是2、哪格是7，但其他格子已经轮不到2和7了。所以在这两格共同所在的行、列或宫里，其余格子的2和7都可以删掉。",
+      "lookFor": [
+        "找出所有只剩两个候选数的格子。",
+        "看看同一行、列或宫里，还有没有候选数完全相同的格子。",
+        "如果这两格既在同一行或同一列，又在同一个宫，两边都可以删。"
+      ]
+    },
+    "HIDDEN_PAIR": {
+      "summary": "一行、列或宫里，有两个数字只能填在同样的两格，就删掉这两格里的其他候选数。",
+      "how": "如果一个宫里能填4的地方和能填9的地方都是同样的两格，这两格就归4和9。只要其中一格填了别的数字，4和9中就有一个没地方填。所以这两格里剩下的其他候选数都可以删掉。",
+      "lookFor": [
+        "不看格子，看数字。在每行、每列、每宫里找出只剩两个位置的数字。",
+        "如果还有一个数字的位置完全相同，就是隐性数对。"
+      ]
+    },
+    "NAKED_TRIPLE": {
+      "summary": "同一行、列或宫里，有三格的候选数合起来只有三个数字，就从其他格子里删掉这三个数字。",
+      "how": "如果一行中有三格分别只剩1和4、4和8、1和8，那么这三格能填的数字只有1、4、8。三格要用三个数字填满，所以1、4、8都会用在这三格里，这一行其他格子里的这三个数字就可以删掉。不必每格都留有全部三个数字。",
+      "lookFor": [
+        "在一行、列或宫里，挑出有两三个候选数的格子。",
+        "把三格的候选数合起来，数数不同的数字是不是只有三个。"
+      ]
+    },
+    "HIDDEN_TRIPLE": {
+      "summary": "一行、列或宫里，有三个数字的位置都在同样的三格之内，就删掉这三格里的其他候选数。",
+      "how": "如果一列中能填2、5、6的格子合起来只有三格，那么这三格就由2、5、6各占一格。只要有一格被别的数字占去，这三个数字中就有一个没地方填。不必每个数字都有三个位置。",
+      "lookFor": [
+        "在空格还很多的行、列或宫里找。",
+        "挑出只剩两三个位置的数字，把三个数字的位置合起来，看是否只有三格。"
+      ]
+    },
+    "NAKED_QUAD": {
+      "summary": "同一行、列或宫里，有四格的候选数合起来只有四个数字，就从其他格子里删掉这四个数字。",
+      "how": "这是把显性数对和显性三数组扩展到四格。如果四格能填的数字总共只有四个，这些数字就由四格各占一个，轮不到其他格子，所以可以从其余格子里删掉。",
+      "lookFor": [
+        "在空格还很多的行、列或宫里，挑出四个候选数较少的格子。",
+        "这种情况不常见，先找数对和三数组，再来看它。"
+      ]
+    },
+    "X_WING": {
+      "summary": "两行中，同一个数字的位置都只剩相同的两列，就从这两列的其余格子里删掉它。",
+      "how": "假设有两行的6都只剩两个位置，而且位于相同的两列。上面一行的6如果在左列，下面一行的6就在右列；反过来也一样。无论哪种情况，这两列的6都出自这两行，所以这两列的其他格子不能填6。把行和列对调，同样成立。",
+      "lookFor": [
+        "选定一个数字，找出它只剩两个位置的所有行。",
+        "如果有两行的位置在相同的两列，这四格就构成一个长方形。",
+        "按行找不到，就换成按列再看一遍。"
+      ]
+    },
+    "XY_WING": {
+      "summary": "三个双候选数的格子环环相扣时，与两翼都同行、同列或同宫的格子里，可以删掉一个数字。",
+      "how": "假设中间一格剩下1和2，与它同行、同列或同宫的两翼分别剩下1和3、2和3。中间是1，第一翼就是3；中间是2，第二翼就是3。无论哪种情况，两翼中至少有一个是3。所以，与两翼都同行、同列或同宫的格子不能填3。",
+      "lookFor": [
+        "只看还剩两个候选数的格子。",
+        "选一格作中心，再找两格作两翼，让它们各含中心的一个数字。",
+        "如果两翼还共有另一个数字，就看看有没有可以删掉这个数字的格子。"
+      ]
+    },
+    "SWORDFISH": {
+      "summary": "三行中，同一个数字的位置都在相同的三列之内，就从这三列的其余格子里删掉它。",
+      "how": "这是把X-Wing扩展到三行。如果三行中能填8的格子都在相同的三列里，三行的8就会各占不同的一列，正好占满三列，所以这三列的其他格子不能填8。某一行只有两个位置也没关系。把行和列对调，同样成立。",
+      "lookFor": [
+        "选定一个数字，找出它只剩两三个位置的所有行。",
+        "从中挑三行，看这些位置所在的列合起来是否只有三列。",
+        "按行找不到，就换成按列再看一遍。"
+      ]
+    },
+    "SIMPLE_COLORING": {
+      "summary": "把某个数字只剩两个位置的行、列、宫连起来，分成两种颜色，就能看出哪些格子不能填它。",
+      "how": "如果一行里3只剩两个位置，那么一个是3，另一个就不是。把这样成对的格子不断连下去，交替涂上两种颜色，那么一种颜色的格子全是3，另一种全都不是。所以，与两种颜色都同行、同列或同宫的格子不能填3。如果两个同色的格子在同一行、列或宫里相遇，它们不可能都是3，就把这种颜色的格子里的3全部删掉。",
+      "lookFor": [
+        "选定一个数字，找出它只剩两个位置的行、列、宫，把两格连起来。",
+        "沿着相连的格子，交替涂上两种颜色。",
+        "看看有没有格子同时碰到两种颜色，或者同色的格子彼此相遇。"
+      ]
+    },
+    "CAGE_SUM": {
+      "summary": "从候选数中删掉凑不出虚线框之和的数字。",
+      "how": "虚线框是用虚线圈起来的一组格子。同一个虚线框里的数字各不相同，全部相加要等于标出的和。两格之和为3，只能是1和2；为17，只能是8和9。列出所有能凑出这个和的组合后，任何组合都用不到的数字就可以删掉。",
+      "lookFor": [
+        "先看相对于格数来说，和特别小或特别大的虚线框，可能的组合只有寥寥几种。",
+        "每在虚线框里填一个数字，就用剩下的和重新算一遍。"
+      ]
+    },
+    "CAGE_45": {
+      "summary": "利用每行、每列、每宫之和总是45，算出剩下那一格的数字。",
+      "how": "1加到9等于45，所以每行、每列、每宫的和都是45。如果覆盖某个宫的虚线框之和共为52，而且只有一格伸到宫外，那么这一格就是52减45，等于7。如果完全在宫内的虚线框之和为38，而且宫内只剩一格，那么这一格就是45减38，也是7。",
+      "lookFor": [
+        "找一个除了一格之外，正好被虚线框填满的宫、行或列。",
+        "只看一处找不到时，就把相邻的两处合起来看，两处之和是90。"
+      ]
+    }
+  },
+  "common": {
+    "retry": "重试",
+    "confirm": "确定",
+    "stop": "取消",
+    "startNew": "开始新的",
+    "keepCurrent": "保持不变",
+    "cell": "第{row}行第{column}列",
+    "back": {
+      "home": "主页",
+      "playing": "当前对局",
+      "result": "完成画面",
+      "trail": "林间小路",
+      "records": "记录",
+      "guide": "图鉴",
+      "practice": "练习",
+      "replay": "回放",
+      "custom": "导入题目"
+    },
+    "damaged": {
+      "text": "这一局的记录前后不一致，无法继续。你可以从头再做同一道题。",
+      "failed": "没能准备好这一局，请再点一次。",
+      "restart": "从头开始"
+    }
+  },
+  "grade": {
+    "easy": { "name": "初级", "description": "一格一格稳稳填写的阶段。" },
+    "medium": { "name": "中级", "description": "要扫视整行整列，才能找到下一格。" },
+    "hard": { "name": "高级", "description": "要用数对和区块越过木节。" },
+    "expert": { "name": "专家", "description": "有需要用X-Wing和XY-Wing解开的木节。" },
+    "master": { "name": "大师", "description": "要用上剑鱼和着色法才能解到底。" }
+  },
+  "date": {
+    "duration": {
+      "s": "{s}秒",
+      "m": "{m}分钟",
+      "ms": "{m}分{s}秒",
+      "h": "{h}小时",
+      "hs": "{h}小时{s}秒",
+      "hm": "{h}小时{m}分钟",
+      "hms": "{h}小时{m}分{s}秒"
+    },
+    "todayAt": "今天 {time}",
+    "dayAt": "{day} {time}",
+    "weekInMonth": "{start}～{endDay}日",
+    "weekAcrossMonths": "{start}～{end}",
+    "daysLeft": "还剩{count}天",
+    "lastDay": "今天截止"
+  },
+  "game": {
+    "challenge": { "daily": "每日挑战", "weekly": "每周挑战", "monthly": "每月挑战" },
+    "currentChallenge": "{challenge}·{grade}",
+    "pastChallenge": "{period} {challenge}·{grade}",
+    "trail": {
+      "board1": "{technique} 第一局",
+      "board2": "{technique} 第二局",
+      "gate": "{technique} 关卡"
+    },
+    "custom": "导入的题目·{grade}",
+    "diagonal": "对角线·{grade}",
+    "killer": "杀手·{grade}",
+    "fit": {
+      "picking": "正在根据你以往的记录挑选题目。",
+      "pickLater": "会根据你以往的记录挑选题目。",
+      "first": "第一局从中级开始，之后会根据你的表现调整。",
+      "picked": "根据你以往的记录，选了一局{grade}。",
+      "up": "难度提高一档，来一局{grade}。{description}",
+      "upWithKnots": "难度提高一档，来一局{grade}。{description}共有{count}个木节。",
+      "withKnots": "{text}容易卡住的地方，也就是木节，共有{count}个。",
+      "withoutKnots": "{text}没有容易卡住的地方，可以一路解到底。",
+      "compared": {
+        "harder": "选了一局比这次稍难的{grade}。",
+        "similar": "选了一局和这次差不多的{grade}。",
+        "lighter": "选了一局比这次稍轻松的{grade}。"
+      }
+    }
+  },
+  "growth": {
+    "games": "{count}局",
+    "cones": "{count}个松果",
+    "owner": "{name}的称号",
+    "ownerless": "称号",
+    "next": "距下一个称号“{title}”还差{cones}",
+    "reach": "再完成{games}{grade}就能达到。",
+    "last": "你已获得最后一个称号。"
+  },
+  "title": {
+    "names": [
+      "种子",
+      "幼根",
+      "新芽",
+      "子叶",
+      "树苗",
+      "幼松",
+      "青松",
+      "苍松",
+      "劲松",
+      "巨松",
+      "老松",
+      "千年松"
+    ]
+  },
+  "home": {
+    "tree": {
+      "seeAll": "查看全部",
+      "empty": "完成今年的第一局，就会长出一圈年轮。",
+      "year": "今年完成了{count}局。一圈年轮就是一局。",
+      "yearWithHints": "今年完成了{count}局。深色的是没用提示的对局。",
+      "ring": "{title}。{detail}"
+    },
+    "top": { "label": "记录、设置、账号", "records": "记录", "settings": "设置" },
+    "account": {
+      "signIn": "用 Google 登录",
+      "label": "我的账号 {name}，{state}",
+      "signedOut": "登录已失效",
+      "offline": "未联网",
+      "failed": "未保存",
+      "saved": "已保存",
+      "reading": "正在读取"
+    },
+    "login": {
+      "browser": "请在打开的浏览器中选择 Google 账号。",
+      "reading": "正在读取你的记录。",
+      "problem": {
+        "offline": "没有连接网络，无法登录。请联网后再点一次。",
+        "denied": "你没有允许在 Google 中保存游戏记录，所以无法登录。请重新登录并允许。",
+        "unregistered": "这个应用还没有在 Google 注册，无法登录。",
+        "apiOff": "这个游戏在 Google 的存储功能（Google Drive API）没有开启，无法登录。需要由游戏开发者开启。",
+        "otherAccount": "这不是当前使用的账号。要更换账号，请先在设置中退出登录。",
+        "failed": "登录失败。请稍后再点一次。"
+      },
+      "detail": "错误信息：{detail}"
+    },
+    "sync": {
+      "finishedElsewhere": "之前打开的那一局，已经在别处完成了。",
+      "dropped": "将继续在别处最后玩到的那一局。这里没做完的{count}局已记为放弃。",
+      "signedOut": "Google 登录已失效。记录还在这台电脑上，重新登录后会保存到账号。",
+      "signInAgain": "重新登录",
+      "failed": "暂时无法把记录保存到账号。记录仍在这台电脑上。",
+      "openSettings": "在设置中查看"
+    },
+    "merge": {
+      "title": "有未登录时留下的记录",
+      "text": "账号 {account} 里也有记录。请选择如何处理。",
+      "here": "这台电脑",
+      "account": "我的账号",
+      "completed": "已完成{count}局",
+      "playing": "未完成{count}局",
+      "noGames": "林间小路和练习记录",
+      "overlap": "合并后，未完成的对局有重叠，只能继续最后玩过的那一局。",
+      "warning": "如果只用账号记录，这台电脑上原有的记录会被删除。",
+      "merge": "合并到我的账号",
+      "discard": "只用账号记录",
+      "cancel": "取消登录"
+    },
+    "night": {
+      "label": "夜色主题建议",
+      "text": "你的设备使用深色模式。要把棋盘也换成深色的夜色主题吗？",
+      "accept": "换成夜色主题",
+      "decline": "保持现状"
+    },
+    "readFailed": {
+      "title": "无法读取记录",
+      "text": "保存的对局和年轮都还在。请重试。"
+    },
+    "openFailed": "无法读取保存的对局。记录都还在，请再点一次。",
+    "resume": {
+      "title": "继续解题",
+      "detail": "{game}，已用{time}，还剩{count}格。"
+    },
+    "todayDetail": "{day}，{grade}",
+    "others": "其他未完成的对局",
+    "line": {
+      "playing": "已用{time}，还剩{count}格",
+      "solved": "完成用时{time}",
+      "resume": "继续",
+      "again": "再做一次",
+      "start": "开始"
+    },
+    "challenges": "挑战",
+    "challengeFailed": "没能准备好挑战题目，请再点一次。",
+    "waiting": {
+      "text": "正在生成新题目，好了就开始。",
+      "slow": "生成新题目还要一点时间。你可以继续等，也可以用现成的题目马上开始。",
+      "useReady": "用现成的题目开始",
+      "wait": "继续等"
+    },
+    "newGame": {
+      "title": "新的一局",
+      "kinds": "玩法",
+      "start": "开始",
+      "grades": "难度",
+      "forMe": "推荐",
+      "failed": "没能准备好新的一局，请再点一次“开始”。",
+      "replace": "要放弃没做完的“{playing}”，开始新的“{next}”吗？在新的一局填入第一个数字之前，原来的对局会一直保留。"
+    },
+    "kind": {
+      "classic": { "name": "经典" },
+      "diagonal": {
+        "name": "对角线",
+        "description": "两条对角线上也要填入1到9，每个数字各一次。"
+      },
+      "killer": {
+        "name": "杀手",
+        "description": "虚线框标有框内数字之和，同一个框里的数字不能重复。"
+      }
+    },
+    "wrongDigit": {
+      "title": "填错的数字",
+      "findMyself": "自己检查",
+      "findMyselfText": "填错也不提醒，不扣松果。挑战和林间小路也一样。",
+      "tellMe": "立即指出",
+      "tellMeText": "每错一次扣10%的松果，最多扣一半。挑战和林间小路也一样。"
+    },
+    "trail": {
+      "title": "林间小路",
+      "start": "出发",
+      "continue": "继续走",
+      "progress": "{path}，{technique}。{left}",
+      "paths": [
+        "第一段路",
+        "第二段路",
+        "第三段路",
+        "第四段路",
+        "第五段路",
+        "第六段路",
+        "第七段路",
+        "第八段路",
+        "第九段路",
+        "第十段路",
+        "第十一段路"
+      ],
+      "notStarted": "这段路还没走过。",
+      "twoBoardsLeft": "还剩两局和关卡。",
+      "oneBoardLeft": "还剩一局和关卡。",
+      "gateLeft": "只剩关卡了。",
+      "finished": "十一个关卡已全部通过。"
+    },
+    "more": { "label": "更多", "guide": "技巧图鉴", "custom": "导入题目" }
+  },
+  "trail": {
+    "title": "林间小路",
+    "passed": "{total}个关卡，已通过{count}个",
+    "passedAll": "十一个关卡已全部通过",
+    "guide": "技巧图鉴",
+    "readFailed": {
+      "title": "无法读取林间小路的记录",
+      "text": "走过的路都还在。请重试。"
+    },
+    "map": {
+      "label": "林间小路站点",
+      "here": "当前位置。{status}",
+      "gatePassed": "关卡已通过",
+      "locked": "尚未开放",
+      "gateLeft": "只剩关卡",
+      "boardsDone": "已完成{count}局",
+      "lessonDone": "已学完",
+      "open": "已开放"
+    },
+    "step": {
+      "lesson": "学一招",
+      "board1": "第一局",
+      "board2": "第二局",
+      "gate": "关卡"
+    },
+    "value": {
+      "playing": "进行中，还剩{count}格",
+      "lessonDone": "已学完",
+      "boardDone": "已完成",
+      "gateDone": "已通过",
+      "locked": "未开放",
+      "oneQuestion": "一道题",
+      "knots": "{grade}，{count}个木节",
+      "noKnots": "{grade}，没有木节"
+    },
+    "more": "在图鉴中查看详情",
+    "note": {
+      "locked": "完成上一站的任意一局，就能开放这里的学习和对局。如果已经会这个技巧，可以直接挑战关卡。{gate}",
+      "gate": "不用这个技巧就解不开关卡。不用提示完成，即可通过。",
+      "gateHinted": "你用提示完成了关卡。不用提示完成才算通过，随时可以再来挑战。",
+      "gatePassed": "关卡已通过。做过的对局随时可以再做。"
+    },
+    "openFailed": "无法读取没做完的对局。记录都还在，请再点一次。",
+    "startFailed": "没能准备好这一局，请再点一次。",
+    "replace": "要放弃没做完的“{playing}”，开始新的“{next}”吗？在新的一局填入第一个数字之前，原来的对局会一直保留。",
+    "action": {
+      "resume": "继续解题",
+      "lesson": "学一招",
+      "board1": "开始第一局",
+      "board2": "开始第二局",
+      "gate": "挑战关卡",
+      "gateFirst": "直接挑战关卡",
+      "toCurrent": "回到当前站点",
+      "resumeOther": "继续“{game}”"
+    }
+  },
+  "achievement": {
+    "FIRST_STEP": {
+      "name": "第一局",
+      "how": "首次完成一局，难度不限。"
+    },
+    "PURE_MIND_HARD": {
+      "name": "纯逻辑的力量",
+      "how": "不用提示、不出错，完成一局高级或更高难度。"
+    },
+    "MENTAL_MATH": {
+      "name": "心中的棋盘",
+      "how": "完全不用笔记，完成一局中级或更高难度。"
+    },
+    "SPEED_BREEZE": {
+      "name": "指尖如风",
+      "how": "3分钟内完成一局初级，且不出错。"
+    },
+    "WING_TAMER": {
+      "name": "识翼之眼",
+      "how": "不用提示，完成一局含有X-Wing或XY-Wing的专家难度。"
+    },
+    "MASTER_SUMMIT": { "name": "大师之境", "how": "首次完成一局大师难度。" },
+    "DAILY_STREAK_7": { "name": "一周的习惯", "how": "连续7天完成每日挑战。" },
+    "DAILY_MONTH_15": {
+      "name": "满月印章",
+      "how": "一个月内至少有15天完成每日挑战。"
+    },
+    "TRAIL_HALF": { "name": "森林正中", "how": "通过林间小路的六个关卡。" },
+    "TRAIL_END": { "name": "穿越森林的人", "how": "通过林间小路的全部十一个关卡。" }
+  },
+  "boot": {
+    "title": "无法打开保存的记录",
+    "help": "记录都还在。请关闭其他打开了 Sonamu Sudoku 的标签页，然后重试。如果一直打不开，请检查浏览器是否禁止保存网站数据。",
+    "retry": "重试"
+  },
+  "closeGuard": {
+    "title": "最后的输入还没有保存",
+    "help": "现在关闭的话，没保存的输入下次打开时就没有了。如果一直无法保存，请检查电脑的剩余存储空间。",
+    "failedAgain": "再次尝试后仍然无法保存。",
+    "saving": "正在保存",
+    "saveAndClose": "重新保存并关闭",
+    "discard": "不保存，直接关闭",
+    "stay": "不关闭"
+  },
+  "settings": {
+    "title": "设置",
+    "close": "关闭",
+    "saveFailed": "设置没有保存成功。目前可以按更改后的设置使用，再次更改任意一项时会重新尝试保存。",
+    "language": {
+      "title": "语言 / Language",
+      "unsaved": "没做完的对局无法保存，所以没有切换语言。请稍后再选一次。",
+      "failed": "无法在这台设备上保存所选语言，所以没有切换。请检查浏览器是否禁止保存网站数据。"
+    },
+    "theme": {
+      "title": "主题",
+      "pine": "松绿",
+      "paper": "纸张",
+      "clean": "晴空",
+      "sunset": "晚霞",
+      "sea": "大海",
+      "blossom": "樱花",
+      "night": "夜色",
+      "contrast": "高对比度"
+    },
+    "digitSize": {
+      "title": "数字大小",
+      "small": "小",
+      "normal": "标准",
+      "large": "大"
+    },
+    "group": {
+      "screen": "画面",
+      "alerts": "提醒",
+      "highlight": "高亮",
+      "notes": "笔记"
+    },
+    "toggle": {
+      "showTimer": "显示时间",
+      "focusMode": "专注模式",
+      "reduceMotion": "减少动画",
+      "showConflicts": "标出规则冲突",
+      "checkAnswers": "指出与答案不符的数字",
+      "highlightSameDigit": "高亮相同数字",
+      "highlightPeers": "高亮所在行、列、宫",
+      "highlightNotes": "高亮笔记中的相同数字",
+      "shadeBlocked": "调暗不能填的格子",
+      "autoClearNotes": "填数后清理笔记",
+      "largeNotes": "放大笔记"
+    },
+    "toggleHelp": {
+      "focusMode": "收起顶部菜单、小年轮和时间。",
+      "reduceMotion": "不再有波纹和晃动，只短暂变亮。",
+      "motionBySystem": "已按系统设置减少动画。关闭此项也不会改变。",
+      "checkAnswers": "从新开始的对局起生效。开启后，每错一次都会减少松果。",
+      "shadeBlocked": "把所选数字不能填的格子调暗。",
+      "autoClearNotes": "同时从同行、同列、同宫的笔记中删去该数字。"
+    },
+    "controls": {
+      "title": "操作方法",
+      "rightClickCell": "右键点击格子",
+      "openPad": "在原处打开数字盘",
+      "rightClickPad": "右键点击数字盘",
+      "padNote": "无论什么模式都记为笔记",
+      "enterDigit": "填入数字；笔记开启时记笔记",
+      "enterOtherMode": "仅这一次用另一种模式输入",
+      "memoKeys": "N 或 M",
+      "toggleMemo": "开关笔记",
+      "wand": "魔法棒，再按一次直接填入",
+      "hint": "逐步显示提示",
+      "undoRedo": "撤销、重做",
+      "erase": "擦除",
+      "drag": "拖动",
+      "selectCells": "选中多格，一起修改笔记",
+      "pause": "暂停"
+    },
+    "playerName": {
+      "title": "我的名字",
+      "helpDesktop": "显示在称号旁，并写入备份文件。登录后也会保存到账号。",
+      "helpWeb": "显示在称号旁，并写入备份文件。不会发送到其他地方。"
+    },
+    "offlineReady": "应用已下载到这台设备，断网时也能打开来玩。"
+  },
+  "preset": {
+    "title": "游戏方式",
+    "relaxed": {
+      "name": "轻松玩",
+      "description": "隐藏时间，从新的一局起，立即指出与答案不符的数字。"
+    },
+    "training": {
+      "name": "练实力",
+      "description": "只指出违反规则的数字，其余靠自己发现。"
+    },
+    "challenge": {
+      "name": "实战",
+      "description": "不高亮相同数字，也不自动清理笔记。"
+    },
+    "isCustom": "当前是自定义设置。选择一种方式后，下面的选项会随之改变。",
+    "isPreset": "逐项更改下面的选项，就会变成自定义设置。没做完的对局不受影响。"
+  },
+  "sound": {
+    "title": "声音",
+    "effects": "音效",
+    "volume": "音量",
+    "failed": "无法播放声音，但不影响游戏。请检查扬声器或耳机是否已连接，然后重试。",
+    "retry": "重试"
+  },
+  "account": {
+    "title": "我的账号",
+    "intro": "登录后，统计、称号和没做完的对局会保存到 Google 账号，换哪台电脑都能接着玩。",
+    "privacy": "只使用 Google 云端硬盘中本游戏专用的空间，看不到云端硬盘里的其他文件。",
+    "signIn": "用 Google 登录",
+    "google": "Google 账号",
+    "savedAt": "上次保存",
+    "saving": "正在保存",
+    "neverSaved": "还没有",
+    "offline": "没有连接网络，记录先存在这台电脑上，联网后会自动保存到账号。",
+    "autoSave": "边玩边自动保存。在其他电脑上登录，就能从这里接着玩。",
+    "problem": {
+      "signedOut": "Google 登录已失效。重新登录后会继续保存。",
+      "full": "Google 账号的存储空间已满，无法保存。腾出空间后会自动重新保存。",
+      "failed": "无法保存到账号。稍后会自动重试。",
+      "newer": "其他电脑上使用的是更新的版本。请把这台电脑上的应用也更新一下。",
+      "damaged": "账号中有无法读取的记录，已跳过。其余的都已读取。"
+    },
+    "signInAgain": "重新登录",
+    "saveNow": "立即保存",
+    "signOut": "退出登录",
+    "leave": {
+      "title": "要退出登录吗？",
+      "help": "这台电脑上将不再显示记录。记录已保存在账号中，重新登录后就会恢复。",
+      "saving": "正在保存最后的记录。",
+      "unsaved": "还有记录没保存到账号，所以没有退出登录。请联网后再点一次。如果要现在退出，就必须把记录留在这台电脑上。",
+      "failed": "退出登录失败，请再点一次。",
+      "cancel": "取消",
+      "keepHere": "记录留在这台电脑并退出"
+    },
+    "detail": {
+      "unsaved": "未保存的输入",
+      "canceled": "保存已取消"
+    }
+  },
+  "backup": {
+    "title": "记录备份",
+    "intro": "可以把年轮、没做完的对局、林间小路、练习和设置存成一个文件，之后再导入。也可以导入其他电脑导出的文件，与现有记录合并。",
+    "export": "导出",
+    "import": "导入",
+    "file": "备份文件",
+    "status": {
+      "saving": "正在汇总记录。对局较多时需要几秒钟。",
+      "saved": "备份已生成。请确认下载文件夹中有 {name} 文件。",
+      "savedDamaged": "备份已生成，但记录有损坏，这个文件无法再导入本应用。{reason}",
+      "saveFailed": "没能读取全部记录，无法生成备份。请再点一次。",
+      "reading": "正在检查文件。对局较多时需要几秒钟。",
+      "merging": "正在合并记录。完成后会重新打开画面。",
+      "replacing": "正在替换记录。完成后会重新打开画面。",
+      "failed": "{reason}现有记录没有变化。"
+    },
+    "ask": {
+      "title": "要怎样导入这个文件里的记录？",
+      "otherName": "这是用另一个名字（{name}）留下的记录。",
+      "incoming": "备份",
+      "present": "现有",
+      "merged": "合并后",
+      "mergeKeepsSettings": "合并后，两边的记录都会保留，相同的对局只算一次。设置沿用现有的。",
+      "mergeTakesSettings": "合并后，两边的记录都会保留，相同的对局只算一次。设置使用备份中的。",
+      "dropped": "两边没做完的对局有重叠。可以继续最后玩过的那一局，另外{count}局会记为放弃。",
+      "replaceOrMerge": "用备份替换后，现有的记录和设置会被删除，只留下备份的内容。合并或替换之前，会先把现有记录下载成文件。",
+      "replaceOnly": "用备份替换后，现有的记录和设置会被删除，只留下备份的内容。替换之前，会先把现有记录下载成文件。",
+      "signedIn": "登录期间，即使替换了，账号中保存的记录也会再次合并进来。如果只想使用备份的内容，请先退出登录。",
+      "damaged": "现有记录有损坏，无法合并。替换之后，也不能用下载的文件恢复。{reason}",
+      "keep": "保持不变",
+      "merge": "合并",
+      "replace": "用备份替换"
+    },
+    "holdings": {
+      "completed": "已完成{count}局",
+      "completedDuring": "已完成{count}局（{period}）",
+      "period": "{first}至{last}",
+      "day": "{year}年{day}",
+      "active": "未完成{count}局",
+      "gates": "林间小路{count}个关卡",
+      "practice": "练习{count}次"
+    },
+    "error": {
+      "tooBig": "文件太大，不像是备份。",
+      "notJson": "不是备份文件，或者内容不完整。",
+      "readFailed": "无法检查文件。",
+      "mergeFailed": "无法合并记录。",
+      "replaceFailed": "无法替换记录。",
+      "notOurs": "不是 Sonamu Sudoku 的备份文件。",
+      "newer": "这个备份来自更新的版本。请更新应用后再导入。",
+      "unsupported": "不支持这个版本的备份。",
+      "tooMany": "备份中的记录太多，无法导入。",
+      "badValue": "备份中有格式不正确的值（{place}）。",
+      "sameGame": "同一局出现了两次。",
+      "sameDaily": "同一期的挑战记录出现了两次。",
+      "sameAchievement": "同一项成就出现了两次。",
+      "sameTrail": "林间小路的同一站点出现了两次。",
+      "samePractice": "同一条练习记录出现了两次。",
+      "sameSlot": "同一个位置上有两局未完成的对局。",
+      "unknownGame": "有的记录指向备份中不存在的对局。",
+      "dailyWithoutGame": "有的挑战记录没有对应的已完成对局。",
+      "noEvents": "{date}开始的对局没有操作记录。",
+      "game": "{date}开始的对局：{reason}",
+      "syncFileTooBig": "记录文件太大。"
+    },
+    "place": {
+      "part": "{place} {path}",
+      "whole": {
+        "exportedAt": "导出时间",
+        "games": "对局",
+        "events": "操作记录",
+        "dailies": "挑战记录",
+        "achievements": "成就",
+        "trail": "林间小路记录",
+        "practice": "练习记录",
+        "settings": "设置"
+      },
+      "item": {
+        "games": "第{order}局",
+        "dailies": "第{order}条挑战记录",
+        "achievements": "第{order}项成就",
+        "trail": "第{order}条林间小路记录",
+        "practice": "第{order}条练习记录"
+      }
+    },
+    "gameProblem": {
+      "fields": "对局状态与保存的内容不一致。",
+      "givens": "题目原有的数字被改动过。",
+      "cages": "虚线框互相重叠。",
+      "order": "操作记录的顺序不连续。",
+      "givenEdited": "有的操作改动了题目原有的数字。",
+      "replay": "重新执行操作记录后，结果与保存的盘面不同。",
+      "notUnique": "这道题的答案不唯一。",
+      "unfinished": "对局标为已完成，但盘面没有填完。"
+    }
+  },
+  "store": {
+    "helpFailed": "没能准备好帮助内容，请再点一次。",
+    "conflict": "规则冲突",
+    "unitDone": "{unit}已填满",
+    "unit": {
+      "row": "第{number}行",
+      "col": "第{number}列",
+      "box": "第{number}宫",
+      "diagonalDown": "左上到右下的对角线",
+      "diagonalUp": "右上到左下的对角线"
+    },
+    "undone": "已撤销",
+    "redone": "已重做",
+    "memoOn": "笔记已开启",
+    "memoOff": "笔记已关闭",
+    "pinOn": "已开启锁定数字",
+    "pinOff": "已关闭锁定数字",
+    "sweepWrong": "有填错的格子，所以没有填入。改正后再点一次即可。",
+    "sweepUnready": "还有需要推理的格子，暂时不能一次填完。",
+    "checkpointSaved": "已保存为“{name}”",
+    "checkpointSame": "与当前盘面相同",
+    "checkpointBack": "已回到“{name}”"
+  },
+  "play": {
+    "bar": {
+      "focusOff": "退出专注模式",
+      "home": "主页",
+      "sound": "声音",
+      "focus": "专注",
+      "settings": "设置",
+      "restart": "重新开始",
+      "pause": "暂停"
+    },
+    "paused": {
+      "title": "已暂停",
+      "text": "计时已停止。继续后会重新显示数字。",
+      "resume": "继续解题"
+    },
+    "status": {
+      "heading": "{game}，{count}个木节",
+      "headingNoKnots": "{game}，没有木节",
+      "time": "已用时间",
+      "selected": "已选{count}格。按数字键可一起修改笔记。",
+      "left": "还剩{count}格",
+      "mistakes": "错误{count}次",
+      "leftAndMistakes": "{left}，{mistakes}"
+    },
+    "tools": {
+      "label": "工具",
+      "undo": "撤销",
+      "redo": "重做",
+      "redoLabel": "重做",
+      "erase": "擦除",
+      "memo": "笔记",
+      "pin": "锁定数字",
+      "wand": "魔法棒",
+      "wandTip": "找出下一步并直接填入 (F)",
+      "hint": "提示",
+      "hintTip": "从依据开始逐步提示 (H)",
+      "explain": "问原因",
+      "fillNotes": "填满笔记",
+      "keep": "保存盘面"
+    },
+    "pad": {
+      "label": "输入数字",
+      "digitLeft": "数字{digit}，还剩{count}个",
+      "digitDone": "数字{digit}，已全部填完",
+      "zoom": "放大棋盘"
+    },
+    "cellPad": {
+      "placeLabel": "在{cell}填入数字",
+      "memoLabel": "在{cell}记笔记",
+      "digit": "数字{digit}",
+      "note": "笔记{digit}"
+    },
+    "growth": {
+      "label": "称号",
+      "next": "距“{title}”还差{cones}",
+      "last": "最后一个称号",
+      "nothing": "这道题以前做过，做得更好才能多得松果。",
+      "gain": "完成本局可得{cones}。",
+      "gainLost": "完成本局可得{cones}，因填错少了{count}个。",
+      "gainBonus": "完成本局可得{cones}，不出错再多{count}个。",
+      "promoted": "完成本局就能成为“{title}”。",
+      "promotedLost": "完成本局就能成为“{title}”，因填错少了{count}个松果。",
+      "promotedBonus": "完成本局就能成为“{title}”，不出错再多{count}个松果。"
+    },
+    "notice": {
+      "close": "关闭",
+      "conflictTitle": "这一局已在另一个窗口继续",
+      "conflictText": "这个窗口不能再输入了。你可以载入最新保存的进度，接着玩。",
+      "reload": "重新载入",
+      "saveFailedTitle": "保存失败",
+      "saveFailedText": "输入的内容还留在这个窗口里，稍后会自动重新保存。请不要关闭窗口。",
+      "saveAgain": "重新保存",
+      "continuedTitle": "已接上你在别处的进度",
+      "continuedText": "已换成最后一次玩到的盘面，从这里继续就行。",
+      "fillTitle": "要替换现有的全部笔记吗？",
+      "fillText": "会在每个空格写上规则允许的所有数字。撤销一次就能恢复现在的笔记。",
+      "fillReplace": "替换",
+      "fillKeep": "保持不变",
+      "helpTitle": "解题帮助",
+      "wrongTitle": "有填错的格子",
+      "wrongText": "81格都填满了，但有地方不符合规则。找出来改正就完成了。",
+      "wrongHint": "用提示找",
+      "wrongRestart": "重新开始",
+      "sweep": "一次填完剩下的{count}格",
+      "rightClickTip": "右键点击格子，数字盘会在原处打开。"
+    },
+    "restart": {
+      "title": "要重新开始这一局吗？",
+      "text": "时间和错误次数也会归零。在新的一局填入第一个数字之前，现在的对局会一直保留。",
+      "same": "从头做同一道题",
+      "another": "换一道{grade}新题",
+      "keep": "保持不变",
+      "failed": "没能准备好这一局，请再点一次。",
+      "makingTitle": "正在生成新题目",
+      "makingText": "好了就开始。在此期间，现在的对局不受影响。",
+      "useReady": "用现成的题目开始",
+      "cancel": "取消"
+    },
+    "checkpoints": {
+      "title": "保存当前盘面",
+      "text": "在岔路口保存一下，之后可以原样回来。时间和帮助记录会继续累计。",
+      "nameLabel": "保存名称",
+      "defaultName": "岔路口{number}",
+      "save": "保存",
+      "listLabel": "已保存的盘面",
+      "detail": "{time}，还剩{count}格",
+      "restore": "返回",
+      "restoreLabel": "回到“{name}”的盘面"
+    },
+    "hint": {
+      "searching": "正在寻找下一步",
+      "searchingText": "从最简单的依据开始找。",
+      "stages": "提示步骤",
+      "stageArea": "区域",
+      "stageReason": "依据",
+      "stageExplain": "讲解",
+      "showReason": "看依据",
+      "showExplain": "看讲解",
+      "guide": "了解{technique}",
+      "challenge": "自己删删看",
+      "applyEliminate": "帮我删掉",
+      "applyFix": "擦掉这一格",
+      "applyPlace": "帮我填入",
+      "challengeTitle": "选出所有能删掉的候选数",
+      "challengeText": "棋盘上显示了目前所有可能的数字。直接点候选数，或者先选格子再按数字。",
+      "check": "确定",
+      "checkCount": "确定{count}个",
+      "quit": "退出"
+    },
+    "wand": {
+      "searching": "正在寻找下一步",
+      "searchingText": "从最简单的一步开始找。",
+      "placeTitle": "{cell}填{digit}",
+      "place": "填入",
+      "fixTitle": "{cell}的数字不对",
+      "fix": "擦掉这一格",
+      "eliminateTitle": "可以删掉{count}个候选数",
+      "eliminate": "删掉候选数"
+    },
+    "explain": {
+      "askTitle": "点一下你想问的{cell}的数字",
+      "askText": "如果当前盘面能说明这个数字为什么不能填在这一格，就会告诉你。提问会记为使用帮助。",
+      "title": "{cell}的{digit}"
+    },
+    "cage": {
+      "label": "和的组合",
+      "impossible": "按已填的数字，凑不出这个和。"
+    }
+  },
+  "board": {
+    "label": "9乘9数独棋盘",
+    "cageSum": "{count}格之和为{sum}",
+    "cell": {
+      "separator": "，",
+      "place": "第{row}行第{col}列，第{box}宫",
+      "diagonal": "对角线",
+      "given": "题目数字{digit}",
+      "placed": "填入数字{digit}",
+      "empty": "空格",
+      "emptyNotes": "空格，笔记{digits}",
+      "emptyCandidates": "空格，候选数{digits}",
+      "picked": "选中的候选数{digits}",
+      "conflict": "规则冲突",
+      "wrong": "与答案不符"
+    }
+  },
+  "result": {
+    "board": "完成的棋盘",
+    "title": "{game}已完成，用时{time}",
+    "game": {
+      "today": "每日挑战·{grade}",
+      "pastDay": "{day}的题目·{grade}",
+      "custom": "导入的题目",
+      "free": "{game}数独"
+    },
+    "leadKnots": "停留较久的格子，纹路会向外鼓起。标有数字的地方，就是卡住后又解开的木节。",
+    "leadNoKnots": "一次也没卡住，所以没有木节。停留较久的格子，纹路会向外鼓起。",
+    "knot": "停留了{time}，在{cell}填入{digit}后解开。",
+    "knotAssisted": "停留了{time}，在{cell}填入{digit}后解开，当时用了帮助。",
+    "seals": {
+      "label": "印章",
+      "noHint": "不用\n提示",
+      "hints": "提示\n{count}次",
+      "noMistake": "没有\n错误",
+      "mistakes": "错误\n{count}次",
+      "faster": "比最近\n更快",
+      "needRecords": "再有{count}局\n才能比较",
+      "gapLoading": "距最近成绩\n",
+      "gap": "距最近成绩\n{time}",
+      "sameTime": "与最近成绩\n时间相同",
+      "stamped": "已获得印章"
+    },
+    "unlocked": "新获得的成就：{names}",
+    "cones": {
+      "newTitle": "新称号：{title}",
+      "gained": "获得了{cones}。",
+      "gainedLess": "获得了{cones}，已扣除{count}次错误的部分。",
+      "same": "这道题以前做过，松果没有增加。",
+      "title": "当前称号是“{title}”。",
+      "next": "{left}。{games}"
+    },
+    "next": {
+      "home": "回主页",
+      "fit": "再来一局推荐",
+      "again": "再来一局{game}",
+      "up": "挑战{game}",
+      "upReason": "最近{total}局中，有{count}局没用提示就完成了。",
+      "challenge": "去做{challenge}·{grade}",
+      "pastDay": "去做{day}的题目·{grade}",
+      "gateAgain": "再次挑战关卡",
+      "gateReason": "不用提示完成，就能通过关卡。",
+      "gate": "挑战 {technique} 关卡",
+      "board1": "去做第一局",
+      "board2": "去做第二局",
+      "station": "下一段路：{technique}",
+      "trail": "回林间小路",
+      "custom": "导入其他题目",
+      "failed": "没能准备好这一局，请再点一次。"
+    },
+    "more": {
+      "replay": "回放解题过程",
+      "same": "再做这道题",
+      "copySeed": "复制分享码",
+      "copied": "已复制。",
+      "copyFailed": "复制失败，请手动选中复制。{seed}",
+      "home": "主页"
+    }
+  },
+  "rings": {
+    "pick": "从年轮中选择对局"
+  },
+  "customView": {
+    "title": "导入题目",
+    "input": "粘贴题目或分享码",
+    "inputHelp": "依次写出81格。空格可以用0、点或空白表示。也可以直接在棋盘上填写。",
+    "imported": "导入的题目",
+    "board": "题目棋盘。用方向键移动格子，用数字键填入数字。",
+    "cell": "{cell}，{digit}",
+    "cellEmpty": "{cell}，空格",
+    "check": "检查题目",
+    "play": "做这道题",
+    "cancel": "取消",
+    "clear": "全部清除",
+    "replace": "要放弃没做完的“{game}”，开始做这道题吗？在新的一局填入第一个数字之前，原来的对局会一直保留。",
+    "startFailed": "没能开始这道题，请再点一次。",
+    "outcome": {
+      "empty": "请粘贴题目，或在棋盘上填入数字。",
+      "character": "无法识别第{column}个字符（{character}）。只能使用数字、点和空白。",
+      "characterInLine": "无法识别第{line}行第{column}个字符（{character}）。只能使用数字、点和空白。",
+      "tooShort": "需要81格，但只读到{count}格。请检查有没有遗漏。",
+      "tooLong": "需要81格，但读到了{count}格。请检查有没有多余。",
+      "conflict": "同一行、列或宫里有重复的数字。请检查{cells}。",
+      "conflictMore": "同一行、列或宫里有重复的数字。请检查{cells}等{count}格。",
+      "none": "这道题没有解。请检查抄写时有没有写错数字。",
+      "multiple": "这道题有多个解。请检查有没有漏掉数字。",
+      "ungraded": "这道题只有一个解，但只用本应用掌握的技巧无法解到底，因此不能给出难度和提示，也就无法开始。",
+      "complete": "棋盘上没有空格。请输入还有空格要填的题目。",
+      "undecided": "没能完全确认是否只有一个解，但这不代表没有解。如果有遗漏的数字，请补上后再检查一次。",
+      "making": "正在用分享码生成题目。",
+      "failed": "没能生成题目，请再检查一次。",
+      "damagedCode": "无法识别分享码。请检查有没有遗漏或写错的字符。",
+      "unsupportedCode": "分享码完整，但本应用不支持它的版本（{version}）。请更新应用后重试。",
+      "playable": "这道题可以做。{game}，{count}个木节。",
+      "playableNoKnots": "这道题可以做。{game}，没有木节。"
+    }
+  },
+  "records": {
+    "title": "记录",
+    "tabs": "记录类型",
+    "tab": {
+      "rings": "年轮",
+      "daily": "挑战",
+      "stats": "统计",
+      "achievements": "称号·成就"
+    },
+    "unread": {
+      "message": "无法读取记录。保存的记录都还在。",
+      "retry": "重新读取"
+    },
+    "rings": {
+      "empty": "还没有完成的对局。每完成一局，这里就会多一条记录，主页的树也会长出一圈年轮。",
+      "yearTotal": "{year}年完成了{count}局",
+      "pureTotal": "深色的是没用提示的对局，共{count}局。",
+      "pureNone": "没用提示的对局会留下更深的年轮。",
+      "years": "年份",
+      "monthTotal": "{count}局",
+      "day": "{day}日 {weekday}",
+      "replay": "回放",
+      "replayOf": "回放{date}的{title}"
+    },
+    "ring": {
+      "trail": "林间小路·{technique}",
+      "hints": "提示{count}次",
+      "noHint": "没用提示",
+      "helpAndKnots": "{help}，{count}个木节",
+      "line": "{date}，{title}，{time}",
+      "solvedWithHints": "看了{count}次提示后完成。",
+      "solvedPure": "没用提示就完成了。",
+      "spoken": "{line}。{solved}"
+    },
+    "daily": {
+      "previousMonth": "上个月",
+      "nextMonth": "下个月",
+      "calendar": "挑战日历",
+      "weekColumn": "每周",
+      "track": {
+        "standard": "标准",
+        "easy": "初级",
+        "week": "每周",
+        "month": "每月"
+      },
+      "done": "{track}已完成",
+      "doneLate": "{track}已补做",
+      "weekDone": "{period}每周挑战已完成",
+      "weekDoneLate": "{period}每周挑战已补做",
+      "weekLeft": "{period}每周挑战尚未完成",
+      "legendOrder": "左边是标准，右边是初级。",
+      "legendDone": "按时完成",
+      "legendLate": "过后补做",
+      "thisMonthDays": "本月已完成{count}天",
+      "thisMonthNone": "本月还没有完成的日子",
+      "monthDays": "{month}完成了{count}天",
+      "monthNone": "{month}没有完成的日子",
+      "streak": "已连续{count}天。",
+      "monthlyDone": "每月挑战已完成。",
+      "monthlyLate": "每月挑战是过了当月才完成的。",
+      "monthlyLeft": "每月挑战还没有做。",
+      "monthlyMissed": "每月挑战没有完成。",
+      "today": "今天，{date}",
+      "trackGrade": "{track}·{grade}",
+      "periodAndResult": "{period}。{result}",
+      "solved": "用时{time}。",
+      "solvedPure": "没用提示，用时{time}。",
+      "solvedMany": "做过{count}次，最快{best}。",
+      "solvedManyPure": "做过{count}次，最快{best}，没用提示时最快{pure}。",
+      "late": {
+        "standard": "是过了当天才做的。",
+        "easy": "是过了当天才做的。",
+        "week": "是过了那一周才做的。",
+        "month": "是过了那个月才做的。"
+      },
+      "start": "开始",
+      "again": "再做一次",
+      "failed": "没能准备好题目，请再点一次。"
+    },
+    "cards": {
+      "title": "概览",
+      "grades": "难度",
+      "completed": "已完成",
+      "noHint": "不用提示完成",
+      "noMistake": "零错误完成",
+      "best": "最快用时",
+      "average": "最近{count}局平均用时",
+      "games": "{count}局",
+      "added": "最近7天增加了{count}局。",
+      "bestSaved": "最近7天缩短了{time}。",
+      "faster": "比之前{count}局快了{time}。",
+      "slower": "比之前{count}局慢了{time}。"
+    },
+    "stats": {
+      "empty": "还没有开始过对局。完成一局后，各难度的记录会汇总在这里。",
+      "mode": {
+        "classic": "经典",
+        "daily": "每日挑战",
+        "weekly": "每周挑战",
+        "monthly": "每月挑战",
+        "trail": "林间小路",
+        "diagonal": "对角线",
+        "killer": "杀手",
+        "custom": "导入的题目"
+      },
+      "all": "全部对局",
+      "completed": "已完成",
+      "completionRate": "完成率",
+      "best": "最快用时",
+      "noMistake": "零错误",
+      "pure": "没用提示的对局",
+      "recent": "最近10局以内",
+      "average": "平均用时",
+      "recentPure": "没用提示",
+      "recentDirect": "用提示直接填入",
+      "games": "{count}局",
+      "ofGames": "共{count}局",
+      "hitOfGames": "{count}局中有{hit}局",
+      "none": "暂无记录"
+    },
+    "titles": {
+      "heading": "称号",
+      "next": "{left}。{games}",
+      "needed": "{count}个",
+      "past": "已走过的称号",
+      "now": "当前称号",
+      "left": "未获得的称号",
+      "how": "每完成一局都能收集松果，从初级的10个到大师的100个，不用提示或不出错还能更多。每日挑战额外加10个，每周挑战加30个，每月挑战加60个。导入的题目是5个。重做以前的题目，只会增加比上次做得更好的部分。"
+    },
+    "achievements": {
+      "got": "已获得的成就",
+      "left": "未获得的成就",
+      "total": "{count}项"
+    }
+  },
+  "replay": {
+    "title": "回放解题过程",
+    "note": "{date}完成的{title}，{time}",
+    "missing": "找不到这一局的记录。",
+    "tabs": "解法类型",
+    "mine": "我的记录",
+    "guide": "推荐解法",
+    "broken": "保存的记录前后不一致，无法按顺序播放。其他标签页仍可查看。",
+    "board": "第{n}步的盘面",
+    "previous": "上一步",
+    "next": "下一步",
+    "order": "解题顺序",
+    "position": "第{n}步，共{total}步",
+    "first": "这是最初的题目。",
+    "event": {
+      "placed": "在{cell}填入了{digit}。",
+      "placedMany": "在{count}格填入了数字。",
+      "erased": "擦掉了{cell}的{digit}。",
+      "erasedMany": "擦掉了{count}格的数字。",
+      "noteSame": "笔记没有变化。",
+      "noteAdded": "在{cell}记下了笔记{digits}。",
+      "noteAddedMany": "在{count}格记下了笔记{digits}。",
+      "noteErased": "擦掉了{cell}的笔记{digits}。",
+      "noteErasedMany": "擦掉了{count}格的笔记{digits}。",
+      "mistake": "这个数字与答案不符。",
+      "undo": "撤销了一步。",
+      "undone": "撤销的操作：{action}",
+      "redo": "重做了撤销的操作。",
+      "autoNotes": "一次填满了{count}个空格的笔记。",
+      "sweep": "一次填完了剩下的{count}格。",
+      "restore": "回到了保存的盘面。",
+      "fix": "提示指出这个数字与答案不符。",
+      "hintFilled": "由提示直接填入。",
+      "hintStruck": "删掉了{cell}的候选数{digits}。",
+      "hintStruckMany": "在{count}格删掉了候选数{digits}。",
+      "hintStruckBy": "看了{technique}的提示后删掉。",
+      "hint": "打开了提示。",
+      "hintOf": "打开了提示，是{technique}的提示。",
+      "explain": "询问了{cell}能不能填{digit}。",
+      "check": "点了一次填完，得知有填错的格子。",
+      "checkpoint": "把当时的盘面保存为“{name}”。",
+      "complete": "填好最后一格，完成了这一局。"
+    }
+  },
+  "guide": {
+    "title": "技巧图鉴",
+    "note": "从简单的技巧开始排列",
+    "killer": "杀手数独",
+    "rate": "练习{count}次，答对{hit}次",
+    "all": "查看所有技巧",
+    "kind": "{group}技巧，{english}",
+    "kindOnly": "{group}技巧",
+    "why": "为什么成立",
+    "lookFor": "寻找窍门",
+    "practice": "练一招",
+    "example": "{technique}示例棋盘",
+    "recommend": {
+      "stepUp": "最近{count}局{now}中，有{hit}局没用提示就完成了。可以试试{next}了。",
+      "review": "{technique}最近{count}题中，有{hit}题一次答对。再练习一下吧。",
+      "few": "练习记录只有{count}次，还不足以推荐技巧。先从基础的{technique}开始吧。",
+      "none": "还没有练习记录，无法推荐技巧。先从基础的{technique}开始吧。",
+      "go": "练习{technique}"
+    }
+  },
+  "practice": {
+    "lesson": "学一招",
+    "toTrail": "回林间小路",
+    "lessonUnsaved": "没能保存学习进度。",
+    "saveAgain": "重新保存",
+    "title": "练一招",
+    "progress": "第{n}题，共{total}题",
+    "nextDrill": "下一题",
+    "finish": "结束",
+    "unsaved": "没能保存练习结果。你可以继续练习，做下一题时会重新保存。",
+    "finished": "{technique}的{count}道题已做完",
+    "hits": "不靠帮助、一次答对的有{count}题。",
+    "noHits": "还没有不靠帮助、一次答对的题。再做一遍同样的题也不错。",
+    "resume": "回到没做完的对局",
+    "again": "再做一遍",
+    "askPlace": "用{technique}找出能确定数字的格子，并填入那个数字。",
+    "askStrike": "选出用{technique}能删掉的所有候选数。",
+    "solution": "{technique}的解法",
+    "fieldPlace": "{technique}练习题。用方向键移动格子，用数字键填入数字，按回车键确定。",
+    "fieldStrike": "{technique}练习题。用方向键移动格子，用数字键选择要删掉的候选数，按回车键确定。",
+    "board": "棋盘",
+    "cellFilled": "{cell}，{digit}",
+    "cellNotes": "{cell}，候选数{notes}",
+    "cellPlaced": "{cell}，候选数{notes}，已选{digit}",
+    "cellStruck": "{cell}，候选数{notes}，选为要删掉的数字{digits}",
+    "emptyPlace": "请先选择要填的数字。",
+    "emptyStrike": "请先选择要删掉的候选数。",
+    "correct": "答对了",
+    "wrong": "这个答案不能用{technique}解释",
+    "wrongWhy": "在这个棋盘上，可以这样找到。{explanation}",
+    "retry": "再做一次",
+    "digits": "数字",
+    "check": "确定",
+    "help": "看帮助"
+  },
+  "update": {
+    "title": "更新",
+    "ready": "新版本已准备好。",
+    "now": "立即更新",
+    "notes": "更新内容",
+    "installing": "正在更新。游戏会关闭，然后重新启动。",
+    "done": "已更新到{version}。",
+    "current": "当前版本",
+    "check": "检查更新",
+    "checking": "正在检查有没有新版本。",
+    "downloading": "正在下载{version}。",
+    "readyVersion": "{version}已准备好。更新时，游戏会短暂关闭，然后重新启动。",
+    "result": {
+      "latest": "已经是最新版本。",
+      "offline": "没有连接网络，无法检查更新，但不影响游戏。",
+      "failed": "没能下载新版本。请稍后再检查一次。"
+    },
+    "problem": {
+      "unsaved": "最后的输入还没有保存，所以没有更新。请稍后再点一次。",
+      "busy": "还开着另一个游戏窗口。请关闭它，然后再点一次。",
+      "failed": "更新失败。可以继续使用当前版本。"
+    },
+    "auto": "自动更新",
+    "autoHelp": "提前下载新版本，在退出游戏时安装。关闭后，只在你手动检查时下载。"
+  }
+}

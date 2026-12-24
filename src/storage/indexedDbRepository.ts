@@ -4,6 +4,7 @@ import type { FitGame } from '../engine/fit.ts'
 import { analyzeGame, sealsOf } from '../engine/gameAnalysis.ts'
 import { rulesFor } from '../engine/topology.ts'
 import type { Difficulty, Puzzle, Rating, SolveStep, TechniqueCode } from '../engine/types.ts'
+import { t } from '../i18n/index.ts'
 import type { GameEvent } from '../state/gameModel.ts'
 import { lessonAfter, unlockedBy } from './achievements.ts'
 import { checkBackup, type Contents, makeBackup } from './backup.ts'
@@ -524,7 +525,7 @@ export class IndexedDbRepository implements ISudokuRepository {
     const tx = (await this.connect()).transaction(stores, mode)
     const settled = new Promise<void>((resolve, reject) => {
       tx.oncomplete = () => resolve()
-      tx.onabort = () => reject(tx.error ?? new DOMException('저장이 취소되었습니다', 'AbortError'))
+      tx.onabort = () => reject(tx.error ?? new DOMException(t('account.detail.canceled'), 'AbortError'))
     })
     settled.catch(() => {})
     let result: T
