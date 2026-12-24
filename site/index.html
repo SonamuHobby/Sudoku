@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>소나무 스도쿠: 한 판의 풀이가 나이테로 남는 Windows 스도쿠</title>
+    <meta name="description" content="막히는 구간을 스스로 넘고, 한 판의 풀이가 나이테로 남는 Windows용 스도쿠. 광고와 결제가 없고 인터넷 없이도 할 수 있습니다." />
+    <meta name="theme-color" content="#17392F" />
+    <meta property="og:title" content="소나무 스도쿠" />
+    <meta property="og:description" content="한 판의 풀이가 나이테로 남는 Windows용 스도쿠" />
+    <meta property="og:image" content="https://sudoku.sonamudev.com/assets/img/og.jpg" />
+    <link rel="canonical" href="https://sudoku.sonamudev.com/" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
+    <script type="module" src="tree.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="bar" aria-label="주요 메뉴">
+        <a href="#hint">힌트</a>
+        <a href="#account">기록과 계정</a>
+        <a href="#install">설치</a>
+      </nav>
+      <div class="tree"><img src="assets/img/tree.svg" alt="" /></div>
+      <div class="hero-text">
+        <h1 class="name">소나무 스도쿠</h1>
+        <p class="lead">
+          한 판을 풀 때마다 나이테가 한 줄 늘어나는 Windows용 스도쿠입니다. 막히는 구간을 스스로 넘는
+          재미에 집중했습니다.
+        </p>
+        <!-- 공개하면 두 단추를 <a class="button" href="https://github.com/SonamuHobby/Sudoku/releases/latest">Windows용 내려받기</a>로, 맨 아래 목록에 https://github.com/SonamuHobby/Sudoku/releases (모든 버전)을 되돌린다. -->
+        <span class="button soon">내려받기 준비 중</span>
+        <p class="terms">Windows 11, 약 6MB. 광고와 결제, 회원가입이 없습니다.</p>
+        <div class="grow">
+          <label for="games"><span id="count">64</span>판을 푼 나무</label>
+          <input id="games" type="range" min="1" max="80" value="64" />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="light hint" id="hint">
+        <div>
+          <h2 class="rise">답보다 볼 곳을 먼저 알려 줍니다</h2>
+          <p class="lead rise" style="--i: 1">힌트를 눌러도 숫자가 바로 채워지지 않습니다. 필요한 만큼만 열어 보고 나머지는 직접 풉니다.</p>
+          <div class="stages rise" style="--i: 2">
+            <div>
+              <h3>구역</h3>
+              <p>지금 풀 수 있는 곳이 어디인지만 알려 줍니다.</p>
+            </div>
+            <div>
+              <h3>근거</h3>
+              <p>어떤 숫자들 때문에 풀리는지 보드에 표시합니다.</p>
+            </div>
+            <div>
+              <h3>설명</h3>
+              <p>왜 그런지 읽고 직접 놓아 봅니다. 정말 필요할 때만 대신 놓아 달라고 할 수 있습니다.</p>
+            </div>
+          </div>
+        </div>
+        <img class="rise" src="assets/img/hint.webp" width="1600" height="1075" loading="lazy" alt="중급 판을 푸는 화면. 오른쪽 힌트 창이 두 번째 단계인 근거를 보여 준다." />
+      </section>
+
+      <section class="ring" id="ring">
+        <h2 class="rise">내가 푼 모양대로 결이 생깁니다</h2>
+        <p class="lead rise" style="--i: 1">오래 고민한 칸에서는 결이 부풀고, 막혔다가 넘어선 자리에는 옹이가 남습니다. 어디에서 막혔고 무엇으로 풀었는지 다시 볼 수 있습니다.</p>
+        <img class="rise" src="assets/img/result.webp" width="1600" height="870" loading="lazy" alt="전문가 판을 끝낸 화면. 왼쪽에 이번 판의 나이테가, 오른쪽에 걸린 시간과 얻은 솔방울이 보인다." />
+      </section>
+
+      <section class="play" id="play">
+        <h2 class="rise">오늘 한 판, 어떻게 풀까요</h2>
+        <div class="play-list">
+          <div class="wide rise">
+            <h3>새 판</h3>
+            <p>클래식, 대각선, 킬러를 초급부터 마스터까지 다섯 난이도로 즉석에서 만듭니다. 모든 문제는 답이 하나이고, 찍지 않고 논리만으로 끝까지 풀립니다.</p>
+          </div>
+          <div class="wide rise" style="--i: 1">
+            <h3>맞춤</h3>
+            <p>난이도를 고르기 어려우면 맡겨 두세요. 지금까지 푼 판을 보고, 다섯 판 중 네 판쯤 혼자 풀 만한 문제를 골라 줍니다.</p>
+          </div>
+          <div class="rise">
+            <h3>도전</h3>
+            <p>오늘의 도전 두 판, 주간 도전 한 판, 월간 도전 한 판. 놓친 날은 달력에서 다시 풉니다.</p>
+          </div>
+          <div class="rise" style="--i: 1">
+            <h3>숲길</h3>
+            <p>단일 후보부터 컬러링까지 기법 11개를 하나씩 배우고, 배운 기법이 꼭 필요한 관문을 넘습니다.</p>
+          </div>
+          <div class="rise" style="--i: 2">
+            <h3>칭호</h3>
+            <p>판을 끝내면 솔방울이 모입니다. 씨앗에서 시작해 천년송까지 열두 단계로 자랍니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="themes">
+        <div class="themes-head">
+          <h2 class="rise">눈이 편한 색으로 바꾸세요</h2>
+          <p class="lead rise" style="--i: 1">솔, 종이, 맑음, 노을, 바다, 벚꽃, 밤, 고대비까지 여덟 가지입니다. 키보드만으로도 한 판을 끝까지 풀 수 있습니다.</p>
+        </div>
+        <div class="themes">
+          <figure class="rise"><img src="assets/img/sunset.webp" width="900" height="900" loading="lazy" alt="노을 테마의 보드" /><figcaption>노을</figcaption></figure>
+          <figure class="rise" style="--i: 1"><img src="assets/img/sea.webp" width="900" height="900" loading="lazy" alt="바다 테마의 보드" /><figcaption>바다</figcaption></figure>
+          <figure class="rise" style="--i: 2"><img src="assets/img/blossom.webp" width="900" height="900" loading="lazy" alt="벚꽃 테마의 보드" /><figcaption>벚꽃</figcaption></figure>
+          <figure class="rise" style="--i: 3"><img src="assets/img/night.webp" width="900" height="900" loading="lazy" alt="밤 테마의 보드" /><figcaption>밤</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="light" id="account">
+        <h2 class="rise">기록은 내 PC와 내 계정에만</h2>
+        <div class="data">
+          <div class="rise">
+            <h3>로그인하지 않으면</h3>
+            <p>기록이 이 PC에만 저장됩니다. 모든 게임을 그대로 할 수 있고, 인터넷도 필요 없습니다. 다른 PC로 옮길 때는 백업 파일을 씁니다.</p>
+          </div>
+          <div class="rise" style="--i: 1">
+            <h3>구글로 로그인하면</h3>
+            <p>통계와 칭호, 풀던 판이 내 구글 드라이브의 이 게임 전용 공간에 저장되어 다른 PC에서도 이어집니다. 드라이브의 다른 파일은 볼 수 없고, 계정 이메일은 어느 계정인지 화면에 보여 줄 때만 씁니다.</p>
+            <p><a href="privacy.html">개인정보처리방침</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="install" id="install">
+        <div>
+          <h2 class="rise">설치하고 바로 시작하세요</h2>
+          <span class="button soon rise" style="--i: 1">내려받기 준비 중</span>
+        </div>
+        <dl>
+          <div class="rise">
+            <dt>파란 경고 창이 나오면</dt>
+            <dd>아직 Windows가 인정하는 서명이 없어 “Windows의 PC 보호” 창이 나올 수 있습니다. 이 페이지에서 받은 파일이 맞으면 추가 정보를 누르고 실행을 고르세요.</dd>
+          </div>
+          <div class="rise" style="--i: 1">
+            <dt>새 버전이 나오면</dt>
+            <dd>새 설치 파일을 그대로 실행하면 됩니다. 기록과 로그인은 남습니다.</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer>
+      <p class="name">소나무 스도쿠</p>
+      <ul>
+        <li><a href="privacy.html">개인정보처리방침</a></li>
+        <li><a href="privacy.html#contact">문의</a></li>
+      </ul>
+      <p class="english" lang="en">
+        Sonamu Sudoku is a Sudoku game for Windows. Signing in with Google is optional and saves your game
+        records to the app’s private folder in your own Google Drive, so you can continue on another PC.
+        <a href="privacy.html#english">Privacy policy in English</a>
+      </p>
+    </footer>
+  </body>
+</html>

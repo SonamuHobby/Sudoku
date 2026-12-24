@@ -1,0 +1,538 @@
+@import url('assets/fonts/pretendard.css');
+@font-face {
+  font-family: 'Sonamu Numerals';
+  src: url('assets/fonts/maruburi-bold.subset.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* 게임의 솔 테마와 같은 색 */
+:root {
+  --resin: #f0b24a;
+  --resin-hover: #f7c46b;
+  --resin-ink: #2b1b05;
+  --wood: #e7c68f;
+  --grain: #7b4a22;
+  --bark: #3a2416;
+  --canvas: #e3ebe2;
+  --panel: #f1f5ef;
+  --ink: #18261f;
+  --accent: #1e6b52;
+  --forest: #17392f;
+  --forest-deep: #102a22;
+  --forest-raised: #214a3d;
+  --on-forest: #f1f5ea;
+  --on-forest-muted: #b9cdbf;
+  --edge: clamp(20px, 4vw, 64px);
+  --gap: clamp(88px, 11vw, 168px);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--forest);
+  color: var(--on-forest);
+  font: 400 18px/1.65 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+::selection {
+  background: var(--resin);
+  color: var(--resin-ink);
+}
+
+.name {
+  font-family: 'Sonamu Numerals', 'Noto Serif KR', Batang, serif;
+  font-weight: 700;
+}
+h2 {
+  font-size: clamp(32px, 4.6vw, 64px);
+  font-weight: 750;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.lead {
+  font-size: clamp(18px, 1.6vw, 22px);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 0 30px;
+  border-radius: 12px;
+  background: var(--resin);
+  color: var(--resin-ink);
+  font-size: 19px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background 0.18s var(--ease),
+    transform 0.12s var(--ease);
+}
+.button:hover {
+  background: var(--resin-hover);
+}
+.button:active {
+  transform: scale(0.98);
+}
+.button:focus-visible {
+  outline-color: var(--on-forest);
+}
+/* 아직 내려받을 수 없을 때. 누를 수 없으므로 색을 채우지 않는다. */
+.button.soon {
+  border: 2px solid currentColor;
+  background: none;
+  color: inherit;
+  transform: none;
+}
+
+/* 맨 위 */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 28px;
+  padding: 24px var(--edge);
+}
+.bar a {
+  padding: 8px 0;
+  font-size: 17px;
+  text-decoration: none;
+}
+.bar a:hover,
+footer a:hover {
+  text-decoration: underline;
+}
+.bar .name {
+  margin-right: auto;
+  font-size: 24px;
+}
+
+/* 첫 화면. 게임의 홈처럼 나무가 왼쪽에서 화면 밖으로 이어진다 */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  min-height: 100svh;
+  overflow: hidden;
+}
+.hero .bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+}
+.tree {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: max(58vw, 112svh);
+  aspect-ratio: 1;
+  max-width: none;
+  transform: translate(calc(50vw - 100%), -50%);
+}
+.tree svg,
+.tree img {
+  width: 100%;
+  height: 100%;
+}
+.hero-text {
+  grid-column: 2;
+  position: relative;
+  padding: 104px var(--edge) 56px clamp(32px, 5vw, 88px);
+}
+.hero h1 {
+  font-size: clamp(52px, 7.4vw, 124px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.hero .lead {
+  max-width: 25em;
+  margin-top: 32px;
+}
+.hero .button {
+  margin-top: 36px;
+}
+.terms {
+  margin-top: 16px;
+  color: var(--on-forest-muted);
+  font-size: 16px;
+}
+.grow {
+  max-width: 420px;
+  margin-top: 56px;
+}
+.grow label {
+  display: block;
+  font-weight: 650;
+}
+.grow input {
+  width: 100%;
+  height: 44px;
+  margin: 4px 0 0;
+  accent-color: var(--resin);
+  cursor: pointer;
+}
+html:not(.js) .grow {
+  display: none;
+}
+
+section {
+  padding: var(--gap) var(--edge);
+}
+
+/* 힌트 */
+.light {
+  background: var(--canvas);
+  color: var(--ink);
+}
+.hint {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 88px);
+}
+.hint .lead {
+  margin-top: 28px;
+}
+.stages {
+  display: grid;
+  gap: 24px;
+  margin-top: 40px;
+}
+.hint img {
+  border-radius: 12px;
+}
+
+/* 나이테 */
+.ring h2,
+.ring .lead {
+  max-width: 21em;
+}
+.ring .lead {
+  margin-top: 24px;
+}
+.ring img {
+  width: 100%;
+  margin-top: 24px;
+}
+
+/* 놀이 방법 */
+.play {
+  background: var(--resin);
+  color: var(--resin-ink);
+}
+.play-list {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 56px clamp(24px, 4vw, 64px);
+  margin-top: 64px;
+}
+.play-list > div {
+  grid-column: span 4;
+}
+.play-list > .wide {
+  grid-column: span 6;
+}
+.play-list p {
+  margin-top: 10px;
+}
+
+/* 테마 */
+.themes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 24px);
+  margin-top: 56px;
+}
+.themes figcaption {
+  margin-top: 12px;
+}
+.themes-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 24px clamp(32px, 5vw, 88px);
+}
+
+/* 기록과 계정 */
+.data {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 56px;
+}
+.data > div {
+  padding: clamp(28px, 3.4vw, 52px);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.data > div:last-child {
+  background: var(--forest);
+  color: var(--on-forest);
+}
+.data p {
+  margin-top: 14px;
+}
+
+/* 설치 */
+.install {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px clamp(32px, 5vw, 88px);
+}
+.install .button {
+  margin-top: 36px;
+}
+.install dl {
+  display: grid;
+  gap: 32px;
+}
+.install dt {
+  font-size: 22px;
+  font-weight: 700;
+}
+.install dd {
+  margin-top: 8px;
+}
+
+footer {
+  padding: 64px var(--edge) 48px;
+  background: var(--forest-deep);
+}
+footer .name {
+  font-size: clamp(44px, 9vw, 132px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 28px;
+}
+footer li a {
+  display: inline-block;
+  padding: 6px 0;
+}
+footer .english {
+  max-width: 44em;
+  margin-top: 28px;
+  color: var(--on-forest-muted);
+  font-size: 16px;
+}
+
+/* 개인정보처리방침 */
+.paper {
+  background: var(--canvas);
+  color: var(--ink);
+}
+.paper main {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 40px clamp(32px, 5vw, 88px);
+  padding: 56px var(--edge) var(--gap);
+}
+.paper h1 {
+  font-size: clamp(36px, 4vw, 60px);
+  font-weight: 750;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+}
+.paper .side p {
+  margin-top: 20px;
+}
+.side-inner {
+  position: sticky;
+  top: 40px;
+}
+.policy {
+  max-width: 52em;
+}
+.policy section {
+  padding: 0;
+}
+.policy section + section {
+  margin-top: 60px;
+}
+.policy h2 {
+  font-size: 28px;
+  letter-spacing: -0.025em;
+}
+.policy p,
+.policy ul {
+  margin-top: 14px;
+}
+.policy ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.policy .summary {
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.policy p,
+.policy li {
+  max-width: 45em;
+}
+.policy table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+}
+.policy th,
+.policy td {
+  padding: 14px 16px 14px 0;
+  border-bottom: 1px solid #b4c4b7;
+  text-align: left;
+  vertical-align: top;
+}
+.todo {
+  padding: 0 0.3em;
+  background: var(--resin);
+  color: var(--resin-ink);
+  font-weight: 650;
+}
+
+/* 들어올 때 살짝 떠오른다. 스크립트가 없으면 처음부터 보인다 */
+.js .rise {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.js .rise.in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js .rise {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    display: block;
+    min-height: 0;
+    padding-top: 84px;
+  }
+  .hero-text {
+    padding: 28px var(--edge) 64px;
+  }
+  .tree {
+    position: relative;
+    top: 0;
+    width: 84vw;
+    margin-left: -12vw;
+    transform: none;
+  }
+  .hint img,
+  .ring img {
+    width: 100%;
+    aspect-ratio: 0.98;
+    object-fit: cover;
+    object-position: left;
+  }
+  .ring img {
+    aspect-ratio: 0.97;
+  }
+  .hero h1 {
+    font-size: clamp(52px, 15.5vw, 112px);
+  }
+  .hero .lead {
+    margin-top: 20px;
+  }
+  .hint,
+  .themes-head,
+  .install,
+  .data,
+  .paper main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .play-list > div,
+  .play-list > .wide {
+    grid-column: auto;
+  }
+  .play-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    margin-top: 40px;
+  }
+  .themes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 36px;
+  }
+  .side-inner {
+    position: static;
+  }
+}
+@media (max-width: 520px) {
+  .bar {
+    gap: 8px 18px;
+  }
+  .bar .name {
+    font-size: 21px;
+  }
+  .bar a {
+    font-size: 16px;
+  }
+}
