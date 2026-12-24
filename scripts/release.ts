@@ -20,7 +20,7 @@ const LATEST = 'site/update/latest.json'
 const DOWNLOAD = 'site/download'
 const NOTES = 'release-notes'
 const BUNDLE = 'src-tauri/target/release/bundle/nsis'
-const KEY = process.env.SUDOKU_UPDATE_KEY ?? 'D:/DATA/sonamu_sudoku_updater.key'
+const KEY = process.env.SUDOKU_UPDATE_KEY ?? 'D:/DATA/sudoku/sonamu_sudoku_updater.key'
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
 function need(ok: unknown, message: string): asserts ok {
