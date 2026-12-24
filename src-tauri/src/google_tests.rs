@@ -18,6 +18,8 @@ struct Fake {
     /// 지금 받아 주는 접근 토큰의 번호
     access: usize,
     revoked: bool,
+    /// 다른 등록으로 받은 로그인
+    foreign: bool,
     full: bool,
     /// 드라이브 API를 켜지 않은 프로젝트
     off: bool,
@@ -128,6 +130,9 @@ fn reply(
             }
             _ => form["refresh_token"] == "1//refresh" && !fake.revoked,
         };
+        if fake.foreign {
+            return json(401, json!({ "error": "unauthorized_client" }));
+        }
         if !good {
             return json(400, json!({ "error": "invalid_grant" }));
         }
@@ -343,6 +348,9 @@ fn 접근_토큰은_다시_쓰고_받아_주지_않으면_한_번만_새로_받�
         assert_eq!(renewed(), 2);
         fake.lock().unwrap().access += 1;
         fake.lock().unwrap().revoked = true;
+        assert_eq!(session.list(&google).await.err(), Some(SIGNED_OUT));
+        fake.lock().unwrap().revoked = false;
+        fake.lock().unwrap().foreign = true;
         assert_eq!(session.list(&google).await.err(), Some(SIGNED_OUT));
     });
 }

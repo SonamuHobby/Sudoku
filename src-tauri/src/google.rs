@@ -110,7 +110,9 @@ impl Google {
         let status = response.status().as_u16();
         let body: Value = response.json().await.unwrap_or_default();
         let reason = body["error"].as_str().unwrap_or_default();
-        Err(if reason == "invalid_grant" {
+        // unauthorized_client는 앱을 구글에 새로 등록하기 전에 받은 로그인일 때 나온다.
+        let expired = matches!(reason, "invalid_grant" | "unauthorized_client");
+        Err(if expired {
             SIGNED_OUT
         } else {
             refused(format!("token {status} {reason}"))
