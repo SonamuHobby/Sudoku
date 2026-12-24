@@ -125,3 +125,7 @@ If you are about to work on the code for the first time, read the [starting guid
 | **Storage** | `IndexedDB` | The same storage code on the web and Windows |
 | **Sound** | `Web Audio API` | Sound effects generated in real time, with no audio files |
 | **Automated testing** | `Vitest` + `Playwright` + `@axe-core/playwright` | Engine unit tests, end-to-end interaction, accessibility and responsive layout tests |
+
+## Licenses
+
+Licenses for the fonts and software in the game are in [src/licenses.txt](src/licenses.txt), and you can also read them in Settings. After adding or updating a library, run `node scripts/notices.ts` to rebuild the file.

@@ -123,3 +123,7 @@ pnpm release
 | **数据存储** | `IndexedDB` | 网页版和 Windows 版共用同一套存储代码 |
 | **声音** | `Web Audio API` | 不用音频素材，实时程序化合成音效 |
 | **自动化验证** | `Vitest` + `Playwright` + `@axe-core/playwright` | 引擎单元测试、E2E 交互测试、无障碍与响应式测试 |
+
+## 许可
+
+游戏所用字体和软件的许可内容见 [src/licenses.txt](src/licenses.txt)，也可以在游戏的设置中查看。添加或更新库之后，请运行 `node scripts/notices.ts` 重新生成。

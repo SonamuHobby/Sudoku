@@ -73,6 +73,9 @@ for (const { id, name } of LANGUAGES.filter(one => one.id !== 'ko')) {
       expect.soft(violations.map(one => one.id), '접근성').toEqual([])
 
       await page.evaluate(() => document.querySelector<HTMLDialogElement>('dialog.settings')!.showModal())
+      // 라이선스는 어느 언어에서나 원문이라 상자를 연 모습까지 본다.
+      await page.locator('dialog.settings button[aria-expanded]').last().click()
+      await expect(page.locator('.licenses')).toContainText('SIL OPEN FONT LICENSE')
       await check('settings')
       await page.evaluate(() => document.querySelector<HTMLDialogElement>('dialog.settings')!.close())
 

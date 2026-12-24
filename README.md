@@ -123,3 +123,7 @@ pnpm release
 | **데이터 저장** | `IndexedDB` | 웹과 Windows가 같은 저장 코드 사용 |
 | **사운드** | `Web Audio API` | 무에셋 실시간 프로시저럴 효과음 합성 |
 | **자동화 검증** | `Vitest` + `Playwright` + `@axe-core/playwright` | 엔진 단위 검증, E2E 상호작용, 접근성 및 반응형 테스트 |
+
+## 라이선스
+
+게임에 든 글꼴과 소프트웨어의 라이선스는 [src/licenses.txt](src/licenses.txt)에 있고, 게임의 설정에서도 볼 수 있습니다. 라이브러리를 더하거나 올린 뒤에는 `node scripts/notices.ts`로 다시 만듭니다.

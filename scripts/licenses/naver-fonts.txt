@@ -1,0 +1,8 @@
+Copyright (c) 2010, NAVER Corporation (https://www.navercorp.com/),
+with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver NanumGothic,
+NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver NanumBrush, NanumPen,
+Naver NanumPen, Naver NanumGothicEco, NanumGothicEco,
+Naver NanumMyeongjoEco, NanumMyeongjoEco, Naver NanumGothicLight,
+NanumGothicLight, NanumBarunGothic, Naver NanumBarunGothic,
+NanumSquareRound, NanumBarunPen, MaruBuri, NanumSquareNeo.
+© NAVER Corp. © NAVER Cultural Foundation Corp.
