@@ -6,16 +6,24 @@
 
 ## 1. 구글에 등록하기
 
-혼자 쓰는 앱을 위한 `개인용`(Personal) 등록을 씁니다. 홈페이지나 앱 게시가 필요 없고, 7일마다 로그인이 풀리지도 않습니다. 대신 **등록한 구글 계정 하나로만 로그인할 수 있습니다.**
+구글 계정이 있는 누구나 로그인하도록 `외부`로 등록하고 게시합니다. 2026-12-24에 `sonamu-sudoku-518701` 프로젝트로 등록을 마쳤으므로, 처음부터 다시 만들 때만 아래를 따릅니다.
 
-1. [개인용 등록 화면](https://console.cloud.google.com/auth/overview/personal)을 엽니다. 게임에 로그인할 바로 그 구글 계정이어야 합니다.
-2. 프로젝트는 새로 만들고, 애플리케이션 유형은 `데스크톱 앱`으로 합니다. 약관에 동의하면 `계속`을 누릅니다.
-3. 바로 뜨는 창에서 **JSON 다운로드**를 누릅니다. 이 파일은 이때만 온전히 받을 수 있습니다. 못 받았으면 [클라이언트](https://console.cloud.google.com/auth/clients)에서 데스크톱 앱을 하나 더 만듭니다.
-4. [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) 화면에서 위쪽 프로젝트를 방금 만든 것으로 바꾸고 `사용`을 누릅니다. 켜지 않으면 브라우저에서는 로그인했다고 나오지만 게임에서는 저장 기능이 꺼져 있다고 알립니다.
+앱을 게시하려면 홈페이지와 개인정보처리방침이 먼저 인터넷에 있어야 합니다. 이 게임은 [sudoku.sonamudev.com](https://sudoku.sonamudev.com)을 쓰고, 원본은 `site/`에 있습니다. 도메인은 [Search Console](https://search.google.com/search-console)에서 같은 구글 계정으로 확인합니다.
 
-### 다른 사람도 로그인하게 하려면
+1. [새 프로젝트](https://console.cloud.google.com/projectcreate)를 만듭니다. 이어지는 화면마다 위쪽 프로젝트가 이것인지 봅니다.
+2. [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com)에서 `사용`을 누릅니다. 켜지 않으면 브라우저에서는 로그인했다고 나오지만 게임에서는 저장 기능이 꺼져 있다고 알립니다.
+3. [Google 인증 플랫폼](https://console.cloud.google.com/auth/overview)에서 시작하고 대상은 `외부`로 합니다.
+4. [브랜딩](https://console.cloud.google.com/auth/branding)에 홈페이지, 개인정보처리방침(`/privacy`), 승인된 도메인 `sonamudev.com`을 넣습니다. 도메인을 빠뜨리면 저장되지 않습니다. 서비스 약관은 비워 둡니다.
+5. [데이터 액세스](https://console.cloud.google.com/auth/scopes)에 `https://www.googleapis.com/auth/drive.appdata` 하나만 넣습니다.
+6. [클라이언트](https://console.cloud.google.com/auth/clients)에서 `데스크톱 앱`을 만들고 바로 **JSON 다운로드**를 누릅니다. 이 파일은 이때만 온전히 받을 수 있습니다.
+7. [대상](https://console.cloud.google.com/auth/audience)에서 `앱 게시`를 누릅니다. 테스트 상태로 두면 정해 둔 사람만 쓸 수 있고 7일마다 로그인이 풀립니다.
+8. 브랜딩으로 돌아가 `브랜딩 확인`을 받습니다. 받기 전에는 로그인 화면에 게임 이름 대신 도메인이 나올 수 있습니다.
 
-개인용은 나중에 바꿀 수 없으므로 `외부`로 새로 등록해야 합니다. 테스트 상태에서는 정해 둔 사람만 쓸 수 있고 7일마다 로그인이 풀립니다. 이를 피하려면 `앱 게시`를 해야 하는데, 앱 이름과 이메일만 채운 상태에서는 단추가 켜지지 않았습니다(2026-12-23). 본인 도메인의 홈페이지와 개인정보처리방침 주소를 브랜딩 페이지에 넣어 켰다는 사례가 있습니다.
+### 등록을 바꿀 때
+
+앱 전용 공간은 등록마다 따로라, 새 등록의 앱은 예전 등록으로 저장한 기록을 보지 못합니다. 기록이 PC에 남아 있으면 새 등록으로 로그인할 때 다시 올라갑니다. 그래서 바꾸기 전에 백업을 만들고, **예전 앱에서 로그아웃하지 않은 채** 새 앱을 설치해 로그인합니다.
+
+2026-12-23까지는 `개인용` 등록을 썼습니다. 만든 계정 하나로만 로그인할 수 있고 `외부`로 바꿀 수 없어 새로 등록했습니다.
 
 ## 2. 앱에 넣기
 
@@ -24,6 +32,8 @@
 ```powershell
 pnpm tauri build
 ```
+
+다른 등록으로 시험할 때는 파일을 바꾸지 않고 환경 변수 `SUDOKU_GOOGLE_CLIENT`에 그 JSON의 위치를 넣어 만듭니다.
 
 이 파일은 `.gitignore`에 있어 저장소에 올라가지 않습니다. 데스크톱 앱의 클라이언트 보안 비밀번호는 실행 파일에서 꺼낼 수 있어 구글도 비밀로 여기지 않습니다. 이 값만으로는 누구의 기록도 볼 수 없고, 사용자가 브라우저에서 직접 허용해야 합니다. 그래도 공개된 곳에는 올리지 않습니다.
 
