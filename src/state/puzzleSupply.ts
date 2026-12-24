@@ -1,11 +1,14 @@
 import { dailyFallback } from '../data/dailyFallback.ts'
 import { pickPuzzle, PUZZLES } from '../data/puzzles.ts'
 import { VARIANT_PUZZLES } from '../data/variants.ts'
+import type { FitPlan } from '../engine/fit.ts'
+import type { Weighed } from '../engine/generateNear.ts'
 import type { Generated } from '../engine/generator.ts'
 import { createRandom } from '../engine/prng.ts'
 import { dailySeed, freeSeed, parseSeed, type PuzzleKind, type Track } from '../engine/seed.ts'
 import type { Difficulty, Puzzle } from '../engine/types.ts'
 import type { ISudokuRepository } from '../storage/repository.ts'
+import type { FitPuzzle } from '../storage/types.ts'
 import { CancelledError } from './workerClient.ts'
 
 export interface SupplyDeps {
@@ -14,12 +17,17 @@ export interface SupplyDeps {
     | 'takeReservedPuzzle'
     | 'peekReservedPuzzle'
     | 'putReservedPuzzle'
+    | 'takeFitPuzzle'
+    | 'peekFitPuzzle'
+    | 'putFitPuzzle'
     | 'getDailyPuzzle'
     | 'putDailyPuzzle'
     | 'listPlayedPuzzles'
   >
   generate(seed: string): Promise<Generated>
-  /** 하던 생성을 끝낸다. 기다리던 generate는 CancelledError로 마쳐야 한다 */
+  /** 시드마다 만들어 원하는 무게(분)에 가장 가까운 것을 고른다 */
+  generateNear(seeds: string[], wanted: number): Promise<Weighed | null>
+  /** 하던 생성을 끝낸다. 기다리던 생성은 CancelledError로 마쳐야 한다 */
   stop(): void
   /** 자유 게임 시드의 마지막 부분. 영문 소문자와 숫자 16자까지 */
   newNonce(): string
@@ -51,6 +59,15 @@ const check = (job: Job): void => {
   if (job.state === 'cancelled') throw new CancelledError('다른 문제를 요청했습니다')
 }
 
+/** 맞춤에서 만들어 견줄 문제의 수. 셋이면 1초 안팎이다 */
+const FIT_TRIES = 3
+/** 원하는 무게가 이보다 크게 달라졌으면 예비 문제를 다시 고른다 */
+const FIT_DRIFT = 1.2
+
+const fits = ({ puzzle, wanted }: FitPuzzle, plan: FitPlan): boolean =>
+  puzzle.difficulty === plan.difficulty &&
+  Math.max(wanted / plan.weight, plan.weight / wanted) <= FIT_DRIFT
+
 /**
  * 문제를 마련한다. 생성 Worker가 하나라서 화면의 요청이 언제나 먼저이고,
  * 미리 만들던 문제는 멈췄다가 화면의 요청이 끝나면 처음부터 다시 만든다.
@@ -61,6 +78,8 @@ export class PuzzleSupply {
   private last: Promise<unknown> = Promise.resolve()
   private chores = new Map<string, Chore>()
   private working = false
+  /** 가장 나중에 부탁받은 맞춤 예비의 chores 키 */
+  private fitKey = ''
   /** 지금 생성 Worker를 쓰는 쪽 */
   private owner: Job | 'chore' | null = null
 
@@ -78,6 +97,26 @@ export class PuzzleSupply {
       if (await repository.peekReservedPuzzle(difficulty)) return
       const { puzzle } = await this.generate('chore', freeSeed('classic', difficulty, newNonce()))
       if (puzzle) await repository.putReservedPuzzle(puzzle)
+    })
+  }
+
+  /** 맞춤으로 다음에 나올 문제. 준비되지 않았거나 그 사이 원하는 판이 달라졌으면 null */
+  async peekFit(plan: FitPlan): Promise<FitPuzzle | null> {
+    const fit = await this.deps.repository.peekFitPuzzle()
+    return fit && fits(fit, plan) ? fit : null
+  }
+
+  /** 맞는 예비 문제가 없으면 뒤에서 골라 둔다. 기다리는 동안 원하는 판이 바뀌면 나중 것만 만든다. */
+  prepareFit(plan: FitPlan): Promise<void> {
+    // 원하는 판마다 키가 달라 앞서 하던 일에 합쳐지지 않는다.
+    const key = `reserve:fit:${plan.difficulty}:${plan.weight}`
+    this.fitKey = key
+    return this.schedule(key, async () => {
+      if (this.fitKey !== key || (await this.peekFit(plan))) return
+      const made = await this.generateNear('chore', plan)
+      if (made && this.fitKey === key) {
+        await this.deps.repository.putFitPuzzle({ ...made, wanted: plan.weight })
+      }
     })
   }
 
@@ -101,12 +140,29 @@ export class PuzzleSupply {
       if (reserved && job.state === 'cancelled') await repository.putReservedPuzzle(reserved)
       if (reserved) return reserved
       const made = await this.make(job, freeSeed('classic', difficulty, newNonce()))
-      if (made) return made
-      return pickPuzzle(difficulty, await repository.listPlayedPuzzles(difficulty).catch(() => []))
+      return made ?? this.bundled(difficulty)
     })
   }
 
-  /** 기다리는 중인 next나 variant가 생성을 그만두고 내장 문제로 바로 마치게 한다. */
+  /**
+   * 맞춤의 새 판. 맞는 예비 문제, 새로 만들어 고르기, 같은 등급의 내장 문제 순으로 찾는다.
+   * 기록을 읽는 동안에도 취소할 수 있게 load를 여기서 부른다. 읽지 못하면 그 오류로 끝난다.
+   */
+  nextFit(load: () => Promise<FitPlan>): Promise<{ puzzle: Puzzle; plan: FitPlan }> {
+    const { repository } = this.deps
+    return this.request(async job => {
+      job.replaceable = true
+      const plan = await load()
+      check(job)
+      const reserved = await repository.takeFitPuzzle().catch(() => null)
+      if (reserved && job.state === 'cancelled') await repository.putFitPuzzle(reserved)
+      if (reserved && fits(reserved, plan)) return { puzzle: reserved.puzzle, plan }
+      const made = await this.attempt(job, () => this.generateNear(job, plan))
+      return { puzzle: made?.puzzle ?? (await this.bundled(plan.difficulty)), plan }
+    })
+  }
+
+  /** 기다리는 중인 next, nextFit, variant가 생성을 그만두고 내장 문제로 바로 마치게 한다. */
   useBundled(): void {
     const { job } = this
     if (!job?.replaceable) return
@@ -165,6 +221,12 @@ export class PuzzleSupply {
     })
   }
 
+  /** 풀지 않은 것부터 고른 내장 문제 */
+  private async bundled(difficulty: Difficulty): Promise<Puzzle> {
+    const { repository } = this.deps
+    return pickPuzzle(difficulty, await repository.listPlayedPuzzles(difficulty).catch(() => []))
+  }
+
   private async findDaily(job: Job, date: string, track: Track): Promise<Puzzle> {
     const { repository } = this.deps
     const seed = dailySeed(date, track)
@@ -186,6 +248,10 @@ export class PuzzleSupply {
         const value = await work(job)
         check(job)
         return value
+      } catch (error) {
+        // 취소한 뒤에 난 오류는 화면이 실패로 다루지 않게 취소로 알린다.
+        check(job)
+        throw error
       } finally {
         if (this.job === job) this.job = null
         void this.work()
@@ -196,26 +262,45 @@ export class PuzzleSupply {
   }
 
   /** 화면의 요청이 쓸 문제를 만든다. 만들지 못했거나 내장 문제를 골랐으면 null */
-  private async make(job: Job, seed: string): Promise<Puzzle | null> {
-    let puzzle: Puzzle | null = null
+  private make(job: Job, seed: string): Promise<Puzzle | null> {
+    return this.attempt(job, async () => (await this.generate(job, seed)).puzzle)
+  }
+
+  private async attempt<T>(job: Job, work: () => Promise<T | null>): Promise<T | null> {
+    let made: T | null = null
     if (job.state === 'waiting') {
       try {
-        puzzle = (await this.generate(job, seed)).puzzle
+        made = await work()
       } catch {
         // 취소가 아니면 내장 문제로 대신한다.
       }
     }
     check(job)
-    return puzzle
+    return made
+  }
+
+  private generate(owner: Job | 'chore', seed: string): Promise<Generated> {
+    return this.occupy(owner, () => this.deps.generate(seed))
+  }
+
+  private generateNear(
+    owner: Job | 'chore',
+    { difficulty, weight }: FitPlan,
+  ): Promise<Weighed | null> {
+    const { generateNear, newNonce } = this.deps
+    const seeds = Array.from({ length: FIT_TRIES }, () =>
+      freeSeed('classic', difficulty, newNonce()),
+    )
+    return this.occupy(owner, () => generateNear(seeds, weight))
   }
 
   /** 생성 Worker는 한 번에 하나만 만든다. 화면의 요청은 뒤에서 하던 생성을 끝내고 시작한다. */
-  private async generate(owner: Job | 'chore', seed: string): Promise<Generated> {
+  private async occupy<T>(owner: Job | 'chore', work: () => Promise<T>): Promise<T> {
     if (owner === 'chore' && this.job) throw new CancelledError('화면의 요청이 먼저입니다')
     if (this.owner) this.deps.stop()
     this.owner = owner
     try {
-      return await this.deps.generate(seed)
+      return await work()
     } finally {
       if (this.owner === owner) this.owner = null
     }

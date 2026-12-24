@@ -2,10 +2,12 @@ import { TRAIL } from '../data/trail.ts'
 import { challengeMode, periodStart, type Track } from '../engine/seed.ts'
 import type { Difficulty, Puzzle, TechniqueCode, VariantPayload } from '../engine/types.ts'
 import type { GameMode, TrailStep } from '../storage/types.ts'
+import { loadFitPlan } from './fit.ts'
 import type { GameInfo, StartOptions } from './gameTypes.ts'
 import { useNav } from './nav.ts'
-import { repository, useGameStore } from './stores.ts'
+import { repository, useGameStore, useSettingsStore } from './stores.ts'
 import { supply } from './supply.ts'
+import { CancelledError } from './workerClient.ts'
 
 /*
  * 새 판을 여는 함수들. 첫 입력 전에는 저장하지 않으므로, 진행 중이던 판(replaceId)은 그때까지 남아 있다.
@@ -23,6 +25,21 @@ export async function startClassic(
 ): Promise<void> {
   play(await supply.next(difficulty), { mode: 'classic', replaceId })
   void supply.prepare(difficulty)
+}
+
+/** 지금까지의 기록에 맞는 클래식 새 판. 기록을 읽지 못하면 마지막 등급으로 연다. */
+export async function startFit(replaceId?: string): Promise<void> {
+  const next = await supply.nextFit(loadFitPlan).catch((error: unknown) => {
+    if (error instanceof CancelledError) throw error
+    return null
+  })
+  const { settings, update } = useSettingsStore.getState()
+  if (!next) return startClassic(settings.lastDifficulty, replaceId)
+  const { puzzle, plan } = next
+  // 홈의 칭호와 맞춤을 끈 뒤의 등급이 이 값을 따른다.
+  if (settings.lastDifficulty !== plan.difficulty) void update({ lastDifficulty: plan.difficulty })
+  play(puzzle, { mode: 'classic', replaceId })
+  void supply.prepareFit(plan)
 }
 
 /** 저장된 판의 기록이 서로 맞지 않아 이어서 열 수 없다. restartSame으로 같은 문제를 새로 시작할 수 있다. */

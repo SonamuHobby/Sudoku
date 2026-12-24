@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS: PersistedSettings = {
   muted: false,
   volume: 0.7,
   lastDifficulty: 'medium',
+  pickForMe: true,
   nightAsked: false,
 }
 
@@ -36,7 +37,13 @@ export const createSettingsStore = (repository: ISudokuRepository) =>
     saveFailed: false,
 
     async load() {
-      set({ settings: { ...DEFAULT_SETTINGS, ...(await repository.loadSettings()) } })
+      const saved = await repository.loadSettings()
+      // 맞춤이 생기기 전부터 쓰던 사람은 고르던 등급을 그대로 둔다.
+      set({
+        settings: saved
+          ? { ...DEFAULT_SETTINGS, ...saved, pickForMe: saved.pickForMe ?? false }
+          : DEFAULT_SETTINGS,
+      })
     },
 
     async update(patch) {

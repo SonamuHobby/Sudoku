@@ -70,6 +70,7 @@ export function ResultView() {
   const starter = useStarter()
   const [skipped, setSkipped] = useState(() => info?.id === drawnGame)
   const [extras, setExtras] = useState<Extras | null>(null)
+  const [reason, setReason] = useState<string>()
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -87,6 +88,17 @@ export function ResultView() {
       live = false
     }
   }, [info, elapsed])
+
+  // 단추는 기다리지 않고 내놓고, 고른 이유는 판이 준비되면 같은 자리에 채운다.
+  const explain = extras?.next.explain
+  useEffect(() => {
+    if (!explain) return
+    let live = true
+    void explain().then(text => live && setReason(text))
+    return () => {
+      live = false
+    }
+  }, [explain])
 
   // 그리는 동안 누르거나 키를 누르면 바로 완성한다. 누른 단추는 그대로 동작한다.
   useEffect(() => {
@@ -149,7 +161,7 @@ export function ResultView() {
           </div>
         )}
         <div className="next">
-          {next?.reason && <p>{next.reason}</p>}
+          {next?.reason && <p>{reason ?? next.reason}</p>}
           {next && (
             <button
               className="button main"

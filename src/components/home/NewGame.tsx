@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PuzzleKind } from '../../engine/seed.ts'
 import type { Difficulty } from '../../engine/types.ts'
-import { startClassic, startVariant } from '../../state/startGame.ts'
+import { startClassic, startFit, startVariant } from '../../state/startGame.ts'
 import { useSettingsStore } from '../../state/stores.ts'
 import { supply } from '../../state/supply.ts'
 import type { SessionSummary } from '../../storage/types.ts'
+import { knotText, PICK_LATER, pickedText, PICKING } from '../common/fitText.ts'
 import { DIFFICULTIES, gameTitle, GRADE } from '../common/text.ts'
 import { KINDS, levelsOf } from './kinds.ts'
+import { type FitPick, useFitPick, useNextKnots } from './useNextPuzzle.ts'
 import type { Starter } from './useStarter.ts'
 import { WaitingBox } from './WaitingBox.tsx'
 
@@ -17,29 +19,9 @@ function fitLevel(kind: PuzzleKind, chosen: Difficulty): Difficulty {
   return levels.findLast(level => DIFFICULTIES.indexOf(level) <= limit) ?? levels[0]!
 }
 
-const onVisibility = (listener: () => void): (() => void) => {
-  document.addEventListener('visibilitychange', listener)
-  return () => document.removeEventListener('visibilitychange', listener)
-}
-
-/** 다음에 나올 클래식 문제의 예상 옹이 수. 홈이 보이는 동안 예비 문제를 만들고, 아직 없으면 undefined */
-function useNextKnots(difficulty: Difficulty, on: boolean): number | undefined {
-  const [found, setFound] = useState<{ difficulty: Difficulty; knots: number } | null>(null)
-  const hidden = useSyncExternalStore(onVisibility, () => document.hidden)
-  useEffect(() => {
-    if (hidden || !on) return
-    let live = true
-    const look = async (): Promise<void> => {
-      const puzzle = await supply.peek(difficulty).catch(() => null)
-      if (live && puzzle) setFound({ difficulty, knots: puzzle.knots })
-    }
-    void look()
-    void supply.prepare(difficulty).then(look)
-    return () => {
-      live = false
-    }
-  }, [difficulty, hidden, on])
-  return found?.difficulty === difficulty ? found.knots : undefined
+function fitText(pick: FitPick | null): string {
+  if (!pick?.plan) return pick?.settled ? PICK_LATER : PICKING
+  return pick.settled || pick.plan.first ? pickedText(pick.plan, pick.knots) : PICKING
 }
 
 interface Props {
@@ -51,6 +33,7 @@ interface Props {
 
 export function NewGame({ sessions, main, starter }: Props) {
   const chosen = useSettingsStore(state => state.settings.lastDifficulty)
+  const pickForMe = useSettingsStore(state => state.settings.pickForMe)
   const checked = useSettingsStore(state => state.settings.checkAnswers)
   const update = useSettingsStore(state => state.update)
   const [kind, setKind] = useState<PuzzleKind>('classic')
@@ -58,8 +41,12 @@ export function NewGame({ sessions, main, starter }: Props) {
   const startButton = useRef<HTMLButtonElement>(null)
   const confirmButton = useRef<HTMLButtonElement>(null)
 
+  const classic = kind === 'classic'
+  const picking = classic && pickForMe
+  // 홈이 기록을 다시 읽을 때마다 sessions가 새 배열이 된다.
+  const pick = useFitPick(picking, sessions)
   const difficulty = fitLevel(kind, chosen)
-  const knots = useNextKnots(difficulty, kind === 'classic')
+  const knots = useNextKnots(difficulty, classic && !picking)
   const playing = sessions.find(session => session.mode === kind)
   const { waiting, failure, run, cancel } = starter
   const busy = waiting?.key === 'new'
@@ -73,18 +60,16 @@ export function NewGame({ sessions, main, starter }: Props) {
     setAsking(false)
     startButton.current?.focus()
     void run('new', () =>
-      kind === 'classic'
-        ? startClassic(difficulty, replaceId)
-        : startVariant(kind, difficulty, replaceId),
+      picking
+        ? startFit(replaceId)
+        : kind === 'classic'
+          ? startClassic(difficulty, replaceId)
+          : startVariant(kind, difficulty, replaceId),
     )
   }
   const { description } = KINDS[kind]
-  const knotText = knots
-    ? ` 막히는 구간인 옹이는 모두 ${knots}개입니다.`
-    : knots === 0
-      ? ' 막히는 구간 없이 끝까지 이어집니다.'
-      : ''
-  const newName = `${kind === 'classic' ? '' : `${KINDS[kind].name} `}${GRADE[difficulty].name}`
+  const picked = picking ? pick?.plan?.difficulty : difficulty
+  const newName = `${classic ? '' : `${KINDS[kind].name} `}${picked ? GRADE[picked].name : '맞춤'}`
 
   return (
     <section className="new-game" aria-labelledby="new-game-title">
@@ -114,13 +99,23 @@ export function NewGame({ sessions, main, starter }: Props) {
       >
         시작
       </button>
-      <p className="new-game-text">{description ?? GRADE[difficulty].description + knotText}</p>
+      <p className="new-game-text">
+        {picking ? fitText(pick) : (description ?? GRADE[difficulty].description + knotText(knots))}
+      </p>
       <div className="grades" role="group" aria-label="난이도">
+        {classic && (
+          <button aria-pressed={picking} onClick={() => void update({ pickForMe: true })}>
+            맞춤
+          </button>
+        )}
         {levelsOf(kind).map(grade => (
           <button
             key={grade}
-            aria-pressed={grade === difficulty}
-            onClick={() => void update({ lastDifficulty: grade })}
+            aria-pressed={!picking && grade === difficulty}
+            // 대각선과 킬러에는 맞춤이 없으므로, 거기서 고른 등급이 클래식의 맞춤을 끄지 않는다.
+            onClick={() =>
+              void update({ lastDifficulty: grade, ...(classic && { pickForMe: false }) })
+            }
           >
             {GRADE[grade].name}
           </button>

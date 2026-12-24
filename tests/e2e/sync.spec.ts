@@ -182,8 +182,12 @@ test.describe('TC-E2E-21 구글 로그인', () => {
 
     const office = await openPc(browser, cloud, 'office')
     await expect(resumeSaved(office.page)).toHaveCount(0)
+    const pick = office.page.locator('.new-game-text')
+    await expect(pick).toContainText('첫 판은 중급으로 시작합니다.')
     await link(office.page)
     await expect(finished(office.page, 1)).toBeVisible()
+    // 가져온 기록에 맞춰 맞춤도 다시 고른다.
+    await expect(pick).toContainText('지금까지 푼 기록에 맞춰')
     await expect(office.page.getByRole('main')).toContainText('뿌리까지 솔방울 15개')
     await resumeSaved(office.page).click()
     await expect(cellAt(office.page, blanks[0]!)).toHaveAccessibleName(/입력 숫자/)

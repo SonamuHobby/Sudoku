@@ -27,6 +27,7 @@
 | [08_QA_AND_TEST_PLAN.md](08_QA_AND_TEST_PLAN.md) | 테스트 ID, 실패 사례, 측정 조건 | 전체 |
 | [09_DESIGN_REVIEW.md](09_DESIGN_REVIEW.md) | 설계 가정의 실험 결과와 결정 이유 | 참고 |
 | [10_GOOGLE_LOGIN_SETUP.md](10_GOOGLE_LOGIN_SETUP.md) | 게임을 만드는 쪽이 한 번 하는 구글 등록 | P7 |
+| [11_FIT_PUZZLE_DESIGN.md](11_FIT_PUZZLE_DESIGN.md) | 맞춤 판을 고르는 규칙과 근거, [화면 시안](design/fit-puzzle.html) | P6 |
 | [design/screens.html](design/screens.html) | 홈·플레이·완주·숲길 화면 시안. 배치와 색의 기준이며 수치 규칙은 04를 따름 | P2·P4·P6 |
 
 ## 3. 반드시 지킬 원칙

@@ -15,6 +15,7 @@ import { makeBackup } from '../../src/storage/backup.ts'
 import type { ISudokuRepository } from '../../src/storage/repository.ts'
 import { localDateOf } from '../../src/storage/stats.ts'
 import type {
+  FitPuzzle,
   GameResult,
   NewGame,
   PersistedSettings,
@@ -150,6 +151,7 @@ export const SETTINGS: PersistedSettings = {
   muted: false,
   volume: 0.7,
   lastDifficulty: 'hard',
+  pickForMe: true,
   nightAsked: false,
 }
 
@@ -292,6 +294,9 @@ export const scenarios: readonly Scenario[] = [
       same(await repository.loadSettings(), null, '설정')
       same(await repository.getRecentResults('classic', 'easy', 5), [], '최근 결과')
       same(await repository.takeReservedPuzzle('easy'), null, '예비 문제')
+      same(await repository.getFitGames(), [], '맞춤의 근거')
+      same(await repository.peekFitPuzzle(), null, '맞춤 예비 미리 보기')
+      same(await repository.takeFitPuzzle(), null, '맞춤 예비')
       same(await repository.getDailyPuzzle('v1:daily'), null, '오늘의 도전 문제')
       same(await repository.getStatsSummary(), { groups: [] }, '통계')
       same(await repository.listDailyRecords(), [], '오늘의 도전 기록')
@@ -627,6 +632,93 @@ export const scenarios: readonly Scenario[] = [
       await repository.putDailyPuzzle(seed, puzzle(seed, 'hard'))
       same(await again.getDailyPuzzle(seed), puzzle(seed, 'hard'), '오늘의 도전 문제')
       same(await again.getDailyPuzzle(seed), puzzle(seed, 'hard'), '다시 읽기')
+    },
+  },
+  {
+    name: '맞춤의 근거는 클래식과 도전에서 완주했거나 그만둔 판이다',
+    async run({ create, reopen }) {
+      const repository = await create()
+      const rating: NewGame['rating'] = {
+        version: 'v1',
+        maxTier: 2,
+        knots: 1,
+        path: (['FULL_HOUSE', 'NAKED_SINGLE', 'NAKED_PAIR', 'HIDDEN_SINGLE_BOX'] as const).map(
+          technique => ({ technique, cells: [], digits: 0, units: [], eliminations: [] }),
+        ),
+      }
+      await finish(
+        repository,
+        'a',
+        { rating, difficulty: 'medium', checked: true },
+        { endedAt: time(1), elapsedMs: 700, hintsUsed: 2, mistakes: 3 },
+      )
+      await finish(repository, 'b', daily('2026-12-23'))
+      await finish(repository, 'c', { mode: 'weekly', dailyDate: '2026-12-20', track: 'week' })
+      await finish(repository, 'd', { mode: 'monthly', dailyDate: '2026-12-01', track: 'month' })
+      await finish(repository, 'e', trail('X_WING', 'gate'))
+      await finish(repository, 'f', { mode: 'custom' })
+      await finish(repository, 'g', { mode: 'diagonal' })
+      await finish(repository, 'h', { mode: 'killer' })
+      await repository.startGame(realGame('i', { rating }))
+      await repository.saveTurn(turn('i', 0))
+      // 새 판에 자리를 내준 i는 그만둔 판이고, j는 아직 푸는 중이다.
+      await repository.startGame(realGame('j', { startedAt: time(9) }), 'i')
+      const games = await (await reopen()).getFitGames()
+      games.sort((x, y) => (x.id < y.id ? -1 : 1))
+      same(games.map(({ id }) => id), ['a', 'b', 'c', 'd', 'i'], '세는 판')
+      same(
+        games[0],
+        {
+          id: 'a',
+          puzzleId: PUZZLE.id,
+          difficulty: 'medium',
+          completed: true,
+          endedAt: time(1),
+          elapsedMs: 700,
+          hintsUsed: 2,
+          mistakes: 3,
+          checked: true,
+          weight: 280 / 60,
+        },
+        '완주한 판',
+      )
+      same(
+        games[4],
+        {
+          id: 'i',
+          puzzleId: PUZZLE.id,
+          difficulty: 'easy',
+          completed: false,
+          endedAt: time(9),
+          elapsedMs: 1000,
+          hintsUsed: 0,
+          mistakes: 0,
+          weight: 280 / 60,
+        },
+        '그만둔 판',
+      )
+    },
+  },
+  {
+    name: '맞춤의 예비 문제는 하나이고 꺼내면 사라진다. 난이도의 예비 문제와 섞이지 않고 백업에 없다',
+    async run({ create, reopen }) {
+      const repository = await create()
+      const fit = (id: string, difficulty: Difficulty): FitPuzzle => ({
+        puzzle: { id, version: 'v1', seed: id, difficulty, givens: GIVENS, knots: 2 },
+        weight: 20.5,
+        wanted: 19,
+      })
+      await repository.putReservedPuzzle(fit('plain', 'hard').puzzle)
+      await repository.putFitPuzzle(fit('fit-one', 'easy'))
+      await repository.putFitPuzzle(fit('fit-two', 'hard'))
+      const again = await reopen()
+      const backup = JSON.stringify(await again.exportBackupBundle(NOW))
+      same(backup.includes('fit-two'), false, '백업에 들어갔는지')
+      same(await again.peekFitPuzzle(), fit('fit-two', 'hard'), '미리 보기')
+      same(await again.takeFitPuzzle(), fit('fit-two', 'hard'), '꺼낸 문제')
+      same(await again.takeFitPuzzle(), null, '다시 꺼내기')
+      same(await again.peekFitPuzzle(), null, '꺼낸 뒤 미리 보기')
+      same((await again.peekReservedPuzzle('hard'))?.id, 'plain', '상급의 예비 문제')
     },
   },
   {

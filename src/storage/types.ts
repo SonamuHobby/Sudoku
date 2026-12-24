@@ -256,10 +256,19 @@ export interface PracticeStat {
 
 export type PracticeSummary = PracticeStat[]
 
-/** 저장해 둔 문제. key는 예비 문제면 reserve:<난이도>, 도전이면 전체 시드 */
+/** 저장해 둔 문제. key는 예비 문제면 reserve:<난이도>, 맞춤의 예비면 reserve:fit, 도전이면 전체 시드 */
 export interface PuzzleRecord {
   key: string
   puzzle: Puzzle
+}
+
+/** 기록에 맞춰 미리 골라 둔 문제 */
+export interface FitPuzzle {
+  puzzle: Puzzle
+  /** 이 문제의 무게(분) */
+  weight: number
+  /** 고를 때 원하던 무게(분) */
+  wanted: number
 }
 
 export interface PersistedSettings {
@@ -287,6 +296,8 @@ export interface PersistedSettings {
   /** 0~1 */
   volume: number
   lastDifficulty: Difficulty
+  /** 새 판을 기록에 맞춰 고른다. 켜져 있으면 lastDifficulty는 마지막으로 골라 준 등급이다 */
+  pickForMe: boolean
   /** 어두운 화면 권유에 답했다 */
   nightAsked: boolean
 }

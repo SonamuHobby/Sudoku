@@ -407,6 +407,7 @@ const settings = record<Partial<PersistedSettings>>({
   muted: maybe(flag),
   volume: maybe(amount(0, 1)),
   lastDifficulty: maybe(difficulty),
+  pickForMe: maybe(flag),
   nightAsked: maybe(flag),
 }) as Check<PersistedSettings>
 

@@ -1,5 +1,6 @@
 import { parseGrid } from '../engine/board.ts'
 import { solveExact } from '../engine/exactSolver.ts'
+import type { FitGame } from '../engine/fit.ts'
 import { analyzeGame, sealsOf } from '../engine/gameAnalysis.ts'
 import { rulesFor } from '../engine/topology.ts'
 import type { Difficulty, Puzzle, Rating, SolveStep, TechniqueCode } from '../engine/types.ts'
@@ -12,11 +13,14 @@ import {
   byUnlock,
   completionWrites,
   ConflictError,
+  countsForFit,
+  FIT_KEY,
   freeingFirst,
   type ISudokuRepository,
   nextRecord,
   type RecordWrites,
   reserveKey,
+  toFitGame,
   toRing,
   toSummary,
   withFullResult,
@@ -26,6 +30,7 @@ import { byEnd, type GameFields, practiceSummary, summarize, toRecent } from './
 import type {
   AchievementRecord,
   DailyRecord,
+  FitPuzzle,
   GameMode,
   GameRecord,
   GameResult,
@@ -52,6 +57,7 @@ const BACKFILL = 'backfill'
 const BACKED_UP = ['games', 'events', 'dailies', 'achievements', 'trail', 'practice', 'settings']
 
 type StoredEvent = GameEvent & { gameId: string }
+type FitRecord = PuzzleRecord & FitPuzzle
 
 /**
  * 풀이 경로는 JSON 글로 묶어 둔다. 배열로 두면 완주한 판 1,000개를 읽는 데 190ms, 글로 두면 120ms가 든다.
@@ -109,6 +115,7 @@ async function readAll(tx: IDBTransaction): Promise<Contents> {
   }
 }
 
+const withoutKey = ({ key: _, ...fit }: FitRecord): FitPuzzle => fit
 const withoutGameId = ({ gameId: _, ...event }: StoredEvent): GameEvent => event as GameEvent
 
 function analyze(game: GameRecord, events: readonly GameEvent[]) {
@@ -321,6 +328,34 @@ export class IndexedDbRepository implements ISudokuRepository {
 
   putReservedPuzzle(puzzle: Puzzle): Promise<void> {
     return this.put('puzzles', { key: reserveKey(puzzle.difficulty), puzzle })
+  }
+
+  getFitGames(): Promise<FitGame[]> {
+    return this.run(['games'], 'readonly', async tx => {
+      // 진행 중인 판에는 endedAt이 없어 이 색인에 들어가지 않는다.
+      const games = await done<StoredGame[]>(tx.objectStore('games').index('endedAt').getAll())
+      return games.filter(countsForFit).map(game => toFitGame(unpack(game)))
+    })
+  }
+
+  takeFitPuzzle(): Promise<FitPuzzle | null> {
+    return this.run(['puzzles'], 'readwrite', async tx => {
+      const puzzles = tx.objectStore('puzzles')
+      const stored = await done<FitRecord | undefined>(puzzles.get(FIT_KEY))
+      puzzles.delete(FIT_KEY)
+      return stored ? withoutKey(stored) : null
+    })
+  }
+
+  peekFitPuzzle(): Promise<FitPuzzle | null> {
+    return this.run(['puzzles'], 'readonly', async tx => {
+      const stored = await done<FitRecord | undefined>(tx.objectStore('puzzles').get(FIT_KEY))
+      return stored ? withoutKey(stored) : null
+    })
+  }
+
+  putFitPuzzle(fit: FitPuzzle): Promise<void> {
+    return this.put('puzzles', { key: FIT_KEY, ...fit } satisfies FitRecord)
   }
 
   getDailyPuzzle(versionedSeed: string): Promise<Puzzle | null> {
