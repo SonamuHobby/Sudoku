@@ -126,4 +126,6 @@ pnpm release
 
 ## 라이선스
 
+소스는 [MIT 라이선스](LICENSE)로 공개합니다. 글꼴과 다른 사람이 만든 소프트웨어는 각자의 라이선스를 따릅니다.
+
 게임에 든 글꼴과 소프트웨어의 라이선스는 [src/licenses.txt](src/licenses.txt)에 있고, 게임의 설정에서도 볼 수 있습니다. 라이브러리를 더하거나 올린 뒤에는 `node scripts/notices.ts`로 다시 만듭니다.

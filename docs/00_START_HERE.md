@@ -47,7 +47,7 @@
 
 ```text
 제품명             Sonamu Sudoku (소나무 스도쿠)
-원격 저장소        https://github.com/SonamuHobby/Sudoku (Private)
+원격 저장소        https://github.com/SonamuHobby/Sudoku (공개, MIT)
 로컬 워크스페이스  D:\MyCode\myhobby\Sudoku
 앱 식별자          com.sonamuhobby.sudoku
 프론트엔드         React 19, TypeScript 5.x, Vite, Zustand, 일반 CSS(변수 토큰, 스프링은 linear() 이징)

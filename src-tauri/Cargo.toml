@@ -3,6 +3,7 @@ name = "sonamu-sudoku"
 version = "1.0.0"
 description = "소나무 스도쿠 Windows 앱"
 edition = "2024"
+license = "MIT"
 publish = false
 
 [lib]

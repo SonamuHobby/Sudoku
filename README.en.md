@@ -128,4 +128,6 @@ If you are about to work on the code for the first time, read the [starting guid
 
 ## Licenses
 
+The source code is released under the [MIT License](LICENSE). Fonts and third-party software keep their own licenses.
+
 Licenses for the fonts and software in the game are in [src/licenses.txt](src/licenses.txt), and you can also read them in Settings. After adding or updating a library, run `node scripts/notices.ts` to rebuild the file.

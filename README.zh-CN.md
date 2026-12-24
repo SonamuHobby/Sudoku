@@ -126,4 +126,6 @@ pnpm release
 
 ## 许可
 
+源代码以 [MIT 许可证](LICENSE)发布。字体和第三方软件遵循各自的许可。
+
 游戏所用字体和软件的许可内容见 [src/licenses.txt](src/licenses.txt)，也可以在游戏的设置中查看。添加或更新库之后，请运行 `node scripts/notices.ts` 重新生成。
