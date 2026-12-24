@@ -1,11 +1,11 @@
 {
-  "version": "1.0.15",
-  "notes": "{\"ko\":\"한국어, 영어, 중국어, 일본어 가운데 골라서 할 수 있습니다. 설정에서 바꿉니다.\\n새 버전이 나오면 게임을 끌 때 저절로 업데이트합니다.\\n누구나 구글 계정으로 로그인해 다른 PC에서 이어서 풀 수 있습니다.\\n'맞춤'을 고르면 지금 실력에 맞는 판을 골라 줍니다.\",\"en\":\"Play in English, Korean, Chinese or Japanese. Choose your language in Settings.\\nNew versions install by themselves when you close the game.\\nAnyone can sign in with Google and pick up where they left off on another PC.\\nChoose For You to get puzzles that match your level.\",\"zh-CN\":\"现在支持简体中文、英语、韩语和日语，可在设置中切换。\\n有新版本时，关闭游戏后会自动更新。\\n所有人都可以用 Google 账号登录，在另一台电脑上接着玩。\\n选择“推荐”，即可获得适合你当前水平的题目。\",\"ja\":\"日本語、英語、韓国語、中国語で遊べます。設定で切り替えられます。\\n新しいバージョンは、ゲームを閉じるときに自動で更新されます。\\nだれでも Google アカウントでログインして、別の PC で続きから遊べます。\\n「おまかせ」を選ぶと、今の実力に合った問題が出ます。\"}",
-  "pub_date": "2026-12-24T03:30:10.399Z",
+  "version": "1.0.19",
+  "notes": "{\"ko\":\"설정에서 게임에 든 글꼴과 소프트웨어의 라이선스를 볼 수 있습니다.\",\"en\":\"You can read the licenses for the game's fonts and software in Settings.\",\"zh-CN\":\"可以在设置中查看游戏所用字体和软件的许可内容。\",\"ja\":\"ゲームに含まれるフォントとソフトウェアのライセンスを、設定で読めるようになりました。\"}",
+  "pub_date": "2026-12-24T04:09:13.896Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTN2JCMTdFMkV3N3VXTXBXRXFVK0dTdStxeFo0U09HeUxhL09uTkQ5NjA2b1M4ZVI4YjNpTHpBSXJSdWJOS0lRbUVYUlhIK0hZSE5FTmRkWU41UTVZWG5PTnAxQmU4VHdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MDgzMDEwCWZpbGU6U29uYW11IFN1ZG9rdV8xLjAuMTVfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xNQpieER6cmNFVHkrYXJ1WFNwZE5RT3JJemNxSzQrcVY0UXNhcmVxbThLMTFMRmVSKzdSUXA1bXhJbkhlRVczaVN5Slg4NkZmZHBTcktaOWFaTGZQL2hBZz09Cg==",
-      "url": "https://sudoku.sonamudev.com/download/SonamuSudoku_1.0.15_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTN2JCMTdFMkV3N3Yyc3F2U1NtRTF5czBmckhRWnU2b2REUUNrOWNhYVc5NVZoT2E0enRocmZnWFFMNHNpdUk2K00xWER6SG0rZyt6THBzVGtuRmQ2VFlSM21iU1pzQWdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MDg1MzUzCWZpbGU6U29uYW11IFN1ZG9rdV8xLjAuMTlfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4xOQowSUYzT3NiSTR2N0xNeUZPRncrM1hDVmtTcElPNjE2TFpuSnlDSlgrNmtydDQ5Mk9hSHdKemVEN1JjZGlWTXplcUJjSFpxbGFkUmhTOHh2RUkxbGNCZz09Cg==",
+      "url": "https://sudoku.sonamudev.com/download/SonamuSudoku_1.0.19_x64-setup.exe"
     }
   }
 }
