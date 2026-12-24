@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { isDesktop } from './index.ts'
+import { isDesktop } from './desktop.ts'
 
 const SETTLE_MS = 1_000
 

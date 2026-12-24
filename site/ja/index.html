@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sonamu Sudoku：一問ごとに年輪が刻まれるWindows用の数独</title>
+    <meta name="description" content="行き詰まったところを自力で抜け、一問ごとの解き方が年輪に残るWindows用の数独。広告も課金もなく、オフラインでも遊べます。" />
+    <meta name="theme-color" content="#17392F" />
+    <meta property="og:title" content="Sonamu Sudoku" />
+    <meta property="og:description" content="一問ごとの解き方が年輪に残るWindows用の数独" />
+    <meta property="og:image" content="https://sudoku.sonamudev.com/assets/img/ja/og.jpg" />
+    <link rel="canonical" href="https://sudoku.sonamudev.com/ja/" />
+    <link rel="alternate" hreflang="ko" href="https://sudoku.sonamudev.com/ko/" />
+    <link rel="alternate" hreflang="en" href="https://sudoku.sonamudev.com/en/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://sudoku.sonamudev.com/zh-CN/" />
+    <link rel="alternate" hreflang="ja" href="https://sudoku.sonamudev.com/ja/" />
+    <link rel="alternate" hreflang="x-default" href="https://sudoku.sonamudev.com/" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
+    <script type="module" src="/tree.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="bar" aria-label="メインメニュー">
+        <a href="#hint">ヒント</a>
+        <a href="#account">記録とアカウント</a>
+        <a href="#install">インストール</a>
+      </nav>
+      <div class="tree"><img src="/assets/img/tree.svg" alt="" /></div>
+      <div class="hero-text">
+        <h1 class="name">Sonamu Sudoku</h1>
+        <p class="lead">
+          1問解くたびに年輪が1本増える、Windows用の数独です。行き詰まったところを自力で抜ける楽しさを大切にしました。
+        </p>
+        <!-- 공개하면 두 단추를 <a class="button" href="/download/<설치 파일>">Windows版をダウンロード</a>로 되돌린다. 파일 이름은 pnpm release가 알려 준다. -->
+        <span class="button soon">ダウンロード準備中</span>
+        <p class="terms">Windows 11、約6MB。広告、課金、会員登録はありません。</p>
+        <div class="grow">
+          <label for="games"><span id="count">64</span>問を解いた木</label>
+          <input id="games" type="range" min="1" max="80" value="64" />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="light hint" id="hint">
+        <div>
+          <h2 class="rise"><span style="display:inline-block">答えより、</span><span style="display:inline-block">まず見る場所</span></h2>
+          <p class="lead rise" style="--i: 1">ヒントを押しても、数字がすぐに埋まることはありません。必要なところまで見たら、あとは自分で解きます。</p>
+          <div class="stages rise" style="--i: 2">
+            <div>
+              <h3>場所</h3>
+              <p>今解けるところがどこかだけを教えます。</p>
+            </div>
+            <div>
+              <h3>根拠</h3>
+              <p>どの数字のおかげで解けるのかを、盤面に示します。</p>
+            </div>
+            <div>
+              <h3>説明</h3>
+              <p>理由を読んで、自分で数字を入れてみます。本当に必要なときだけ、自動で入れてもらえます。</p>
+            </div>
+          </div>
+        </div>
+        <img class="rise" src="/assets/img/ja/hint.webp" width="1600" height="1075" loading="lazy" alt="中級の問題を解いている画面。右のヒント欄に、2段階目の根拠が表示されている。" />
+      </section>
+
+      <section class="ring" id="ring">
+        <h2 class="rise"><span style="display:inline-block">解いたとおりに、</span><span style="display:inline-block">年輪が刻まれます</span></h2>
+        <p class="lead rise" style="--i: 1">長く悩んだマスでは年輪がふくらみ、行き詰まってから抜け出したところには節（ふし）が残ります。どこで行き詰まり、何で解いたのかをあとから見返せます。</p>
+        <img class="rise" src="/assets/img/ja/result.webp" width="1600" height="870" loading="lazy" alt="エキスパートの問題をクリアした画面。左に今回の年輪、右にかかった時間ともらった松ぼっくりが見える。" />
+      </section>
+
+      <section class="play" id="play">
+        <h2 class="rise"><span style="display:inline-block">今日の一問、</span><span style="display:inline-block">どう解きますか</span></h2>
+        <div class="play-list">
+          <div class="wide rise">
+            <h3>新しい問題</h3>
+            <p>クラシック、対角線、キラーを、初級からマスターまで5段階の難易度でその場で作ります。どの問題も答えは1つで、当てずっぽうなしに、論理だけで最後まで解けます。</p>
+          </div>
+          <div class="wide rise" style="--i: 1">
+            <h3>おまかせ</h3>
+            <p>難易度に迷ったら、おまかせください。これまでに解いた問題をもとに、5問中4問くらいは自力で解けそうな問題を選びます。</p>
+          </div>
+          <div class="rise">
+            <h3>チャレンジ</h3>
+            <p>デイリーが2問、ウィークリーが1問、マンスリーが1問。逃した日の問題は、カレンダーから解けます。</p>
+          </div>
+          <div class="rise" style="--i: 1">
+            <h3>森の道</h3>
+            <p>裸のシングルからシンプルカラーリングまで、11個のテクニックを1つずつ学び、そのテクニックが欠かせない関門に挑みます。</p>
+          </div>
+          <div class="rise" style="--i: 2">
+            <h3>称号</h3>
+            <p>クリアすると松ぼっくりがたまります。種から始まり、千年松まで12段階で育ちます。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="themes">
+        <div class="themes-head">
+          <h2 class="rise"><span style="display:inline-block">目にやさしい</span><span style="display:inline-block">色を選べます</span></h2>
+          <p class="lead rise" style="--i: 1">松、紙、晴れ、夕焼け、海、桜、夜、くっきり（ハイコントラスト）の8種類です。キーボードだけでも、最後まで解けます。</p>
+        </div>
+        <div class="themes">
+          <figure class="rise"><img src="/assets/img/sunset.webp" width="900" height="900" loading="lazy" alt="夕焼けテーマの盤面" /><figcaption>夕焼け</figcaption></figure>
+          <figure class="rise" style="--i: 1"><img src="/assets/img/sea.webp" width="900" height="900" loading="lazy" alt="海テーマの盤面" /><figcaption>海</figcaption></figure>
+          <figure class="rise" style="--i: 2"><img src="/assets/img/blossom.webp" width="900" height="900" loading="lazy" alt="桜テーマの盤面" /><figcaption>桜</figcaption></figure>
+          <figure class="rise" style="--i: 3"><img src="/assets/img/night.webp" width="900" height="900" loading="lazy" alt="夜テーマの盤面" /><figcaption>夜</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="light" id="account">
+        <h2 class="rise"><span style="display:inline-block">記録は、自分のPCと</span><span style="display:inline-block">アカウントだけに</span></h2>
+        <div class="data">
+          <div class="rise">
+            <h3>ログインしない場合</h3>
+            <p>記録はこのPCだけに保存されます。すべてのゲームをそのまま遊べて、インターネットも必要ありません。ほかのPCに移すときは、バックアップファイルを使います。</p>
+          </div>
+          <div class="rise" style="--i: 1">
+            <h3>Googleでログインした場合</h3>
+            <p>統計、称号、途中の問題が、自分のGoogleドライブにあるこのゲーム専用の領域に保存され、ほかのPCでも続きから遊べます。ドライブのほかのファイルは見られません。アカウントのメールアドレスは、どのアカウントかを画面に表示するときだけ使います。</p>
+            <p><a href="privacy">プライバシーポリシー</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="install" id="install">
+        <div>
+          <h2 class="rise"><span style="display:inline-block">インストールして、</span><span style="display:inline-block">すぐスタート</span></h2>
+          <span class="button soon rise" style="--i: 1">ダウンロード準備中</span>
+        </div>
+        <dl>
+          <div class="rise">
+            <dt>青い警告画面が出たら</dt>
+            <dd>Windowsが認める署名がまだないため、「WindowsによってPCが保護されました」という画面が出ることがあります。このページからダウンロードしたファイルに間違いなければ、「詳細情報」を押して「実行」を選んでください。</dd>
+          </div>
+          <div class="rise" style="--i: 1">
+            <dt>新しいバージョンが出たら</dt>
+            <dd>ゲームが自動でダウンロードしておき、最初の画面でお知らせします。記録とログイン状態は残ります。</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer>
+      <p class="name">Sonamu Sudoku</p>
+      <ul>
+        <li><a href="privacy">プライバシーポリシー</a></li>
+        <li><a href="privacy#contact">お問い合わせ</a></li>
+      </ul>
+      <ul class="languages" aria-label="言語">
+        <li><a href="/ko/" lang="ko" hreflang="ko">한국어</a></li>
+        <li><a href="/en/" lang="en" hreflang="en">English</a></li>
+        <li><a href="/zh-CN/" lang="zh-CN" hreflang="zh-CN">简体中文</a></li>
+        <li><a href="/ja/" lang="ja" hreflang="ja" aria-current="true">日本語</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>

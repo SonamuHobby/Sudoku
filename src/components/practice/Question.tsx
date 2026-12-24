@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { digitsFromMask, digitToBit, singleBitToDigit } from '../../engine/bitmask.ts'
-import { josa } from '../../engine/explain.ts'
 import { type Drill, drillState, type DrillVerdict, judgeDrill } from '../../engine/practice.ts'
 import { techniqueOf } from '../../engine/techniques/index.ts'
 import type { Elimination } from '../../engine/types.ts'
+import { t } from '../../i18n/index.ts'
 import { cellName } from '../common/text.ts'
 import { EvidenceMarks, helpOf, StepBoard } from '../guide/evidence.tsx'
 import { BoardField } from './BoardField.tsx'
@@ -77,10 +77,15 @@ export function Question(props: Props) {
     if (result.status === 'correct') onCorrect()
   }
   const describe = (cell: number): string => {
-    if (values[cell]) return `${cellName(cell)}, ${values[cell]}`
-    const chosen = digitsFromMask(maskAt(cell)).join(', ')
-    const picked = chosen && (placing ? `, ${chosen} 고름` : `, 지울 후보로 고른 숫자 ${chosen}`)
-    return `${cellName(cell)}, 후보 ${digitsFromMask(cands[cell]!).join(', ')}${picked}`
+    const where = { cell: cellName(cell) }
+    if (values[cell]) return t('practice.cellFilled', { ...where, digit: values[cell] })
+    const digitsText = (mask: number): string => digitsFromMask(mask).join(t('list.separator'))
+    const notes = digitsText(cands[cell]!)
+    const chosen = digitsText(maskAt(cell))
+    if (!chosen) return t('practice.cellNotes', { ...where, notes })
+    return placing
+      ? t('practice.cellPlaced', { ...where, notes, digit: chosen })
+      : t('practice.cellStruck', { ...where, notes, digits: chosen })
   }
 
   const [placed] = placing ? picks : []
@@ -91,19 +96,21 @@ export function Question(props: Props) {
         <h2>{name}</h2>
         {intro && <p>{intro}</p>}
         <p className="bench-ask">
-          {placing
-            ? `${josa(name, '으로', '로')} 숫자가 정해지는 칸을 찾아 그 숫자를 놓아 보세요.`
-            : `${josa(name, '으로', '로')} 지울 수 있는 후보를 모두 골라 보세요.`}
+          {t(placing ? 'practice.askPlace' : 'practice.askStrike', { technique: name })}
         </p>
       </div>
 
       <div className="bench-board">
         {settled ? (
-          <StepBoard label={`${name} 풀이`} state={state} step={verdict.step} />
+          <StepBoard
+            label={t('practice.solution', { technique: name })}
+            state={state}
+            step={verdict.step}
+          />
         ) : (
           <BoardField
             ref={field}
-            label={`${name} 문제. 방향키로 칸을 옮기고 숫자 키로 ${placing ? '숫자를 놓습니다' : '지울 후보를 고릅니다'}. 엔터 키로 확인합니다.`}
+            label={t(placing ? 'practice.fieldPlace' : 'practice.fieldStrike', { technique: name })}
             values={placed ? values.with(placed.cell, singleBitToDigit(placed.mask)) : values}
             givens={values}
             notes={cands}
@@ -129,18 +136,18 @@ export function Question(props: Props) {
 
       <div className="bench-side">
         <div className="bench-result" aria-live="polite">
-          {empty && <p>{placing ? '놓을 숫자를 먼저 골라 주세요.' : '지울 후보를 먼저 골라 주세요.'}</p>}
+          {empty && <p>{t(placing ? 'practice.emptyPlace' : 'practice.emptyStrike')}</p>}
           {verdict?.status === 'partial' && <p>{verdict.message}</p>}
           {verdict?.status === 'correct' && (
             <>
-              <h3>맞습니다</h3>
+              <h3>{t('practice.correct')}</h3>
               <p>{verdict.message}</p>
             </>
           )}
           {verdict?.status === 'wrong' && (
             <>
-              <h3>{josa(name, '으로', '로')} 설명되지 않는 답입니다</h3>
-              <p>이 보드에서는 이렇게 찾을 수 있습니다. {verdict.message}</p>
+              <h3>{t('practice.wrong', { technique: name })}</h3>
+              <p>{t('practice.wrongWhy', { explanation: verdict.message })}</p>
             </>
           )}
           {!settled && help && <p>{help.message}</p>}
@@ -161,7 +168,7 @@ export function Question(props: Props) {
                   setVerdict(null)
                 }}
               >
-                다시 풀어 보기
+                {t('practice.retry')}
               </button>
             )}
           </div>
@@ -174,11 +181,11 @@ export function Question(props: Props) {
             />
             <div className="bench-actions">
               <button className="button main" onClick={check}>
-                확인
+                {t('practice.check')}
               </button>
               {!helped && (
                 <button className="button sub" onClick={() => setHelped(true)}>
-                  도움 보기
+                  {t('practice.help')}
                 </button>
               )}
             </div>

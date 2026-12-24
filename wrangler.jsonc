@@ -2,7 +2,13 @@
   // 게임 소개 홈페이지(site 폴더)를 Cloudflare에 올리는 설정. 게임 빌드와는 관계없다.
   "name": "sonamu-sudoku",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./site" },
+  // 언어가 없는 주소만 스크립트가 받아 방문한 사람의 언어로 보여 준다. 나머지는 파일을 그대로 준다.
+  "main": "scripts/homepage.ts",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/index.html", "/privacy", "/privacy.html"]
+  },
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "sudoku.sonamudev.com", "custom_domain": true }]

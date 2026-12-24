@@ -1,6 +1,8 @@
 /* 색과 글꼴의 기준은 docs/04 3장. 대비는 tests/unit/contrast.test.ts가 잰다. */
 :root {
   --font-ui: 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
+  /* 보드의 작은 숫자. 굵기로 뜻을 나누므로 언어가 달라도 같은 글꼴을 쓴다. */
+  --font-digit: 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
   --font-num: 'Sonamu Numerals', 'Noto Serif KR', Batang, serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -12,6 +14,19 @@
   --wood-deep: #ddb678;
   --grain: #7b4a22;
   --bark: #3a2416;
+}
+
+/* 한자의 모양이 언어마다 달라 그 나라 글꼴을 앞에 둔다. Windows와 macOS에 있는 것만 써서 따로 싣지 않는다. */
+:lang(en) {
+  --font-num: 'Sonamu Numerals', Georgia, serif;
+}
+:lang(zh-CN) {
+  --font-ui: 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans SC', 'Pretendard Variable', sans-serif;
+  --font-num: 'Sonamu Numerals', Georgia, serif;
+}
+:lang(ja) {
+  --font-ui: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', 'Pretendard Variable', sans-serif;
+  --font-num: 'Sonamu Numerals', Georgia, serif;
 }
 
 /* 솔(기본). 화면 전체의 처음 값이기도 하다. */

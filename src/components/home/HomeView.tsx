@@ -7,6 +7,7 @@ import {
   periodStart,
   TRACKS,
 } from '../../engine/seed.ts'
+import { t } from '../../i18n/index.ts'
 import { isDesktop } from '../../platform/index.ts'
 import { useNav } from '../../state/nav.ts'
 import { startDaily } from '../../state/startGame.ts'
@@ -28,11 +29,13 @@ import { fullDayText, useToday } from '../records/dates.ts'
 import { AccountSection } from '../settings/AccountSection.tsx'
 import { BackupSection } from '../settings/BackupSection.tsx'
 import { SettingsDialog } from '../settings/SettingsDialog.tsx'
+import { UpdateSection } from '../settings/UpdateSection.tsx'
 import { AccountButton } from './AccountButton.tsx'
 import { AccountNotice } from './AccountNotice.tsx'
 import { NewGame } from './NewGame.tsx'
 import { TreeLog } from './TreeLog.tsx'
 import { trailProgress } from './trailProgress.ts'
+import { UpdateNotice } from './UpdateNotice.tsx'
 import { type Starter, useStarter } from './useStarter.ts'
 import { WaitingBox } from './WaitingBox.tsx'
 import '../../styles/home.css'
@@ -71,6 +74,9 @@ async function loadHome(today: string): Promise<HomeData> {
 
 const leftOf = ({ values }: SessionSummary): number =>
   Array.from(values).filter(value => value === '0').length
+
+const playingText = (session: SessionSummary): string =>
+  t('home.line.playing', { time: durationText(session.elapsedMs), count: leftOf(session) })
 
 export function HomeView() {
   const today = useToday()
@@ -111,31 +117,32 @@ export function HomeView() {
       {ready ? <TreeLog rings={ready.rings} cones={ready.cones} /> : <div className="log" />}
       <div className="side">
         <header className="home-top">
-          <h1 className="brand">소나무 스도쿠</h1>
-          <nav aria-label="기록, 설정, 계정">
-            <button onClick={() => go({ name: 'records' })}>기록</button>
+          <h1 className="brand">{t('app.name')}</h1>
+          <nav aria-label={t('home.top.label')}>
+            <button onClick={() => go({ name: 'records' })}>{t('home.top.records')}</button>
             <button onClick={() => setSettingsOpen(true)}>
               <Icon name="settings" />
-              설정
+              {t('home.top.settings')}
             </button>
             {isDesktop() && <AccountButton onOpen={() => setSettingsOpen(true)} />}
           </nav>
         </header>
         <div className="home-body">
           <NightOffer />
+          <UpdateNotice />
           <AccountNotice onSettings={() => setSettingsOpen(true)} />
           {data === 'failed' && (
             <section className="ask" role="alert">
-              <h2>기록을 읽지 못했습니다</h2>
-              <p>저장된 판과 나이테는 그대로 있습니다. 다시 시도해 주세요.</p>
+              <h2>{t('home.readFailed.title')}</h2>
+              <p>{t('home.readFailed.text')}</p>
               <button className="button main" onClick={() => void refresh()}>
-                다시 시도
+                {t('common.retry')}
               </button>
             </section>
           )}
           {notice === 'openFailed' && (
             <p className="ask" role="alert">
-              저장된 판을 읽지 못했습니다. 기록은 그대로 있으니 다시 눌러 주세요.
+              {t('home.openFailed')}
             </p>
           )}
           {notice && notice !== 'openFailed' && <DamagedAsk id={notice.damaged} />}
@@ -148,6 +155,7 @@ export function HomeView() {
         account={isDesktop() && settingsOpen && <AccountSection onClose={() => setSettingsOpen(false)} />}
       >
         <BackupSection />
+        <UpdateSection />
       </SettingsDialog>
     </main>
   )
@@ -193,9 +201,12 @@ function Choices({ data, today, starter, onResume }: ChoicesProps) {
           onClick={() => daily(heroTrack)}
         >
           <span>
-            <strong>오늘의 도전</strong>
+            <strong>{CHALLENGE_NAME.daily}</strong>
             <span>
-              {fullDayText(today)}, {GRADE[dailyDifficulty(today, heroTrack)].name}
+              {t('home.todayDetail', {
+                day: fullDayText(today),
+                grade: GRADE[dailyDifficulty(today, heroTrack)].name,
+              })}
             </span>
           </span>
         </button>
@@ -203,7 +214,7 @@ function Choices({ data, today, starter, onResume }: ChoicesProps) {
       {others.some(session => !isNow(session)) && (
         <section aria-labelledby="others-title">
           <h2 id="others-title" className="lines-title">
-            풀던 다른 판
+            {t('home.others')}
           </h2>
           {others
             .filter(session => !isNow(session))
@@ -211,20 +222,21 @@ function Choices({ data, today, starter, onResume }: ChoicesProps) {
               <button key={session.id} className="line" onClick={() => void onResume(session.id)}>
                 <strong>{gameTitle(session, today)}</strong>
                 <span className="line-detail">
-                  {durationText(session.elapsedMs)}째, {leftOf(session)}칸 남음
+                  {playingText(session)}
                 </span>
-                <span className="line-go">이어 풀기</span>
+                <span className="line-go">{t('home.line.resume')}</span>
               </button>
             ))}
         </section>
       )}
       <section aria-labelledby="daily-title">
         <h2 id="daily-title" className="lines-title">
-          도전 {!heroTrack && <span>{fullDayText(today)}</span>}
+          {t('home.challenges')} {!heroTrack && <span>{fullDayText(today)}</span>}
         </h2>
         {tracks.map(track => {
           const active = sessions.find(session => isNow(session) && session.track === track)
           const record = recordOf(track)
+          const challenge = CHALLENGE_NAME[challengeMode(track)]
           const grade = GRADE[dailyDifficulty(today, track)].name
           return (
             <button
@@ -233,18 +245,16 @@ function Choices({ data, today, starter, onResume }: ChoicesProps) {
               aria-disabled={waiting?.key === track}
               onClick={() => daily(track)}
             >
-              <strong>
-                {CHALLENGE_NAME[challengeMode(track)]} {grade}
-              </strong>
+              <strong>{t('game.currentChallenge', { challenge, grade })}</strong>
               <span className="line-detail">
                 {active
-                  ? `${durationText(active.elapsedMs)}째, ${leftOf(active)}칸 남음`
+                  ? playingText(active)
                   : record
-                    ? `${durationText(record.bestMs)}에 풀었습니다`
+                    ? t('home.line.solved', { time: durationText(record.bestMs) })
                     : daysLeftText(today, track)}
               </span>
               <span className="line-go">
-                {active ? '이어 풀기' : record ? '다시 풀기' : '풀기'}
+                {t(active ? 'home.line.resume' : record ? 'home.line.again' : 'home.line.start')}
               </span>
             </button>
           )
@@ -253,16 +263,18 @@ function Choices({ data, today, starter, onResume }: ChoicesProps) {
         {failure?.damaged && <DamagedAsk id={failure.damaged} />}
         {failure && failure.key !== 'new' && !failure.damaged && (
           <p className="ask" role="alert">
-            도전할 문제를 준비하지 못했습니다. 다시 눌러 주세요.
+            {t('home.challengeFailed')}
           </p>
         )}
       </section>
       <NewGame sessions={sessions} main={!latest && !heroTrack} starter={starter} />
       <section>
         <button className="line trail-line" onClick={() => go({ name: 'trail' })}>
-          <strong>숲길</strong>
+          <strong>{t('home.trail.title')}</strong>
           <span className="line-detail">{progress.text}</span>
-          <span className="line-go">{trail.length ? '이어 걷기' : '걷기'}</span>
+          <span className="line-go">
+            {t(trail.length ? 'home.trail.continue' : 'home.trail.start')}
+          </span>
           <span className="steps" aria-hidden="true">
             {progress.passed.map((passed, i) => (
               <i
@@ -273,9 +285,9 @@ function Choices({ data, today, starter, onResume }: ChoicesProps) {
           </span>
         </button>
       </section>
-      <nav className="home-more" aria-label="더 보기">
-        <button onClick={() => go({ name: 'guide' })}>기법 도감</button>
-        <button onClick={() => go({ name: 'custom' })}>문제 가져오기</button>
+      <nav className="home-more" aria-label={t('home.more.label')}>
+        <button onClick={() => go({ name: 'guide' })}>{t('home.more.guide')}</button>
+        <button onClick={() => go({ name: 'custom' })}>{t('home.more.custom')}</button>
       </nav>
     </>
   )
@@ -295,10 +307,13 @@ function ResumeButton({ session, today, onClick }: ResumeProps) {
   return (
     <button className="resume" onClick={onClick}>
       <span>
-        <strong>이어서 풀기</strong>
+        <strong>{t('home.resume.title')}</strong>
         <span className="tnum">
-          {gameTitle(session, today)}, {durationText(session.elapsedMs)}째. {leftOf(session)}칸
-          남았습니다.
+          {t('home.resume.detail', {
+            game: gameTitle(session, today),
+            time: durationText(session.elapsedMs),
+            count: leftOf(session),
+          })}
         </span>
       </span>
       <span className="mini" aria-hidden="true">
@@ -324,16 +339,16 @@ function NightOffer() {
   const dark = useSyncExternalStore(onScheme, () => window.matchMedia(DARK).matches)
   if (!dark || nightAsked || theme === 'night') return null
   return (
-    <section className="ask" aria-label="밤 테마 권유">
-      <p>기기가 어두운 화면으로 설정되어 있습니다. 보드도 어두운 밤 테마로 바꿀까요?</p>
+    <section className="ask" aria-label={t('home.night.label')}>
+      <p>{t('home.night.text')}</p>
       <button
         className="button sub"
         onClick={() => void update({ theme: 'night', nightAsked: true })}
       >
-        밤 테마로 바꾸기
+        {t('home.night.accept')}
       </button>
       <button className="button sub" onClick={() => void update({ nightAsked: true })}>
-        지금 그대로
+        {t('home.night.decline')}
       </button>
     </section>
   )

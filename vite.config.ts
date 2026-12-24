@@ -38,5 +38,7 @@ export default defineConfig({
   // Rust 빌드가 잠근 파일을 감시하다 개발 서버가 멈추지 않게 한다.
   server: { watch: { ignored: ['**/src-tauri/**'] } },
   build: { target: 'es2023' },
+  // Worker도 고른 언어의 문구만 나중에 받는다.
+  worker: { format: 'es' },
   test: { include: ['tests/unit/**/*.test.ts'] },
 })

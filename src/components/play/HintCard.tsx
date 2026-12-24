@@ -1,15 +1,16 @@
 import { popcount9 } from '../../engine/bitmask.ts'
 import type { HintStage } from '../../engine/coachTypes.ts'
 import { techniqueOf } from '../../engine/techniques/index.ts'
+import { t } from '../../i18n/index.ts'
 import type { ExplainState, HintState, WandState } from '../../state/gameTypes.ts'
 import { useGameStore } from '../../state/stores.ts'
 import { cellName } from '../common/text.ts'
 import { Card } from './Notice.tsx'
 
 const STAGES: readonly { stage: HintStage; name: string }[] = [
-  { stage: 1, name: '구역' },
-  { stage: 2, name: '근거' },
-  { stage: 3, name: '설명' },
+  { stage: 1, name: t('play.hint.stageArea') },
+  { stage: 2, name: t('play.hint.stageReason') },
+  { stage: 3, name: t('play.hint.stageExplain') },
 ]
 
 /** 1~3단계와 직접 도전. 적용은 3단계의 단추를 눌렀을 때만 한다. */
@@ -18,8 +19,8 @@ export function HintCard({ hint, onGuide }: { hint: HintState; onGuide(): void }
   const { view, picks, feedback, busy } = hint
   if (!view) {
     return (
-      <Card title="다음 한 수를 찾고 있습니다" silent>
-        <p>가장 쉬운 근거부터 살펴봅니다.</p>
+      <Card title={t('play.hint.searching')} silent>
+        <p>{t('play.hint.searchingText')}</p>
       </Card>
     )
   }
@@ -27,7 +28,7 @@ export function HintCard({ hint, onGuide }: { hint: HintState; onGuide(): void }
     const count = picks.reduce((sum, pick) => sum + popcount9(pick.mask), 0)
     return (
       <Card
-        title="지울 후보를 모두 고르세요"
+        title={t('play.hint.challengeTitle')}
         silent
         actions={
           <>
@@ -36,15 +37,14 @@ export function HintCard({ hint, onGuide }: { hint: HintState; onGuide(): void }
               disabled={!count || busy}
               onClick={() => void game.submitChallenge()}
             >
-              {count ? `${count}개 확인` : '확인'}
+              {count ? t('play.hint.checkCount', { count }) : t('play.hint.check')}
             </button>
-            <button onClick={game.closeHint}>그만두기</button>
+            <button onClick={game.closeHint}>{t('play.hint.quit')}</button>
           </>
         }
       >
         <p className={feedback ? 'feedback' : undefined}>
-          {feedback ??
-            '보드에 지금 가능한 숫자가 모두 보입니다. 후보를 직접 누르거나, 칸을 고른 뒤 숫자를 누르면 됩니다.'}
+          {feedback ?? t('play.hint.challengeText')}
         </p>
       </Card>
     )
@@ -58,23 +58,29 @@ export function HintCard({ hint, onGuide }: { hint: HintState; onGuide(): void }
       actions={
         stage < 3 ? (
           <button className="primary" disabled={busy} onClick={() => void game.requestHint()}>
-            {stage === 1 ? '근거 보기' : '설명 보기'}
+            {t(stage === 1 ? 'play.hint.showReason' : 'play.hint.showExplain')}
           </button>
         ) : (
           <>
             {kind === 'eliminate' && (
               <button className="primary" disabled={busy} onClick={game.startChallenge}>
-                직접 지워 보기
+                {t('play.hint.challenge')}
               </button>
             )}
             <button disabled={busy} onClick={() => void game.applyHint()}>
-              {kind === 'eliminate' ? '대신 지우기' : kind === 'fix' ? '이 칸 지우기' : '대신 놓기'}
+              {t(
+                kind === 'eliminate'
+                  ? 'play.hint.applyEliminate'
+                  : kind === 'fix'
+                    ? 'play.hint.applyFix'
+                    : 'play.hint.applyPlace',
+              )}
             </button>
           </>
         )
       }
     >
-      <div className="stages" role="group" aria-label="힌트 단계">
+      <div className="stages" role="group" aria-label={t('play.hint.stages')}>
         {STAGES.map(({ stage: at, name }) => (
           <button
             key={at}
@@ -91,7 +97,7 @@ export function HintCard({ hint, onGuide }: { hint: HintState; onGuide(): void }
         {message}{' '}
         {technique && (
           <button className="inline" onClick={onGuide}>
-            {techniqueOf(technique).name} 알아보기
+            {t('play.hint.guide', { technique: techniqueOf(technique).name })}
           </button>
         )}
       </p>
@@ -104,8 +110,8 @@ export function WandCard({ wand: { found }, onGuide }: { wand: WandState; onGuid
   const { useWand, closeHint } = useGameStore()
   if (!found) {
     return (
-      <Card title="다음 한 수를 찾고 있습니다" silent>
-        <p>가장 쉬운 수부터 살펴봅니다.</p>
+      <Card title={t('play.wand.searching')} silent>
+        <p>{t('play.wand.searchingText')}</p>
       </Card>
     )
   }
@@ -116,10 +122,13 @@ export function WandCard({ wand: { found }, onGuide }: { wand: WandState; onGuid
       : 0
   const [title, label] =
     action.kind === 'PLACE_DIGIT'
-      ? [`${cellName(action.cell)}에 ${action.digit}`, '놓기']
+      ? [
+          t('play.wand.placeTitle', { cell: cellName(action.cell), digit: action.digit }),
+          t('play.wand.place'),
+        ]
       : action.kind === 'FIX_ERROR'
-        ? [`${cellName(action.cell)}의 숫자가 맞지 않습니다`, '이 칸 지우기']
-        : [`후보 ${count}개를 지울 수 있습니다`, '후보 지우기']
+        ? [t('play.wand.fixTitle', { cell: cellName(action.cell) }), t('play.wand.fix')]
+        : [t('play.wand.eliminateTitle', { count }), t('play.wand.eliminate')]
   return (
     <Card
       title={title}
@@ -134,7 +143,7 @@ export function WandCard({ wand: { found }, onGuide }: { wand: WandState; onGuid
         {action.kind === 'FIX_ERROR' ? view.message : message}{' '}
         {view.technique && (
           <button className="inline" onClick={onGuide}>
-            {techniqueOf(view.technique).name} 알아보기
+            {t('play.hint.guide', { technique: techniqueOf(view.technique).name })}
           </button>
         )}
       </p>
@@ -147,15 +156,15 @@ export function ExplainCard({ explain: { cell, reply } }: { explain: ExplainStat
   const toggleExplain = useGameStore(state => state.toggleExplain)
   return (
     <Card
-      title={reply ? `${cellName(cell)}의 ${reply.digit}` : `${cellName(cell)}에서 궁금한 숫자를 누르세요`}
+      title={
+        reply
+          ? t('play.explain.title', { cell: cellName(cell), digit: reply.digit })
+          : t('play.explain.askTitle', { cell: cellName(cell) })
+      }
       silent
       onClose={toggleExplain}
     >
-      <p>
-        {reply
-          ? reply.message
-          : '그 숫자가 이 칸에 들어갈 수 없는 이유가 지금 보드에 있으면 알려 드립니다. 물어본 것은 도움으로 기록됩니다.'}
-      </p>
+      <p>{reply ? reply.message : t('play.explain.askText')}</p>
     </Card>
   )
 }

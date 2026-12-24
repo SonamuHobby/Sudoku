@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../../i18n/index.ts'
 import { useNav } from '../../state/nav.ts'
 import { useSettingsStore } from '../../state/stores.ts'
 import { growthOf } from '../../storage/growth.ts'
@@ -26,15 +27,17 @@ export function TreeLog({ rings, cones }: Props) {
   const growth = growthOf(cones)
   const [left, games] = nextTitleText(growth, settings)
   const year = !rings.length
-    ? '올해 첫 판을 풀면 나이테가 한 줄 생깁니다.'
-    : `올해 완주한 ${rings.length}판. ${rings.some(r => r.hintsUsed) ? '진한 줄은 힌트 없이 푼 판입니다.' : '나이테 한 줄이 한 판입니다.'}`
+    ? t('home.tree.empty')
+    : t(rings.some(r => r.hintsUsed) ? 'home.tree.yearWithHints' : 'home.tree.year', {
+        count: rings.length,
+      })
   return (
     <div className="log">
       <TreeRings
         rings={rings}
         selected={selected}
         onSelect={setSelected}
-        valueText={ring && `${title}. ${detail}`}
+        valueText={ring && t('home.tree.ring', { title, detail })}
       />
       {/* 손가락으로 줄을 골랐을 때는 글을 누르면 칭호로 돌아온다. */}
       <div
@@ -46,7 +49,7 @@ export function TreeLog({ rings, cones }: Props) {
             <span>
               <small>{ownerText(settings.playerName)}</small> <strong>{growth.title.name}</strong>
             </span>
-            <span className="tally-more">모두 보기</span>
+            <span className="tally-more">{t('home.tree.seeAll')}</span>
           </button>
           <GrowthBar progress={growth.progress} />
           <p>

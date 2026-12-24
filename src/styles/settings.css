@@ -85,6 +85,12 @@
 .presets {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.languages {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.languages .preset {
+  min-height: 44px;
+}
 .theme,
 .preset {
   position: relative;
@@ -108,11 +114,13 @@
   background: var(--bg-canvas);
 }
 .theme:has(:checked),
-.preset:has(:checked) {
+.preset:has(:checked),
+.preset[aria-pressed='true'] {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 .theme:has(:focus-visible),
-.preset:has(:focus-visible) {
+.preset:has(:focus-visible),
+.preset:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
@@ -139,7 +147,8 @@
   stroke-width: 2.6;
   visibility: hidden;
 }
-:checked ~ .choice-name .icon {
+:checked ~ .choice-name .icon,
+[aria-pressed='true'] > .choice-name .icon {
   visibility: visible;
 }
 /* 체크 표시가 자리를 차지하지 않아야 이름이 언제나 가운데에 온다. */
@@ -391,8 +400,16 @@
   .theme .choice-name {
     font-size: 14px;
   }
+  /* 칸이 좁아 이름이 긴 언어에서는 체크 표시가 밖으로 나간다. 고른 것에만 이름 옆에 붙인다. */
+  .theme .choice-name {
+    gap: 1px;
+  }
   .theme .choice-name .icon {
-    left: calc(100% + 1px);
+    display: none;
+  }
+  .theme :checked ~ .choice-name .icon {
+    display: block;
+    position: static;
     width: 14px;
     height: 14px;
   }
@@ -402,6 +419,9 @@
   .presets {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
+  }
+  .languages {
+    grid-template-columns: 1fr 1fr;
   }
   .preset {
     padding: 8px 12px 10px;

@@ -1,4 +1,5 @@
 import { techniqueOf } from '../../engine/techniques/index.ts'
+import { t } from '../../i18n/index.ts'
 import { type Station, statusText } from './stations.ts'
 import { StationMark } from './StationMark.tsx'
 
@@ -37,7 +38,7 @@ interface Props {
 /** 넓은 화면에서는 길 위에, 좁은 화면에서는 세로 목록으로 놓이는 같은 단추들 */
 export function TrailMap({ stations, current, selected, onSelect }: Props) {
   return (
-    <nav className="trail-map" aria-label="숲길 정거장">
+    <nav className="trail-map" aria-label={t('trail.map.label')}>
       <svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} aria-hidden="true">
         {stations.slice(1).map(({ technique, open }, i) => (
           <path
@@ -51,6 +52,7 @@ export function TrailMap({ stations, current, selected, onSelect }: Props) {
         {stations.map((station, i) => {
           const { technique, open } = station
           const [x, y] = SPOTS[i]!
+          const status = statusText(station)
           const names = ['stop', open && 'open', i === current && 'current']
           return (
             <li
@@ -69,8 +71,7 @@ export function TrailMap({ stations, current, selected, onSelect }: Props) {
                 <StationMark station={station} current={i === current} />
                 <span className="stop-name">{techniqueOf(technique).name}</span>
                 <span className="stop-status">
-                  {i === current && '지금 여기. '}
-                  {statusText(station)}
+                  {i === current ? t('trail.map.here', { status }) : status}
                 </span>
               </button>
             </li>

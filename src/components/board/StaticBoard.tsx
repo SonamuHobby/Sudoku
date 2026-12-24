@@ -9,6 +9,7 @@ import {
   cellAt,
 } from '../play/boardGeometry.ts'
 import { BoxLines } from '../play/SudokuBoard.tsx'
+import { t } from '../../i18n/index.ts'
 import { cellLabel, CURSOR, SudokuCell } from '../play/SudokuCell.tsx'
 import { BoardMarks, type Marks } from './BoardMarks.tsx'
 import { CageLines, CageSums } from './CageLines.tsx'
@@ -78,7 +79,7 @@ export function StaticBoard(props: Props) {
                 const mask = notes?.[cell] ?? 0
                 return cellLabel(cell, value, mask, !!givens[cell], 0, undefined, ruleText(cell, rules))
               })
-              .join('. ')}
+              .join(t('list.stop'))}
           </p>
           <div aria-hidden="true">
             {values.map((value, cell) => (

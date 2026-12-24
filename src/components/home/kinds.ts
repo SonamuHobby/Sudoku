@@ -1,14 +1,18 @@
 import type { PuzzleKind } from '../../engine/seed.ts'
 import type { Difficulty } from '../../engine/types.ts'
 import { VARIANT_LEVELS } from '../../engine/variantGenerator.ts'
+import { t } from '../../i18n/index.ts'
 import { DIFFICULTIES } from '../common/text.ts'
 
 export const KINDS: Record<PuzzleKind, { name: string; description?: string }> = {
-  classic: { name: '클래식' },
-  diagonal: { name: '대각선', description: '두 대각선에도 1부터 9까지 한 번씩 들어갑니다.' },
+  classic: { name: t('home.kind.classic.name') },
+  diagonal: {
+    name: t('home.kind.diagonal.name'),
+    description: t('home.kind.diagonal.description'),
+  },
   killer: {
-    name: '킬러',
-    description: '점선으로 묶은 칸의 합이 적혀 있습니다. 한 묶음에 같은 숫자는 없습니다.',
+    name: t('home.kind.killer.name'),
+    description: t('home.kind.killer.description'),
   },
 }
 

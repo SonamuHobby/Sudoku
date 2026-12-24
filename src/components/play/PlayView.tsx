@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from '../../i18n/index.ts'
 import { useNav } from '../../state/nav.ts'
 import { useGameStore, useSettingsStore } from '../../state/stores.ts'
 import { Icon } from '../common/Icon.tsx'
@@ -40,7 +41,7 @@ export function PlayView() {
   const { info, board, phase, multi, mistakes, message } = game
   if (!info) return null
   const { knots } = info.rating
-  const left = board.values.filter(value => !value).length
+  const leftText = t('play.status.left', { count: board.values.filter(value => !value).length })
   const blanks = info.givens.filter(value => !value).length
 
   const fillNotes = (): void => {
@@ -71,11 +72,12 @@ export function PlayView() {
         {focusMode ? (
           <button onClick={() => void update({ focusMode: false })}>
             <Icon name="focus" />
-            집중 모드 끄기
+            {t('play.bar.focusOff')}
           </button>
         ) : (
           <button onClick={() => void game.leave()}>
-            <Icon name="back" />홈
+            <Icon name="back" />
+            {t('play.bar.home')}
           </button>
         )}
         <div>
@@ -83,28 +85,28 @@ export function PlayView() {
             <>
               <button onClick={() => void update({ muted: !muted })} aria-pressed={!muted}>
                 <Icon name={muted ? 'muted' : 'sound'} />
-                <span>소리</span>
+                <span>{t('play.bar.sound')}</span>
               </button>
               <button className="focus-on" onClick={() => void update({ focusMode: true })}>
                 <Icon name="focus" />
-                <span>집중</span>
+                <span>{t('play.bar.focus')}</span>
               </button>
               <button onClick={openSettings}>
                 <Icon name="settings" />
-                설정
+                {t('play.bar.settings')}
               </button>
               <button
                 onClick={askRestart}
                 disabled={phase === 'finishing' || phase === 'completed'}
               >
                 <Icon name="restart" />
-                다시 시작
+                {t('play.bar.restart')}
               </button>
             </>
           )}
           <button onClick={() => game.pause('user')} disabled={phase !== 'playing'}>
             <Icon name="pause" />
-            일시정지
+            {t('play.bar.pause')}
           </button>
         </div>
       </header>
@@ -132,13 +134,20 @@ export function PlayView() {
           <div className="stat">
             <div>
               <h1>
-                {gameTitle(info)}, {knots ? `옹이 ${knots}개` : '옹이 없음'}
+                {knots
+                  ? t('play.status.heading', { game: gameTitle(info), count: knots })
+                  : t('play.status.headingNoKnots', { game: gameTitle(info) })}
               </h1>
               {showTimer && !focusMode && <TimerBadge />}
               <p>
                 {multi.length
-                  ? `${multi.length}칸 선택. 숫자를 누르면 메모가 함께 바뀝니다.`
-                  : `${left}칸 남음${info.checked ? `, 실수 ${mistakes}번` : ''}`}
+                  ? t('play.status.selected', { count: multi.length })
+                  : info.checked
+                    ? t('play.status.leftAndMistakes', {
+                        left: leftText,
+                        mistakes: t('play.status.mistakes', { count: mistakes }),
+                      })
+                    : leftText}
               </p>
             </div>
             {!focusMode && <LiveRing placedAt={board.placedAt} blanks={blanks} />}
@@ -151,7 +160,7 @@ export function PlayView() {
           <NumberPad />
           {canZoom && (
             <button className="zoom" onClick={() => setZoomed(!zoomed)} aria-pressed={zoomed}>
-              보드 크게 보기
+              {t('play.pad.zoom')}
             </button>
           )}
           {!focusMode && <GrowthLine />}
@@ -220,10 +229,10 @@ function PausedBoard({
     <div className="board paused" style={{ width: geometry.size, height: geometry.size }}>
       <BoxLines geometry={geometry} box={box} />
       <div className="pause-card">
-        <h2>일시정지</h2>
-        <p>시간이 멈췄습니다. 숫자는 이어서 풀 때 다시 보입니다.</p>
+        <h2>{t('play.paused.title')}</h2>
+        <p>{t('play.paused.text')}</p>
         <button ref={button} onClick={onResume}>
-          이어서 풀기
+          {t('play.paused.resume')}
         </button>
       </div>
     </div>

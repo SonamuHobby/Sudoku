@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PuzzleKind } from '../../engine/seed.ts'
 import type { Difficulty } from '../../engine/types.ts'
+import { t } from '../../i18n/index.ts'
 import { startClassic, startFit, startVariant } from '../../state/startGame.ts'
 import { useSettingsStore } from '../../state/stores.ts'
 import { supply } from '../../state/supply.ts'
 import type { SessionSummary } from '../../storage/types.ts'
-import { knotText, PICK_LATER, pickedText, PICKING } from '../common/fitText.ts'
+import { PICK_LATER, pickedText, PICKING, withKnots } from '../common/fitText.ts'
 import { DIFFICULTIES, gameTitle, GRADE } from '../common/text.ts'
 import { KINDS, levelsOf } from './kinds.ts'
 import { type FitPick, useFitPick, useNextKnots } from './useNextPuzzle.ts'
@@ -69,13 +70,13 @@ export function NewGame({ sessions, main, starter }: Props) {
   }
   const { description } = KINDS[kind]
   const picked = picking ? pick?.plan?.difficulty : difficulty
-  const newName = `${classic ? '' : `${KINDS[kind].name} `}${picked ? GRADE[picked].name : '맞춤'}`
+  const newName = picked ? gameTitle({ mode: kind, difficulty: picked }) : t('home.newGame.forMe')
 
   return (
     <section className="new-game" aria-labelledby="new-game-title">
       <div className="new-game-head">
-        <h2 id="new-game-title">새 판</h2>
-        <div className="kinds" role="group" aria-label="종류">
+        <h2 id="new-game-title">{t('home.newGame.title')}</h2>
+        <div className="kinds" role="group" aria-label={t('home.newGame.kinds')}>
           {(Object.keys(KINDS) as PuzzleKind[]).map(one => (
             <button
               key={one}
@@ -97,15 +98,15 @@ export function NewGame({ sessions, main, starter }: Props) {
         aria-disabled={busy}
         onClick={() => (playing ? setAsking(true) : start())}
       >
-        시작
+        {t('home.newGame.start')}
       </button>
       <p className="new-game-text">
-        {picking ? fitText(pick) : (description ?? GRADE[difficulty].description + knotText(knots))}
+        {picking ? fitText(pick) : (description ?? withKnots(GRADE[difficulty].description, knots))}
       </p>
-      <div className="grades" role="group" aria-label="난이도">
+      <div className="grades" role="group" aria-label={t('home.newGame.grades')}>
         {classic && (
           <button aria-pressed={picking} onClick={() => void update({ pickForMe: true })}>
-            맞춤
+            {t('home.newGame.forMe')}
           </button>
         )}
         {levelsOf(kind).map(grade => (
@@ -122,25 +123,20 @@ export function NewGame({ sessions, main, starter }: Props) {
         ))}
       </div>
       <div className="way">
-        <h3 id="way-title">틀린 숫자</h3>
+        <h3 id="way-title">{t('home.wrongDigit.title')}</h3>
         <div className="grades" role="group" aria-labelledby="way-title">
           <button aria-pressed={!checked} onClick={() => void update({ checkAnswers: false })}>
-            스스로 찾기
+            {t('home.wrongDigit.findMyself')}
           </button>
           <button aria-pressed={checked} onClick={() => void update({ checkAnswers: true })}>
-            바로 알려 주기
+            {t('home.wrongDigit.tellMe')}
           </button>
         </div>
-        <p>
-          {checked
-            ? '틀릴 때마다 솔방울을 10%씩, 많아도 절반까지 깎습니다.'
-            : '틀려도 알리지 않고, 솔방울도 깎지 않습니다.'}{' '}
-          도전과 숲길도 같습니다.
-        </p>
+        <p>{t(checked ? 'home.wrongDigit.tellMeText' : 'home.wrongDigit.findMyselfText')}</p>
       </div>
       {failure?.key === 'new' && (
         <p className="ask" role="alert">
-          새 판을 준비하지 못했습니다. 시작을 다시 눌러 주세요.
+          {t('home.newGame.failed')}
         </p>
       )}
       {busy && (
@@ -149,11 +145,10 @@ export function NewGame({ sessions, main, starter }: Props) {
       {playing && asking && !busy && (
         <div className="ask" role="group" aria-labelledby="confirm-text">
           <p id="confirm-text">
-            풀던 {gameTitle(playing)} 판을 그만두고 {newName} 판을 새로 시작할까요? 새 판에 첫 숫자를
-            넣기 전까지는 풀던 판이 그대로 남아 있습니다.
+            {t('home.newGame.replace', { playing: gameTitle(playing), next: newName })}
           </p>
           <button ref={confirmButton} className="button main" onClick={() => start(playing.id)}>
-            새로 시작
+            {t('common.startNew')}
           </button>
           <button
             className="button sub"
@@ -162,7 +157,7 @@ export function NewGame({ sessions, main, starter }: Props) {
               startButton.current?.focus()
             }}
           >
-            그대로 두기
+            {t('common.keepCurrent')}
           </button>
         </div>
       )}

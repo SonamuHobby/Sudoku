@@ -518,4 +518,7 @@ p.ask {
     padding: 0;
     font-size: 15px;
   }
+  .way .grades button:lang(en) {
+    font-size: 14px;
+  }
 }

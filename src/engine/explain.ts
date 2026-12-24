@@ -1,50 +1,31 @@
+import { listText, t } from '../i18n/index.ts'
 import { digitsFromMask, digitToBit, popcount9 } from './bitmask.ts'
 import type { HintLink, HintView } from './coachTypes.ts'
 import type { LogicState } from './techniques/index.ts'
 import { boxOf, colOf, rowOf, type Rules } from './topology.ts'
 import type { Elimination, SolveStep } from './types.ts'
 
-/** 숫자로 끝나는 말도 읽는 소리에 맞춘다. 0(영, 십), 1, 3, 6, 7, 8에는 받침이 있다. */
-const hasFinal = (word: string): boolean => {
-  const last = word.at(-1)!
-  return /\d/.test(last) ? '013678'.includes(last) : (last.charCodeAt(0) - 0xac00) % 28 > 0
-}
-/** 받침에 맞는 조사를 붙인다. josa('7', '이', '가')는 7이 */
-export const josa = (word: string | number, closed: string, open: string): string =>
-  `${word}${hasFinal(String(word)) ? closed : open}`
-export const subject = (word: string | number): string => josa(word, '이', '가')
-export const topic = (word: string | number): string => josa(word, '은', '는')
-export const object = (word: string | number): string => josa(word, '을', '를')
-export const together = (word: string | number): string => josa(word, '과', '와')
-
-export const paragraph = (...sentences: string[]): string => sentences.join(' ')
-
-const DIAGONAL_NAMES = ['왼쪽 위에서 오른쪽 아래 대각선', '오른쪽 위에서 왼쪽 아래 대각선']
+type UnitKind = 'row' | 'column' | 'box' | 'diagonal'
+const kindOf = (unit: number): UnitKind =>
+  unit < 9 ? 'row' : unit < 18 ? 'column' : unit < 27 ? 'box' : 'diagonal'
 /** Rules.units 인덱스의 이름. 3행, 5열, 2번 박스 */
-export const unitName = (unit: number): string =>
-  unit < 9
-    ? `${unit + 1}행`
-    : unit < 18
-      ? `${unit - 8}열`
-      : unit < 27
-        ? `${unit - 17}번 박스`
-        : DIAGONAL_NAMES[unit - 27]!
-const kindName = (unit: number): string =>
-  unit < 9 ? '행' : unit < 18 ? '열' : unit < 27 ? '박스' : '대각선'
+export function unitName(unit: number): string {
+  const kind = kindOf(unit)
+  return kind === 'diagonal'
+    ? t(unit === 27 ? 'unit.diagonalDown' : 'unit.diagonalUp')
+    : t(`unit.${kind}`, { number: (unit % 9) + 1 })
+}
+const kindName = (unit: number): string => t(`unit.kind.${kindOf(unit)}`)
 
-export const cellName = (cell: number): string => `${rowOf(cell) + 1}행 ${colOf(cell) + 1}열`
+export const cellName = (cell: number): string =>
+  t('unit.cell', { row: rowOf(cell) + 1, column: colOf(cell) + 1 })
 
-/** 둘이면 'A와 B', 셋부터는 'A, B, C' */
-const listOf = (words: readonly (string | number)[]): string =>
-  words.length === 2 ? `${together(words[0]!)} ${words[1]}` : words.join(', ')
-const digitList = (mask: number): string => listOf(digitsFromMask(mask))
-const unitList = (units: readonly number[]): string => listOf(units.map(unitName))
-const cellList = (cells: readonly number[]): string => listOf(cells.map(cellName))
-
-const COUNTS = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉']
+const digitList = (mask: number): string => listText(digitsFromMask(mask))
+const unitList = (units: readonly number[]): string => listText(units.map(unitName))
+const cellList = (cells: readonly number[]): string => listText(cells.map(cellName))
 
 export const cageName = (rules: Rules, cage: number): string =>
-  `합이 ${rules.cages[cage]!.sum}인 케이지`
+  t('unit.cage', { sum: rules.cages[cage]!.sum })
 
 const ascending = (cells: readonly number[]): number[] => [...cells].sort((a, b) => a - b)
 
@@ -52,14 +33,15 @@ const ascending = (cells: readonly number[]): number[] => [...cells].sort((a, b)
 export const sharedUnit = (rules: Rules, a: number, b: number): number | undefined =>
   rules.unitsOf[a]!.find(unit => rules.units[unit]!.includes(b))
 
-/** 지울 후보를 '3행 1열에서 2와 6을, 3행 7열에서 2를 지울 수 있습니다'로 적는다. */
-function eliminationText(eliminations: readonly Elimination[]): string {
+/** 지울 후보를 '3행 1열에서 2와 6을, 3행 7열에서 2를'로 적는다. 뒷말은 기법마다의 문장에 있다. */
+function removalText(eliminations: readonly Elimination[]): string {
   const groups = new Map<number, number[]>()
   for (const { cell, mask } of eliminations) groups.set(mask, [...(groups.get(mask) ?? []), cell])
-  const parts = [...groups].map(
-    ([mask, cells]) => `${cellList(ascending(cells))}에서 ${object(digitList(mask))}`,
-  )
-  return `${parts.join(', ')} 지울 수 있습니다.`
+  return [...groups]
+    .map(([mask, cells]) =>
+      t('explain.removal', { cells: cellList(ascending(cells)), digits: digitList(mask) }),
+    )
+    .join(t('explain.removalSeparator'))
 }
 
 /** 단일 후보 칸을 막는 줄. 놓인 숫자 여덟 개가 다 보이는 가장 적은 줄만 고른다. */
@@ -87,7 +69,7 @@ function narrowing(cell: number, { values, rules }: LogicState) {
   return {
     units,
     cages,
-    names: listOf([...units.map(unitName), ...cages.map(index => cageName(rules, index))]),
+    names: listText([...units.map(unitName), ...cages.map(index => cageName(rules, index))]),
     /** 놓인 숫자만으로는 모자라 앞에서 지운 후보까지 써야 한다 */
     proven: !covers(best),
   }
@@ -132,15 +114,13 @@ function fishLinks(step: SolveStep, { rules }: LogicState): HintLink[] {
   })
 }
 
-/** 물고기의 기준 줄과 교차 줄을 부르는 말. units는 기준 줄부터 절반씩이다. */
-function fishNames({ units }: SolveStep) {
+/** 물고기의 기준 줄과 교차 줄. units는 기준 줄부터 절반씩이고, 행과 열은 문장을 따로 둔다. */
+function fishLines({ units }: SolveStep) {
   const half = units.length / 2
   return {
-    size: COUNTS[half]!,
+    base: units[0]! < 9 ? ('row' as const) : ('column' as const),
     bases: unitList(units.slice(0, half)),
     covers: unitList(units.slice(half)),
-    baseKind: kindName(units[0]!),
-    coverKind: kindName(units[half]!),
   }
 }
 
@@ -157,26 +137,18 @@ function wingDigits({ cells: [pivot, a, b] }: SolveStep, { cands }: LogicState) 
 
 function coloringText(step: SolveStep, { rules }: LogicState): string {
   const digit = digitList(step.digits)
-  const painted = paragraph(
-    `${digit}의 자리가 둘뿐인 줄과 박스를 이어 번갈아 두 색으로 칠하면`,
-    `한 색은 모두 ${digit}이고 다른 색은 모두 아닙니다.`,
-  )
-  const removed = eliminationText(step.eliminations)
+  const removals = removalText(step.eliminations)
   const targets = step.eliminations.map(({ cell }) => cell)
   if (!step.cells.includes(targets[0]!)) {
-    const reason = `두 색을 모두 보는 칸은 어느 쪽이든 ${subject(digit)} 될 수 없습니다.`
-    return paragraph(painted, reason, removed)
+    return t('explain.SIMPLE_COLORING.seesBoth', { digit, removals })
   }
   const a = targets.find(cell => targets.some(other => rules.sees(cell, other)))!
   const b = targets.find(other => rules.sees(a, other))!
   const unit = sharedUnit(rules, a, b)
-  const place = unit === undefined ? '한 케이지' : unitName(unit)
-  return paragraph(
-    painted,
-    `그런데 같은 색인 ${subject(cellList([a, b]))} ${place}에서 만납니다.`,
-    `한 곳에 ${object(digit)} 두 번 놓을 수 없으므로 이 색은 모두 ${subject(digit)} 아닙니다.`,
-    removed,
-  )
+  const cells = cellList([a, b])
+  return unit === undefined
+    ? t('explain.SIMPLE_COLORING.meetsInCage', { digit, cells, removals })
+    : t('explain.SIMPLE_COLORING.meets', { digit, cells, where: unitName(unit), removals })
 }
 
 /** 45 규칙: 경계에 걸친 케이지에서 빈칸이 하나 남은 쪽의 합을 구한다. */
@@ -190,14 +162,16 @@ function cage45Text(step: SolveStep, state: LogicState): string {
   const share = cage.cells
     .filter(other => inside(other) === inside(cell))
     .reduce((sum, other) => sum + values[other]!, digit)
-  const [side, sums] = inside(cell)
-    ? ['안쪽', `안쪽 칸은 합이 ${share}입니다.`]
-    : ['바깥쪽', `안쪽 칸은 합이 ${cage.sum - share}이고, 바깥쪽 칸은 합이 ${share}입니다.`]
-  return paragraph(
-    `${unitList(step.units)}에 들어가는 숫자를 모두 더하면 ${step.units.length * 45}입니다.`,
-    `다른 케이지의 몫을 빼면 ${cageName(rules, index)}의 ${sums}`,
-    `${side}에 남은 빈칸은 하나이므로 ${topic(cellName(cell))} ${digit}입니다.`,
-  )
+  const shown = {
+    places: unitList(step.units),
+    total: step.units.length * 45,
+    cage: cageName(rules, index),
+    cell: cellName(cell),
+    digit,
+  }
+  return inside(cell)
+    ? t('explain.CAGE_45.inside', { ...shown, inside: share })
+    : t('explain.CAGE_45.outside', { ...shown, inside: cage.sum - share, outside: share })
 }
 
 /**
@@ -205,86 +179,55 @@ function cage45Text(step: SolveStep, state: LogicState): string {
  * state는 이 단계를 적용하기 직전의 상태다.
  */
 export function explainStep(step: SolveStep, state: LogicState): string {
-  const { technique, units, cells, digits, place } = step
+  const { technique, units, place } = step
   const where = units.length ? unitName(units[0]!) : ''
   const other = units.length > 1 ? unitName(units[1]!) : ''
-  const digit = digitList(digits)
-  const count = COUNTS[cells.length]
-  const target = place ? cellName(place.cell) : ''
-  const decided = place ? `${topic(target)} ${place.digit}입니다.` : ''
-  const removed = eliminationText(step.eliminations)
+  const digit = digitList(step.digits)
+  const cell = place ? cellName(place.cell) : ''
+  const removals = removalText(step.eliminations)
 
   switch (technique) {
     case 'FULL_HOUSE':
-      return paragraph(
-        `${where}에 남은 빈칸은 ${target} 하나입니다.`,
-        `${where}에 아직 없는 숫자가 ${digit}이므로 ${decided}`,
-      )
+      return t('explain.FULL_HOUSE', { where, cell, digit })
     case 'HIDDEN_SINGLE_BOX':
     case 'HIDDEN_SINGLE_LINE':
-      return paragraph(
-        `${where}에서 ${subject(digit)} 들어갈 수 있는 칸은 ${target}뿐입니다.`,
-        `그래서 ${decided}`,
-      )
+      return t('explain.HIDDEN_SINGLE', { where, cell, digit })
     case 'NAKED_SINGLE': {
-      const { names, proven } = narrowing(place!.cell, state)
-      const seen = `${names}에 있는 숫자${proven ? '와 앞에서 지운 후보를' : '를'}`
-      return `${target}에서 ${seen} 빼면 ${digit}만 남습니다. 그래서 ${decided}`
+      const { names: places, proven } = narrowing(place!.cell, state)
+      return t(proven ? 'explain.NAKED_SINGLE.seenAndErased' : 'explain.NAKED_SINGLE.seen', {
+        places,
+        cell,
+        digit,
+      })
     }
     case 'POINTING_PAIR':
-      return paragraph(
-        `${where}에서 ${subject(digit)} 들어갈 칸은 모두 ${other}에 있습니다.`,
-        `어느 칸에 놓이든 ${other}의 ${topic(digit)} 이 박스 안에 들어갑니다.`,
-        removed,
-      )
+      return t('explain.POINTING_PAIR', { box: where, line: other, digit, removals })
     case 'BOX_LINE_REDUCTION':
-      return paragraph(
-        `${where}에서 ${subject(digit)} 들어갈 칸은 모두 ${other} 안에 있습니다.`,
-        `그래서 ${other}의 ${topic(digit)} ${where}에 놓입니다.`,
-        removed,
-      )
+      return t('explain.BOX_LINE_REDUCTION', { line: where, box: other, digit, removals })
     case 'NAKED_PAIR':
     case 'NAKED_TRIPLE':
     case 'NAKED_QUAD':
-      return paragraph(
-        `${cellList(cells)}의 후보를 합치면 ${digit}뿐입니다.`,
-        `${where}의 ${topic(digit)} 이 ${count} 칸에 하나씩 들어갑니다.`,
-        removed,
-      )
     case 'HIDDEN_PAIR':
     case 'HIDDEN_TRIPLE':
-      return paragraph(
-        `${where}에서 ${subject(digit)} 들어갈 수 있는 칸은 ${cellList(cells)}뿐입니다.`,
-        `이 ${count} 칸은 ${count} 숫자의 자리로 정해집니다.`,
-        removed,
-      )
+      return t(`explain.${technique}`, {
+        where,
+        cells: cellList(step.cells),
+        digits: digit,
+        removals,
+      })
     case 'X_WING':
     case 'SWORDFISH': {
-      const { bases, covers, baseKind, coverKind, size } = fishNames(step)
-      return paragraph(
-        `${bases}에서 ${subject(digit)} 들어갈 수 있는 칸은 ${covers}에만 있습니다.`,
-        `${size} ${baseKind}의 ${subject(digit)} ${size} ${object(coverKind)} 하나씩 차지합니다.`,
-        removed,
-      )
+      const { base, bases, covers } = fishLines(step)
+      return t(`explain.${technique}.${base}`, { bases, covers, digit, removals })
     }
     case 'XY_WING': {
-      const [pivot, a, b] = cells.map(cellName) as [string, string, string]
-      const { x, y, z, xy } = wingDigits(step, state)
-      return paragraph(
-        `${pivot}의 후보는 ${xy}입니다.`,
-        `${x}이면 ${subject(a)} ${z}, ${y}이면 ${subject(b)} ${subject(z)} 되므로`,
-        `둘 중 하나는 반드시 ${z}입니다.`,
-        `두 칸을 모두 보는 ${removed}`,
-      )
+      const [pivot, a, b] = step.cells.map(cellName) as [string, string, string]
+      return t('explain.XY_WING', { pivot, a, b, ...wingDigits(step, state), removals })
     }
     case 'SIMPLE_COLORING':
       return coloringText(step, state)
     case 'CAGE_SUM':
-      return paragraph(
-        `${cageName(state.rules, cageOf(step, state))}의 남은 칸에 합을 만드는 조합을 맞춰 보면`,
-        '한 번도 쓰이지 않는 후보가 있습니다.',
-        removed,
-      )
+      return t('explain.CAGE_SUM', { cage: cageName(state.rules, cageOf(step, state)), removals })
     case 'CAGE_45':
       return cage45Text(step, state)
   }
@@ -302,9 +245,6 @@ export const hintPart = (
   shown: Partial<Omit<HintPart, 'title' | 'message'>> = {},
 ): HintPart => ({ title, message, units: [], cages: [], focusCells: [], links: [], ...shown })
 
-const PLACE_FIRST = '여기에서 숫자 하나를 확정할 수 있습니다.'
-const REDUCE_FIRST = '후보를 줄일 단서가 여기에 있습니다. 숫자마다 들어갈 수 있는 칸을 살펴보세요.'
-
 /**
  * 1~3단계의 내용. 결과는 어느 단계에도 말하지 않는다.
  * 확정은 칸과 숫자 가운데 하나만 보이고, 소거는 지울 칸을 말하지 않고 질문으로 끝낸다.
@@ -316,21 +256,22 @@ export function hintParts(step: SolveStep, state: LogicState): [HintPart, HintPa
   const where = units.length ? unitName(units[0]!) : ''
   const other = units.length > 1 ? unitName(units[1]!) : ''
   const digit = digitList(digits)
-  const count = COUNTS[cells.length]
   const area = { units: units.slice(0, 1) }
+  const lookAt = (place: string): string => t('hint.lookAt', { where: place })
 
   switch (technique) {
     case 'FULL_HOUSE': {
       const shown = { ...area, focusCells: cells }
       return [
-        hintPart(`${object(where)} 보세요`, PLACE_FIRST, area),
-        hintPart('남은 빈칸이 하나입니다', `${where}에는 빈칸이 한 곳만 남았습니다.`, shown),
+        hintPart(lookAt(where), t('hint.placeFirst'), area),
         hintPart(
-          '빠진 숫자를 찾아보세요',
-          paragraph(
-            `${where}에는 1부터 9까지 한 번씩 들어갑니다.`,
-            '놓인 숫자를 차례로 짚어 보면 아직 없는 숫자는 무엇일까요?',
-          ),
+          t('hint.FULL_HOUSE.second.title'),
+          t('hint.FULL_HOUSE.second.message', { where }),
+          shown,
+        ),
+        hintPart(
+          t('hint.FULL_HOUSE.third.title'),
+          t('hint.FULL_HOUSE.third.message', { where }),
           shown,
         ),
       ]
@@ -340,31 +281,31 @@ export function hintParts(step: SolveStep, state: LogicState): [HintPart, HintPa
     case 'HIDDEN_SINGLE_BOX':
     case 'HIDDEN_SINGLE_LINE': {
       const { cells: focusCells, proven } = blockers(step, state)
-      const lines = state.rules.cages.length ? '줄, 박스, 케이지' : '줄이나 박스'
+      const lines = t(
+        state.rules.cages.length
+          ? 'hint.HIDDEN_SINGLE.third.linesWithCage'
+          : 'hint.HIDDEN_SINGLE.third.lines',
+      )
       const shown = { ...area, focusCells, focusDigits: digits }
-      const last = `${subject(digit)} 들어갈 칸은 하나만 남습니다. 어디일까요?`
       return [
-        hintPart(`${object(where)} 보세요`, PLACE_FIRST, area),
+        hintPart(lookAt(where), t('hint.placeFirst'), area),
         hintPart(
-          `${digit}의 자리를 찾아보세요`,
-          paragraph(
-            `${where}에는 아직 ${subject(digit)} 없습니다.`,
-            focusCells.length
-              ? `표시한 ${subject(digit)} 이 ${kindName(units[0]!)}의 빈칸을 어떻게 막는지 보세요.`
-              : '앞에서 지운 후보를 빼고 남은 자리를 세어 보세요.',
-          ),
+          t('hint.findDigit', { digit }),
+          focusCells.length
+            ? t('hint.HIDDEN_SINGLE.second.shown', { where, digit, kind: kindName(units[0]!) })
+            : t('hint.HIDDEN_SINGLE.second.erased', { where, digit }),
           shown,
         ),
         hintPart(
-          `${subject(digit)} 들어갈 수 없는 칸을 빼 보세요`,
+          t('hint.HIDDEN_SINGLE.third.title', { digit }),
           focusCells.length
-            ? paragraph(
-                `표시한 ${together(digit)} 같은 ${lines}에 있는 칸에는`,
-                `${object(digit)} 놓을 수 없습니다.`,
-                `${where}에서 그런 칸${proven ? '과 앞에서 지운 후보를' : '을'} 빼면`,
-                last,
+            ? t(
+                proven
+                  ? 'hint.HIDDEN_SINGLE.third.shownAndErased'
+                  : 'hint.HIDDEN_SINGLE.third.shown',
+                { where, digit, lines },
               )
-            : `${where}에서 이미 ${object(digit)} 지운 칸을 빼면 ${last}`,
+            : t('hint.HIDDEN_SINGLE.third.erased', { where, digit }),
           shown,
         ),
       ]
@@ -373,26 +314,17 @@ export function hintParts(step: SolveStep, state: LogicState): [HintPart, HintPa
     // 숫자를 찾는 문제이므로 칸은 알리고 숫자는 숨긴다.
     case 'NAKED_SINGLE': {
       const { cell } = step.place!
-      const { units: seen, cages, names, proven } = narrowing(cell, state)
+      const { units: seen, cages, names: places, proven } = narrowing(cell, state)
       const first = seen[0] ?? 18 + boxOf(cell)
       const shown = { units: seen, cages, focusCells: [cell] }
       return [
-        hintPart(`${object(unitName(first))} 보세요`, PLACE_FIRST, { units: [first] }),
+        hintPart(lookAt(unitName(first)), t('hint.placeFirst'), { units: [first] }),
+        hintPart(lookAt(cellName(cell)), t('hint.NAKED_SINGLE.second', { places }), shown),
         hintPart(
-          `${object(cellName(cell))} 보세요`,
-          paragraph(
-            '이 칸에 들어갈 수 있는 숫자가 몇 개인지 세어 보세요.',
-            `${names}에 있는 숫자는 들어갈 수 없습니다.`,
-          ),
-          shown,
-        ),
-        hintPart(
-          '들어갈 수 없는 숫자를 빼 보세요',
-          paragraph(
-            `1부터 9까지에서 ${names}에 있는`,
-            `숫자${proven ? '와 앞에서 지운 후보를' : '를'} 하나씩 빼 보세요.`,
-            '하나만 남습니다. 무엇일까요?',
-          ),
+          t('hint.NAKED_SINGLE.third.title'),
+          t(proven ? 'hint.NAKED_SINGLE.third.seenAndErased' : 'hint.NAKED_SINGLE.third.seen', {
+            places,
+          }),
           shown,
         ),
       ]
@@ -401,29 +333,19 @@ export function hintParts(step: SolveStep, state: LogicState): [HintPart, HintPa
     case 'POINTING_PAIR':
     case 'BOX_LINE_REDUCTION': {
       const shown = { focusCells: cells, focusDigits: digits }
-      const seen = `${where}에서 ${subject(digit)} 들어갈 수 있는 칸을 표시했습니다.`
-      const [question, reason] =
-        technique === 'POINTING_PAIR'
-          ? [
-              '어떤 모양으로 모여 있나요?',
-              paragraph(
-                `${where}에서 ${subject(digit)} 들어갈 칸은 모두 ${other}에 있습니다.`,
-                `어느 칸에 놓이든 ${other}의 ${topic(digit)} 이 박스 안에 들어갑니다.`,
-                `다른 박스의 같은 ${kindName(units[1]!)}에서는 무엇을 지울 수 있을까요?`,
-              ),
-            ]
-          : [
-              '어느 박스에 있나요?',
-              paragraph(
-                `${where}에서 ${subject(digit)} 들어갈 칸은 모두 ${other} 안에 있습니다.`,
-                `어느 칸에 놓이든 ${other}의 ${topic(digit)} ${where}에 놓입니다.`,
-                '이 박스의 나머지 칸에서는 무엇을 지울 수 있을까요?',
-              ),
-            ]
+      const [box, line] = technique === 'POINTING_PAIR' ? [where, other] : [other, where]
       return [
-        hintPart(`${object(where)} 보세요`, REDUCE_FIRST, area),
-        hintPart(`${digit}의 자리를 살펴보세요`, `${seen} ${question}`, { ...shown, ...area }),
-        hintPart(`${other}에 모인 ${digit}`, reason!, { ...shown, units }),
+        hintPart(lookAt(where), t('hint.removeFirst'), area),
+        hintPart(
+          t('hint.watchDigit', { digit }),
+          t(`hint.${technique}.second`, { box, line, digit }),
+          { ...shown, ...area },
+        ),
+        hintPart(
+          t(`hint.${technique}.third.title`, { box, line, digit }),
+          t(`hint.${technique}.third.message`, { box, line, digit, kind: kindName(units[1]!) }),
+          { ...shown, units },
+        ),
       ]
     }
 
@@ -431,22 +353,15 @@ export function hintParts(step: SolveStep, state: LogicState): [HintPart, HintPa
     case 'NAKED_TRIPLE':
     case 'NAKED_QUAD':
       return [
-        hintPart(`${object(where)} 보세요`, REDUCE_FIRST, area),
+        hintPart(lookAt(where), t('hint.removeFirst'), area),
         hintPart(
-          `${count} 칸의 후보를 비교해 보세요`,
-          paragraph(
-            `${where}에 표시한 ${count} 칸의 후보를 모아 보세요.`,
-            '서로 다른 숫자가 몇 개인가요?',
-          ),
+          t(`hint.${technique}.second.title`),
+          t(`hint.${technique}.second.message`, { where }),
           { ...area, focusCells: cells },
         ),
         hintPart(
-          `${count} 칸을 나눠 갖는 ${count} 숫자`,
-          paragraph(
-            `표시한 ${count} 칸의 후보를 합치면 ${digit}뿐입니다.`,
-            `이 ${count} 숫자는 ${count} 칸에 하나씩 들어갑니다.`,
-            `${where}의 다른 칸에서는 무엇을 지울 수 있을까요?`,
-          ),
+          t(`hint.${technique}.third.title`),
+          t(`hint.${technique}.third.message`, { where, digits: digit }),
           { ...area, focusCells: cells, focusDigits: digits },
         ),
       ]
@@ -456,22 +371,15 @@ export function hintParts(step: SolveStep, state: LogicState): [HintPart, HintPa
     case 'HIDDEN_TRIPLE': {
       const shown = { ...area, focusDigits: digits }
       return [
-        hintPart(`${object(where)} 보세요`, REDUCE_FIRST, area),
+        hintPart(lookAt(where), t('hint.removeFirst'), area),
         hintPart(
-          `${digit}의 자리를 찾아보세요`,
-          paragraph(
-            `${where}에서 ${subject(digit)} 들어갈 수 있는 칸을 숫자마다 찾아보세요.`,
-            '자리가 어떻게 겹치나요?',
-          ),
+          t('hint.findDigit', { digit }),
+          t('hint.HIDDEN_SUBSET.second', { where, digits: digit }),
           shown,
         ),
         hintPart(
-          `같은 ${count} 칸에만 들어가는 숫자`,
-          paragraph(
-            `${where}에서 ${subject(digit)} 들어갈 수 있는 칸은 모두 합쳐 ${count} 칸뿐입니다.`,
-            `이 ${count} 칸은 ${count} 숫자의 자리로 정해집니다.`,
-            `${count} 칸을 찾았다면 그 안에서 무엇을 지울 수 있을까요?`,
-          ),
+          t(`hint.${technique}.third.title`),
+          t(`hint.${technique}.third.message`, { where, digits: digit }),
           shown,
         ),
       ]
@@ -479,26 +387,19 @@ export function hintParts(step: SolveStep, state: LogicState): [HintPart, HintPa
 
     case 'X_WING':
     case 'SWORDFISH': {
-      const { bases, covers, baseKind, coverKind, size } = fishNames(step)
-      const base = { units: units.slice(0, units.length / 2) }
+      const { base, bases, covers } = fishLines(step)
+      const lines = { units: units.slice(0, units.length / 2) }
       const shown = { focusCells: cells, focusDigits: digits }
       return [
-        hintPart(`${object(bases)} 보세요`, REDUCE_FIRST, base),
+        hintPart(lookAt(bases), t('hint.removeFirst'), lines),
         hintPart(
-          `${digit}의 자리를 살펴보세요`,
-          paragraph(
-            `${size} ${baseKind}에서 ${subject(digit)} 들어갈 수 있는 칸을 표시했습니다.`,
-            '표시한 칸의 위치를 이어 보면 무엇이 보이나요?',
-          ),
-          { ...shown, ...base },
+          t('hint.watchDigit', { digit }),
+          t(`hint.${technique}.${base}.second`, { digit }),
+          { ...shown, ...lines },
         ),
         hintPart(
-          `${size} ${coverKind}에 모인 ${digit}`,
-          paragraph(
-            `${bases}의 ${topic(digit)} 모두 ${covers}에만 들어갈 수 있습니다.`,
-            `${size} ${baseKind}의 ${subject(digit)} ${size} ${object(coverKind)} 하나씩 차지합니다.`,
-            `${covers}의 다른 칸에서는 무엇을 지울 수 있을까요?`,
-          ),
+          t(`hint.${technique}.${base}.third.title`, { digit }),
+          t(`hint.${technique}.${base}.third.message`, { bases, covers, digit }),
           { ...shown, units, links: fishLinks(step, state) },
         ),
       ]
@@ -510,27 +411,22 @@ export function hintParts(step: SolveStep, state: LogicState): [HintPart, HintPa
       const box = 18 + boxOf(pivot)
       const links = [a, b].map(to => ({ from: pivot, to, strong: false }))
       return [
+        hintPart(lookAt(unitName(box)), t('hint.XY_WING.first'), { units: [box] }),
+        hintPart(t('hint.XY_WING.second.title'), t('hint.XY_WING.second.message'), {
+          focusCells: cells,
+          links,
+        }),
         hintPart(
-          `${object(unitName(box))} 보세요`,
-          '후보가 두 개뿐인 칸에서 시작하는 단서가 있습니다.',
-          { units: [box] },
-        ),
-        hintPart(
-          '후보가 둘인 세 칸을 이어 보세요',
-          paragraph(
-            '표시한 세 칸은 후보가 두 개씩입니다.',
-            '이어진 칸끼리 어떤 숫자를 함께 갖고 있나요?',
-          ),
-          { focusCells: cells, links },
-        ),
-        hintPart(
-          `어느 쪽이든 하나는 ${z}`,
-          paragraph(
-            `${cellName(pivot)}의 후보는 ${xy}입니다.`,
-            `${x}이면 ${subject(cellName(a))} ${z},`,
-            `${y}이면 ${subject(cellName(b))} ${subject(z)} 됩니다.`,
-            '두 칸을 모두 보는 칸에서는 무엇을 지울 수 있을까요?',
-          ),
+          t('hint.XY_WING.third.title', { z }),
+          t('hint.XY_WING.third.message', {
+            pivot: cellName(pivot),
+            a: cellName(a),
+            b: cellName(b),
+            x,
+            y,
+            z,
+            xy,
+          }),
           { focusCells: cells, focusDigits: digits, links },
         ),
       ]
@@ -543,26 +439,18 @@ export function hintParts(step: SolveStep, state: LogicState): [HintPart, HintPa
       const shown = { focusCells: cells, focusDigits: digits, links: strongLinks(step, state) }
       return [
         hintPart(
-          `${unitName(box)}와 그 주변을 보세요`,
-          '한 숫자의 자리가 여러 줄로 이어지는 단서가 있습니다.',
+          t('hint.SIMPLE_COLORING.first.title', { box: unitName(box) }),
+          t('hint.SIMPLE_COLORING.first.message'),
           { units: [box] },
         ),
         hintPart(
-          `${digit}의 자리를 따라가 보세요`,
-          paragraph(
-            `이어진 두 칸은 한 줄이나 박스에 둘만 남은 ${digit}의 자리입니다.`,
-            `둘 중 하나는 반드시 ${digit}입니다. 연결을 따라가면 어떤 규칙이 보이나요?`,
-          ),
+          t('hint.SIMPLE_COLORING.second.title', { digit }),
+          t('hint.SIMPLE_COLORING.second.message', { digit }),
           shown,
         ),
         hintPart(
-          '두 색으로 나누어 보세요',
-          paragraph(
-            '이어진 칸을 번갈아 두 색으로 칠하면',
-            `한 색은 모두 ${digit}이고 다른 색은 모두 아닙니다.`,
-            '같은 색끼리 한 줄이나 박스에서 만나는 곳, 또는 두 색을 모두 보는 칸이 있나요?',
-            '거기에서 무엇을 지울 수 있을까요?',
-          ),
+          t('hint.SIMPLE_COLORING.third.title'),
+          t('hint.SIMPLE_COLORING.third.message', { digit }),
           shown,
         ),
       ]
@@ -575,57 +463,33 @@ export function hintParts(step: SolveStep, state: LogicState): [HintPart, HintPa
       const shown = { cages: [index] }
       return [
         hintPart(
-          `${object(cageName(state.rules, index))} 보세요`,
-          paragraph(
-            `${unitName(18 + boxOf(Math.min(...inside)))}에서 시작하는 케이지입니다.`,
-            '후보를 줄일 단서가 여기에 있습니다.',
-          ),
+          lookAt(cageName(state.rules, index)),
+          t('hint.CAGE_SUM.first', { box: unitName(18 + boxOf(Math.min(...inside))) }),
           shown,
         ),
         hintPart(
-          '합을 만드는 조합을 세어 보세요',
-          paragraph(
-            `이 케이지는 ${COUNTS[inside.length]} 칸이고 같은 숫자를 두 번 쓸 수 없습니다.`,
-            `합이 ${sum}인 조합을 모두 떠올려 보세요.`,
-          ),
+          t('hint.CAGE_SUM.second.title'),
+          t('hint.CAGE_SUM.second.message', { count: inside.length, sum }),
           shown,
         ),
-        hintPart(
-          '남은 칸에 조합을 맞춰 보세요',
-          paragraph(
-            '놓인 숫자와 남은 칸의 후보로 만들 수 있는 조합만 남겨 보세요.',
-            '어느 조합에도 쓰이지 않는 후보는 무엇일까요?',
-          ),
-          shown,
-        ),
+        hintPart(t('hint.CAGE_SUM.third.title'), t('hint.CAGE_SUM.third.message'), shown),
       ]
     }
 
     // 케이지는 알리고 숫자는 숨긴다.
     case 'CAGE_45': {
-      const region = unitList(units)
+      const places = unitList(units)
       const total = units.length * 45
       return [
+        hintPart(lookAt(places), t('hint.CAGE_45.first'), { units }),
         hintPart(
-          `${object(region)} 보세요`,
-          '케이지의 합을 견주면 숫자 하나를 확정할 수 있습니다.',
+          t('hint.CAGE_45.second.title'),
+          t('hint.CAGE_45.second.message', { places, total }),
           { units },
         ),
         hintPart(
-          '케이지의 합을 모두 더해 보세요',
-          paragraph(
-            `${region}에 들어가는 숫자를 모두 더하면 언제나 합이 ${total}입니다.`,
-            '여기에 걸친 케이지의 합과 견주어 보세요.',
-          ),
-          { units },
-        ),
-        hintPart(
-          '경계에 걸친 케이지를 보세요',
-          paragraph(
-            `합이 ${total}인 구역에서 다른 케이지의 몫을 빼면,`,
-            '표시한 케이지가 안쪽에서 차지하는 합을 알 수 있습니다.',
-            '안쪽과 바깥쪽 가운데 빈칸이 하나인 쪽에는 어떤 숫자가 들어갈까요?',
-          ),
+          t('hint.CAGE_45.third.title'),
+          t('hint.CAGE_45.third.message', { total }),
           { units, cages: [cageOf(step, state)] },
         ),
       ]

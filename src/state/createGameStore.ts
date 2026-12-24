@@ -8,6 +8,7 @@ import { isChallenge } from '../engine/seed.ts'
 import { techniqueOf } from '../engine/techniques/index.ts'
 import { colOf, CLASSIC, rowOf, type Rules, rulesFor } from '../engine/topology.ts'
 import type { Elimination, SolveStep, Values } from '../engine/types.ts'
+import { t } from '../i18n/index.ts'
 import type { ISudokuRepository } from '../storage/repository.ts'
 import { localDateOf } from '../storage/stats.ts'
 import type {
@@ -50,10 +51,12 @@ export interface GameDeps {
   newId?: () => string
 }
 
-const UNIT_NAMES = ['행', '열', '번 박스']
-const DIAGONAL_NAMES = ['왼쪽 위에서 내려가는 대각선', '오른쪽 위에서 내려가는 대각선']
-export const unitName = (unit: number): string =>
-  unit < 27 ? `${(unit % 9) + 1}${UNIT_NAMES[Math.floor(unit / 9)]}` : DIAGONAL_NAMES[unit - 27]!
+const LINES = ['row', 'col', 'box'] as const
+export const unitName = (unit: number): string => {
+  const line = LINES[Math.floor(unit / 9)]
+  if (line) return t(`store.unit.${line}`, { number: (unit % 9) + 1 })
+  return t(unit === 27 ? 'store.unit.diagonalDown' : 'store.unit.diagonalUp')
+}
 
 /** 진행 중인 판이 하나만 있는 자리. 도전은 기간과 트랙마다 따로 둔다. */
 export const slotOf = ({ mode, dailyDate, track }: StartOptions): string =>
@@ -90,7 +93,7 @@ type Move = {
 }
 
 const CLOSED_HELP = { hint: null, explain: null, wand: null, note: null, eliminated: [] }
-const HELP_FAILED = '도움말을 준비하지 못했습니다. 다시 눌러 주세요.'
+const HELP_FAILED = t('store.helpFailed')
 
 export function createGameStore({
   repository,
@@ -300,9 +303,9 @@ export function createGameStore({
         },
       )
       if (!restored) {
-        const parts = conflicted ? ['규칙 충돌'] : []
-        for (const unit of units) parts.push(`${unitName(unit)} 완성`)
-        if (parts.length) set(say(parts.join(', ')))
+        const parts = conflicted ? [t('store.conflict')] : []
+        for (const unit of units) parts.push(t('store.unitDone', { unit: unitName(unit) }))
+        if (parts.length) set(say(parts.join(t('list.separator'))))
       }
     }
 
@@ -325,7 +328,7 @@ export function createGameStore({
         { ...stamp(), type },
         { cursor: cell, multi: [], shownDigit: 0, lastPlaced: null, ...effectOf('erase', cell) },
       )
-      set(say(type === 'undo' ? '되돌렸습니다' : '다시 실행했습니다'))
+      set(say(t(type === 'undo' ? 'store.undone' : 'store.redone')))
     }
 
     const place = (cell: number, digit: number): CellChange[] => {
@@ -388,7 +391,7 @@ export function createGameStore({
       // 스냅샷에 힌트가 함께 저장되도록 먼저 화면 상태를 바꾼다.
       set({
         hint: { view, picks: null, feedback: null, busy: false },
-        ...say(`${view.title}. ${view.message}`),
+        ...say(view.title + t('list.stop') + view.message),
         ...effectOf('hint', view.focusCells[0] ?? get().cursor),
       })
       countHint(view.hintId)
@@ -734,13 +737,13 @@ export function createGameStore({
       toggleMemo() {
         if (!canPlay()) return
         const memo = !get().memo
-        set({ memo, ...say(memo ? '메모 켬' : '메모 끔') })
+        set({ memo, ...say(t(memo ? 'store.memoOn' : 'store.memoOff')) })
       },
 
       togglePin() {
         if (!canPlay()) return
         const pin = get().pin === null ? 0 : null
-        set({ pin, multi: [], ...say(pin === null ? '숫자 고정 끔' : '숫자 고정 켬') })
+        set({ pin, multi: [], ...say(t(pin === null ? 'store.pinOff' : 'store.pinOn')) })
       },
 
       async requestHint() {
@@ -763,7 +766,7 @@ export function createGameStore({
         }
         set({
           hint: { view, picks: null, feedback: null, busy: false },
-          ...say(`${view.title}. ${view.message}`),
+          ...say(view.title + t('list.stop') + view.message),
           ...effectOf('hint', view.focusCells[0] ?? get().cursor),
         })
         saveTurn()
@@ -871,7 +874,7 @@ export function createGameStore({
         const left = board.values.filter(value => !value).length
         if (!left || left > SWEEP_MAX) return
         if (board.values.some((value, cell) => value && value !== solution[cell])) {
-          const text = '맞지 않는 칸이 있어 채우지 않았습니다. 고친 뒤 다시 누르면 됩니다.'
+          const text = t('store.sweepWrong')
           if (checkedRevision !== board.revision) {
             log({ ...stamp(), type: 'check' }, { hintsUsed: hintsUsed + 1 })
           }
@@ -881,7 +884,7 @@ export function createGameStore({
         }
         const order = sweepOrder(board.values, rules)
         if (!order) {
-          const text = '아직 생각할 칸이 남아 있어 끝까지 이어서 채울 수 없습니다.'
+          const text = t('store.sweepUnready')
           set({ ...CLOSED_HELP, note: text, ...say(text) })
           return
         }
@@ -892,7 +895,10 @@ export function createGameStore({
         if (!canPlay()) return
         const text = name.trim().slice(0, 30)
         if (!text) return
-        log({ ...stamp(), type: 'checkpoint', name: text }, say(`'${text}'으로 보관했습니다`))
+        log(
+          { ...stamp(), type: 'checkpoint', name: text },
+          say(t('store.checkpointSaved', { name: text })),
+        )
       },
 
       restoreCheckpoint(id) {
@@ -901,11 +907,11 @@ export function createGameStore({
         if (!canPlay() || !checkpoint) return
         const changes = planRestore(board, checkpoint)
         if (!changes.length) {
-          set(say('지금 보드와 같습니다'))
+          set(say(t('store.checkpointSame')))
           return
         }
         commit({ kind: 'restore', changes, proofs: checkpoint.proofs }, { multi: [] })
-        set(say(`'${checkpoint.name}'으로 돌아갔습니다`))
+        set(say(t('store.checkpointBack', { name: checkpoint.name })))
       },
 
       setCursor(cell) {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../../i18n/index.ts'
 import { useGameStore } from '../../state/stores.ts'
 import { clockText } from '../common/text.ts'
 
@@ -15,7 +16,7 @@ export function TimerBadge() {
     return () => clearInterval(timer)
   }, [elapsed, phase])
   return (
-    <div className="time tnum" role="timer" aria-label="경과 시간">
+    <div className="time tnum" role="timer" aria-label={t('play.status.time')}>
       {text}
     </div>
   )

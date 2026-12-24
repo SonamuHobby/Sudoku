@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react'
 import { conflictCells } from '../../engine/board.ts'
+import { t } from '../../i18n/index.ts'
 import { useGameStore } from '../../state/stores.ts'
 import { Icon } from '../common/Icon.tsx'
 
@@ -15,56 +16,60 @@ export function Tools({ onFillNotes, keeping, onKeep }: ToolsProps) {
   const idle = game.phase !== 'playing'
   const { board, memo, pin, hint, wand, explain } = game
   return (
-    <div className="tools" role="group" aria-label="도구">
+    <div className="tools" role="group" aria-label={t('play.tools.label')}>
       <button onClick={game.undo} disabled={idle || !board.undo.length}>
         <Icon name="undo" />
-        되돌리기
+        {t('play.tools.undo')}
       </button>
-      <button onClick={game.redo} disabled={idle || !board.redo.length} aria-label="다시 실행">
+      <button
+        onClick={game.redo}
+        disabled={idle || !board.redo.length}
+        aria-label={t('play.tools.redoLabel')}
+      >
         <Icon name="redo" />
-        다시
+        {t('play.tools.redo')}
       </button>
       <button onClick={game.erase} disabled={idle}>
         <Icon name="erase" />
-        지우기
+        {t('play.tools.erase')}
       </button>
       <button onClick={game.toggleMemo} disabled={idle} aria-pressed={memo}>
         <Icon name="pen" />
-        메모
+        {t('play.tools.memo')}
       </button>
       <button onClick={game.togglePin} disabled={idle} aria-pressed={pin !== null}>
         <Icon name="pin" />
-        숫자 고정
+        {t('play.tools.pin')}
       </button>
       <button
         onClick={() => void game.useWand()}
         disabled={idle}
         aria-expanded={wand !== null}
-        title="다음 한 수를 찾아 바로 놓습니다 (F)"
+        title={t('play.tools.wandTip')}
       >
         <Icon name="wand" />
-        마법봉
+        {t('play.tools.wand')}
       </button>
       <button
         onClick={() => void game.requestHint()}
         disabled={idle}
         aria-expanded={hint !== null}
-        title="근거부터 한 단계씩 알려 줍니다 (H)"
+        title={t('play.tools.hintTip')}
       >
         <Icon name="hint" />
-        힌트
+        {t('play.tools.hint')}
       </button>
       <button onClick={game.toggleExplain} disabled={idle} aria-pressed={explain !== null}>
         <Icon name="ask" />
-        이유 묻기
+        {t('play.tools.explain')}
       </button>
       <button onClick={onFillNotes} disabled={idle}>
         <Icon name="fill" />
-        메모 채우기
+        {t('play.tools.fillNotes')}
       </button>
       <button onClick={onKeep} disabled={idle} aria-pressed={keeping}>
         <Icon name="keep" />
-        보드 보관
+        {t('play.tools.keep')}
       </button>
     </div>
   )
@@ -83,7 +88,7 @@ export function NumberPad() {
   }
   return (
     <div className="pad-area">
-      <div className="pad" role="group" aria-label="숫자 입력">
+      <div className="pad" role="group" aria-label={t('play.pad.label')}>
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(digit => {
           const cells = board.values.flatMap((value, cell) => (value === digit ? [cell] : []))
           const left = Math.max(0, 9 - cells.length)
@@ -96,7 +101,11 @@ export function NumberPad() {
               disabled={idle}
               onClick={() => inputDigit(digit)}
               onContextMenu={event => note(event, digit)}
-              aria-label={`숫자 ${digit}, ${done ? '모두 놓음' : `${left}개 남음`}`}
+              aria-label={
+                done
+                  ? t('play.pad.digitDone', { digit })
+                  : t('play.pad.digitLeft', { digit, count: left })
+              }
               aria-pressed={pin === null ? undefined : pin === digit}
             >
               {digit}

@@ -1,16 +1,8 @@
 import { type ReactNode, useEffect, useRef } from 'react'
-import { type Screen, useNav } from '../../state/nav.ts'
+import { t } from '../../i18n/index.ts'
+import { useNav } from '../../state/nav.ts'
 import { useGameStore } from '../../state/stores.ts'
 import { Icon } from './Icon.tsx'
-
-const NAMES: Record<Exclude<Screen['name'], 'game'>, string> = {
-  trail: '숲길',
-  records: '기록',
-  guide: '도감',
-  practice: '연습',
-  replay: '복기',
-  custom: '문제 가져오기',
-}
 
 interface Props {
   title: string
@@ -27,12 +19,13 @@ export function PageTop({ title, note, children }: Props) {
   const completed = useGameStore(state => state.phase === 'completed')
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
-  const game = !open ? '홈' : completed ? '완주 화면' : '풀던 판'
+  const game = !open ? 'home' : completed ? 'result' : 'playing'
+  const place = from === 'game' ? game : from
   return (
     <header className="path-top">
       <button className="button sub" onClick={goBack}>
         <Icon name="back" />
-        {from === 'game' ? game : NAMES[from]}
+        {t(`common.back.${place}`)}
       </button>
       <h1 ref={heading} tabIndex={-1}>
         {title}

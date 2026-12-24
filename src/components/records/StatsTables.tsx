@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react'
+import { t } from '../../i18n/index.ts'
 import { repository } from '../../state/stores.ts'
 import { completionRate, ratio } from '../../storage/stats.ts'
 import type { GameMode, Rate, RingRecord, StatsGroup, StatsSummary } from '../../storage/types.ts'
@@ -8,14 +9,14 @@ import { Unread } from './Unread.tsx'
 import { useRecord } from './useRecord.ts'
 
 const MODE_NAME: Record<GameMode, string> = {
-  classic: '클래식',
-  daily: '오늘의 도전',
-  weekly: '주간 도전',
-  monthly: '월간 도전',
-  trail: '숲길',
-  diagonal: '대각선',
-  killer: '킬러',
-  custom: '가져온 문제',
+  classic: t('records.stats.mode.classic'),
+  daily: t('records.stats.mode.daily'),
+  weekly: t('records.stats.mode.weekly'),
+  monthly: t('records.stats.mode.monthly'),
+  trail: t('records.stats.mode.trail'),
+  diagonal: t('records.stats.mode.diagonal'),
+  killer: t('records.stats.mode.killer'),
+  custom: t('records.stats.mode.custom'),
 }
 
 const loadStats = async (): Promise<StatsSummary & { rings: RingRecord[] }> => {
@@ -39,44 +40,54 @@ interface Line {
 
 const outOf = (rate: (group: StatsGroup) => Rate): Pick<Line, 'value' | 'sample'> => ({
   value: group => percent(ratio(rate(group))),
-  sample: group => `${rate(group).total}판 중 ${rate(group).hit}판`,
+  sample: group => {
+    const { total, hit } = rate(group)
+    return t('records.stats.hitOfGames', { count: total, hit })
+  },
 })
 
 const PARTS: { title: string; lines: Line[] }[] = [
   {
-    title: '모든 판',
+    title: t('records.stats.all'),
     lines: [
-      { name: '완주', value: g => `${g.completed}판` },
       {
-        name: '완주율',
+        name: t('records.stats.completed'),
+        value: g => t('records.stats.games', { count: g.completed }),
+      },
+      {
+        name: t('records.stats.completionRate'),
         value: g => percent(completionRate(g)),
-        sample: g => `${g.completed + g.abandoned}판 중`,
+        sample: g => t('records.stats.ofGames', { count: g.completed + g.abandoned }),
       },
-      { name: '가장 빠른 시간', value: g => time(g.bestMs) },
+      { name: t('records.stats.best'), value: g => time(g.bestMs) },
       {
-        name: '실수 없이',
-        value: g => (g.completed ? `${g.noMistake}판` : null),
-        sample: g => `${g.completed}판 중`,
+        name: t('records.stats.noMistake'),
+        value: g => (g.completed ? t('records.stats.games', { count: g.noMistake }) : null),
+        sample: g => t('records.stats.ofGames', { count: g.completed }),
       },
     ],
   },
   {
-    title: '힌트 없이 푼 판',
+    title: t('records.stats.pure'),
     lines: [
       {
-        name: '완주',
-        value: g => (g.completed ? `${g.noHint}판` : null),
-        sample: g => `${g.completed}판 중`,
+        name: t('records.stats.completed'),
+        value: g => (g.completed ? t('records.stats.games', { count: g.noHint }) : null),
+        sample: g => t('records.stats.ofGames', { count: g.completed }),
       },
-      { name: '가장 빠른 시간', value: g => time(g.bestPureMs) },
+      { name: t('records.stats.best'), value: g => time(g.bestPureMs) },
     ],
   },
   {
-    title: '최근 10판까지',
+    title: t('records.stats.recent'),
     lines: [
-      { name: '평균 시간', value: g => time(g.recentAvgMs), sample: g => `${g.recentCount}판` },
-      { name: '힌트 없이', ...outOf(g => g.recentPure) },
-      { name: '힌트로 바로 채운 판', ...outOf(g => g.recentDirect) },
+      {
+        name: t('records.stats.average'),
+        value: g => time(g.recentAvgMs),
+        sample: g => t('records.stats.games', { count: g.recentCount }),
+      },
+      { name: t('records.stats.recentPure'), ...outOf(g => g.recentPure) },
+      { name: t('records.stats.recentDirect'), ...outOf(g => g.recentDirect) },
     ],
   },
 ]
@@ -91,7 +102,7 @@ export function StatsTables() {
     return groups.length ? [{ mode, groups }] : []
   })
   if (!modes.length) {
-    return <p className="empty">아직 시작한 판이 없습니다. 한 판을 풀면 난이도별 기록이 여기에 모입니다.</p>
+    return <p className="empty">{t('records.stats.empty')}</p>
   }
   return (
     <div className="stats">
@@ -137,7 +148,7 @@ function Cell({ group, line }: { group: StatsGroup; line: Line }): ReactNode {
   return (
     <td>
       {value === null ? (
-        <span className="none">기록 없음</span>
+        <span className="none">{t('records.stats.none')}</span>
       ) : (
         <>
           {value}

@@ -11,13 +11,14 @@ import {
 } from '../../engine/customPuzzle.ts'
 import { rulesFor } from '../../engine/topology.ts'
 import type { Puzzle } from '../../engine/types.ts'
+import { t } from '../../i18n/index.ts'
 import { startCustom } from '../../state/startGame.ts'
 import { repository, useGameStore } from '../../state/stores.ts'
 import { supply } from '../../state/supply.ts'
 import { CancelledError } from '../../state/workerClient.ts'
 import type { SessionSummary } from '../../storage/types.ts'
 import { StaticBoard } from '../board/StaticBoard.tsx'
-import { cellName, gameTitle, GRADE } from '../common/text.ts'
+import { cellName, gameTitle } from '../common/text.ts'
 import { PageTop } from '../common/PageTop.tsx'
 import { BoardField } from '../practice/BoardField.tsx'
 import { DigitPad } from '../practice/DigitPad.tsx'
@@ -41,40 +42,49 @@ const asRows = (givens: string): string =>
 function messageOf(outcome: Outcome): string {
   switch (outcome.status) {
     case 'empty':
-      return '문제를 붙여넣거나 보드에 숫자를 넣어 주세요.'
+      return t('customView.outcome.empty')
     case 'character': {
       const { character, line, column } = outcome
-      return `${line ? `${line}번째 줄 ` : ''}${column}번째 글자(${character})를 읽을 수 없습니다. 숫자와 점, 공백만 쓸 수 있습니다.`
+      return line
+        ? t('customView.outcome.characterInLine', { line, column, character })
+        : t('customView.outcome.character', { column, character })
     }
     case 'length':
-      return `81칸이 필요한데 ${outcome.count}칸을 읽었습니다. ${outcome.count < 81 ? '빠진' : '더 들어간'} 칸이 없는지 확인해 주세요.`
+      return t(
+        outcome.count < 81 ? 'customView.outcome.tooShort' : 'customView.outcome.tooLong',
+        { count: outcome.count },
+      )
     case 'conflict': {
-      const names = outcome.cells.slice(0, 4).map(cellName).join(', ')
-      const more = outcome.cells.length > 4 ? ` 등 ${outcome.cells.length}칸` : ''
-      return `같은 행이나 열, 박스에 같은 숫자가 있습니다. ${names}${more}을 확인해 주세요.`
+      const cells = outcome.cells.slice(0, 4).map(cellName).join(t('list.separator'))
+      const count = outcome.cells.length
+      return count > 4
+        ? t('customView.outcome.conflictMore', { cells, count })
+        : t('customView.outcome.conflict', { cells })
     }
     case 'none':
-      return '답이 없는 문제입니다. 옮겨 적으면서 바뀐 숫자가 없는지 확인해 주세요.'
+      return t('customView.outcome.none')
     case 'multiple':
-      return '답이 여러 개인 문제입니다. 빠진 숫자가 없는지 확인해 주세요.'
+      return t('customView.outcome.multiple')
     case 'ungraded':
-      return '답은 하나로 정해집니다. 다만 이 앱이 아는 기법만으로는 끝까지 풀리지 않아 등급과 힌트를 드릴 수 없고, 그래서 시작할 수 없습니다.'
+      return t('customView.outcome.ungraded')
     case 'complete':
-      return '빈칸이 없는 보드입니다. 풀 칸이 있는 문제를 넣어 주세요.'
+      return t('customView.outcome.complete')
     case 'undecided':
-      return '답이 하나인지 끝까지 확인하지 못했습니다. 답이 없다는 뜻은 아닙니다. 빠진 숫자가 있으면 채운 뒤 다시 확인해 주세요.'
+      return t('customView.outcome.undecided')
     case 'making':
-      return '공유 코드로 문제를 만들고 있습니다.'
+      return t('customView.outcome.making')
     case 'failed':
-      return '문제를 만들지 못했습니다. 다시 확인해 주세요.'
+      return t('customView.outcome.failed')
     case 'damaged-code':
-      return '공유 코드를 읽을 수 없습니다. 빠지거나 바뀐 글자가 없는지 확인해 주세요.'
+      return t('customView.outcome.damagedCode')
     case 'unsupported-code':
-      return `코드는 온전하지만 이 앱이 지원하지 않는 버전(${outcome.version})입니다. 앱을 업데이트한 뒤 다시 시도해 주세요.`
+      return t('customView.outcome.unsupportedCode', { version: outcome.version })
     case 'playable': {
       const { difficulty, knots, variant } = outcome.puzzle
-      const kind = variant ? (variant.kind === 'killer' ? '킬러 ' : '대각선 ') : ''
-      return `풀 수 있는 문제입니다. ${kind}${GRADE[difficulty].name}, ${knots ? `옹이 ${knots}개` : '옹이 없음'}.`
+      const game = gameTitle({ mode: variant?.kind ?? 'classic', difficulty })
+      return knots
+        ? t('customView.outcome.playable', { game, count: knots })
+        : t('customView.outcome.playableNoKnots', { game })
     }
   }
 }
@@ -149,10 +159,10 @@ export function CustomView() {
 
   return (
     <main className="forest sheet practice custom">
-      <PageTop title="문제 가져오기" />
+      <PageTop title={t('customView.title')} />
       <div className="bench">
         <div className="bench-text">
-          <label htmlFor="custom-text">문제나 공유 코드 붙여넣기</label>
+          <label htmlFor="custom-text">{t('customView.input')}</label>
           <textarea
             id="custom-text"
             rows={9}
@@ -162,22 +172,27 @@ export function CustomView() {
             value={text}
             onChange={event => edit(event.target.value)}
           />
-          <p id="custom-help">
-            81칸을 차례로 적습니다. 빈칸은 0, 점, 공백 중 편한 것으로 적어 주세요. 보드에 바로 넣어도
-            됩니다.
-          </p>
+          <p id="custom-help">{t('customView.inputHelp')}</p>
         </div>
 
         <div className="bench-board">
           {puzzle?.variant ? (
-            <StaticBoard label="가져온 문제" values={values} rules={rulesFor(puzzle.variant)} />
+            <StaticBoard
+              label={t('customView.imported')}
+              values={values}
+              rules={rulesFor(puzzle.variant)}
+            />
           ) : (
             <BoardField
-              label="문제 보드. 방향키로 칸을 옮기고 숫자 키로 숫자를 넣습니다."
+              label={t('customView.board')}
               values={values}
               cursor={cursor}
               marks={outcome?.status === 'conflict' ? { cells: outcome.cells } : undefined}
-              describe={cell => `${cellName(cell)}, ${values[cell] || '빈칸'}`}
+              describe={cell =>
+                values[cell]
+                  ? t('customView.cell', { cell: cellName(cell), digit: values[cell] })
+                  : t('customView.cellEmpty', { cell: cellName(cell) })
+              }
               onCursor={setCursor}
               onDigit={place}
               onErase={() => values[cursor] && place(values[cursor])}
@@ -192,11 +207,11 @@ export function CustomView() {
           )}
           <div className="bench-result" role="status">
             {outcome && <p>{messageOf(outcome)}</p>}
-            {startFailed && <p>문제를 시작하지 못했습니다. 다시 눌러 주세요.</p>}
+            {startFailed && <p>{t('customView.startFailed')}</p>}
           </div>
           {playing && puzzle ? (
             <Ask
-              text={`풀던 ${gameTitle(playing)} 판을 그만두고 이 문제를 새로 시작할까요? 새 판에 첫 숫자를 넣기 전까지는 풀던 판이 그대로 남아 있습니다.`}
+              text={t('customView.replace', { game: gameTitle(playing) })}
               onStart={() => startCustom(puzzle, playing.id)}
               onCancel={() => setPlaying(null)}
             />
@@ -204,20 +219,20 @@ export function CustomView() {
             <div className="bench-actions">
               {puzzle ? (
                 <button ref={start} className="button main" onClick={() => void play(puzzle)}>
-                  이 문제 풀기
+                  {t('customView.play')}
                 </button>
               ) : outcome?.status === 'making' ? (
                 <button className="button sub" onClick={() => edit(text)}>
-                  그만두기
+                  {t('customView.cancel')}
                 </button>
               ) : (
                 <button className="button main" onClick={check}>
-                  문제 확인
+                  {t('customView.check')}
                 </button>
               )}
               {text && (
                 <button className="button sub" onClick={() => edit('')}>
-                  모두 지우기
+                  {t('customView.clear')}
                 </button>
               )}
             </div>

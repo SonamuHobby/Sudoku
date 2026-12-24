@@ -23,6 +23,7 @@
   --forest-raised: #214a3d;
   --on-forest: #f1f5ea;
   --on-forest-muted: #b9cdbf;
+  --sans: 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
   --edge: clamp(20px, 4vw, 64px);
   --gap: clamp(88px, 11vw, 168px);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -41,7 +42,7 @@ body {
   margin: 0;
   background: var(--forest);
   color: var(--on-forest);
-  font: 400 18px/1.65 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
+  font: 400 18px/1.65 var(--sans);
   word-break: keep-all;
   overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
@@ -75,6 +76,31 @@ a {
 :focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 4px;
+}
+/* 한자의 모양이 언어마다 달라 그 나라 글꼴을 앞에 둔다. */
+:lang(zh-CN) {
+  --sans: 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
+}
+:lang(ja) {
+  --sans: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+}
+body:lang(zh-CN),
+body:lang(ja) {
+  word-break: normal;
+}
+/* 제품 이름의 글꼴에는 한글만 들어 있어, 영문 이름은 비슷한 명조로 적는다. */
+.name:not(:lang(ko)) {
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.03em;
+}
+.hero h1:not(:lang(ko)) {
+  font-size: min(92px, 5vw);
+}
+footer .name [lang='ko'] {
+  display: block;
+  margin-top: 12px;
+  font-size: 22px;
+  letter-spacing: 0;
 }
 ::selection {
   background: var(--resin);
@@ -363,11 +389,22 @@ footer li a {
   display: inline-block;
   padding: 6px 0;
 }
-footer .english {
-  max-width: 44em;
-  margin-top: 28px;
-  color: var(--on-forest-muted);
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+.languages a {
+  display: inline-block;
+  padding: 6px 0;
   font-size: 16px;
+  text-decoration: none;
+}
+.languages a:hover {
+  text-decoration: underline;
+}
+.languages [aria-current] {
+  font-weight: 700;
 }
 
 /* 개인정보처리방침 */
@@ -498,6 +535,9 @@ footer .english {
   .hero h1 {
     font-size: clamp(52px, 15.5vw, 112px);
   }
+  .hero h1:not(:lang(ko)) {
+    font-size: min(92px, calc((100vw - 2 * var(--edge)) / 8.2));
+  }
   .hero .lead {
     margin-top: 20px;
   }
@@ -531,6 +571,9 @@ footer .english {
   }
   .bar .name {
     font-size: 21px;
+  }
+  .paper .bar {
+    flex-wrap: wrap;
   }
   .bar a {
     font-size: 16px;

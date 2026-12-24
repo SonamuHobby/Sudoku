@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useEffect, useLayoutEffect, useRef } from 'react'
 import { digitToBit } from '../../engine/bitmask.ts'
+import { t } from '../../i18n/index.ts'
 import { useGameStore } from '../../state/stores.ts'
 import { Icon } from '../common/Icon.tsx'
 import { cellName } from '../common/text.ts'
@@ -86,7 +87,9 @@ export function CellPad({ cell, focus, anchor, onClose }: Props) {
       ref={element}
       className="cell-pad"
       role="dialog"
-      aria-label={`${cellName(cell)}에 ${memo ? '메모 적기' : '숫자 넣기'}`}
+      aria-label={t(memo ? 'play.cellPad.memoLabel' : 'play.cellPad.placeLabel', {
+        cell: cellName(cell),
+      })}
       onMouseDown={event => event.preventDefault()}
       onContextMenu={event => event.preventDefault()}
       onKeyDown={onKeyDown}
@@ -95,7 +98,7 @@ export function CellPad({ cell, focus, anchor, onClose }: Props) {
         <button
           key={digit}
           className={memo ? 'digit-key as-note' : 'digit-key'}
-          aria-label={`${memo ? '메모' : '숫자'} ${digit}`}
+          aria-label={t(memo ? 'play.cellPad.note' : 'play.cellPad.digit', { digit })}
           aria-pressed={
             memo ? (notes & digitToBit(digit)) !== 0 : board.values[cell] === digit
           }
@@ -107,7 +110,7 @@ export function CellPad({ cell, focus, anchor, onClose }: Props) {
       ))}
       <button className="pad-mode" aria-pressed={memo} onClick={toggleMemo}>
         <Icon name="pen" />
-        메모
+        {t('play.tools.memo')}
       </button>
       <button
         className="pad-erase"
@@ -115,7 +118,7 @@ export function CellPad({ cell, focus, anchor, onClose }: Props) {
         onClick={erase}
       >
         <Icon name="erase" />
-        지우기
+        {t('play.tools.erase')}
       </button>
     </div>
   )

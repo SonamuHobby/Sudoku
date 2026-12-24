@@ -1,4 +1,5 @@
 import type { Difficulty } from '../engine/types.ts'
+import { texts } from '../i18n/index.ts'
 import type { GameMode, Progress, RingRecord } from './types.ts'
 
 /*
@@ -106,20 +107,11 @@ export interface Title {
   cones: number
 }
 
-export const TITLES: readonly Title[] = [
-  { name: '씨앗', cones: 0 },
-  { name: '뿌리', cones: 30 },
-  { name: '새싹', cones: 100 },
-  { name: '떡잎', cones: 220 },
-  { name: '묘목', cones: 400 },
-  { name: '어린 소나무', cones: 700 },
-  { name: '푸른 소나무', cones: 1200 },
-  { name: '곧은 소나무', cones: 2000 },
-  { name: '굳센 소나무', cones: 3200 },
-  { name: '큰 소나무', cones: 5000 },
-  { name: '노송', cones: 8000 },
-  { name: '천년송', cones: 12000 },
-]
+const TITLE_CONES = [0, 30, 100, 220, 400, 700, 1200, 2000, 3200, 5000, 8000, 12000]
+export const TITLES: readonly Title[] = texts('title.names').map((name, step) => ({
+  name,
+  cones: TITLE_CONES[step]!,
+}))
 
 export interface Growth {
   total: number

@@ -1,5 +1,6 @@
 import { digitsFromMask, digitToBit } from '../../engine/bitmask.ts'
 import { cageCombos } from '../../engine/killer.ts'
+import { t } from '../../i18n/index.ts'
 import { useGameStore } from '../../state/stores.ts'
 
 /**
@@ -17,10 +18,8 @@ export function CageHelper() {
   const used = placed.reduce((mask, digit) => mask | digitToBit(digit), 0)
   const combos = new Set(placed).size < placed.length ? [] : cageCombos(cells.length, sum, used)
   return (
-    <section className="cage-helper" aria-label="합 조합">
-      <h2 className="tnum">
-        {cells.length}칸의 합 {sum}
-      </h2>
+    <section className="cage-helper" aria-label={t('play.cage.label')}>
+      <h2 className="tnum">{t('board.cageSum', { count: cells.length, sum })}</h2>
       {combos.length ? (
         <ul className="tnum">
           {combos.map(combo => (
@@ -34,7 +33,7 @@ export function CageHelper() {
           ))}
         </ul>
       ) : (
-        <p>놓은 숫자로는 이 합을 만들 수 없습니다.</p>
+        <p>{t('play.cage.impossible')}</p>
       )}
     </section>
   )

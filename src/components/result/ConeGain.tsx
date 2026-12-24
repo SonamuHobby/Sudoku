@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.ts'
+import { rich } from '../../i18n/rich.tsx'
 import { growthOf } from '../../storage/growth.ts'
 import { useSettingsStore } from '../../state/stores.ts'
 import { GrowthBar } from '../common/GrowthBar.tsx'
@@ -22,30 +24,30 @@ export function ConeGain({ total, gained, penalized }: Props) {
   const growth = growthOf(total)
   const before = growthOf(total - gained)
   const promoted = growth.step > before.step
+  const [left, games] = nextTitleText(growth, settings)
   return (
     <>
       {promoted && (
         <p className="new-title" style={{ animationDelay: `${RING_MS + AFTER_SEALS_MS}ms` }}>
-          새 칭호, <strong>{growth.title.name}</strong>
+          {rich('result.cones.newTitle', { title: <strong>{growth.title.name}</strong> })}
         </p>
       )}
       <p>
-        {gained ? (
-          <>
-            <strong>{conesText(gained)}</strong>를 얻었습니다.
-            {penalized > 0 && ` 실수 ${penalized}번만큼 줄어든 수입니다.`}
-          </>
-        ) : (
-          '전에 푼 문제라 솔방울은 그대로입니다.'
-        )}
-        {!promoted && ` 지금 칭호는 ${growth.title.name}입니다.`}
+        {gained
+          ? rich(penalized > 0 ? 'result.cones.gainedLess' : 'result.cones.gained', {
+              cones: <strong>{conesText(gained)}</strong>,
+              count: penalized,
+            })
+          : t('result.cones.same')}
+        {!promoted &&
+          t('list.sentence') + t('result.cones.title', { title: growth.title.name })}
       </p>
       <GrowthBar
         progress={growth.progress}
         from={promoted ? 0 : before.progress}
         delayMs={RING_MS + AFTER_SEALS_MS}
       />
-      <p className="cones-next">{nextTitleText(growth, settings).filter(Boolean).join('. ')}</p>
+      <p className="cones-next">{games ? t('result.cones.next', { left, games }) : left}</p>
     </>
   )
 }

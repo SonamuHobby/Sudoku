@@ -1,0 +1,12 @@
+{
+  "name": "Sonamu Sudoku",
+  "short_name": "Sonamu Sudoku",
+  "description": "A Sudoku about getting past the tricky part yourself, where every solve grows a ring in your tree",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17392F",
+  "theme_color": "#17392F",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

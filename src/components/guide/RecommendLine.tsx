@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { josa } from '../../engine/explain.ts'
 import { recommend, type Recommendation } from '../../engine/recommend.ts'
 import { techniqueOf } from '../../engine/techniques/index.ts'
 import type { TechniqueCode } from '../../engine/types.ts'
+import { t } from '../../i18n/index.ts'
 import { useNav } from '../../state/nav.ts'
 import { repository } from '../../state/stores.ts'
 import { GRADE } from '../common/text.ts'
@@ -11,15 +11,16 @@ function textOf(advice: Recommendation): string {
   if (advice.kind === 'step-up') {
     const { hit, total } = advice.rate
     const [now, next] = [GRADE[advice.difficulty].name, GRADE[advice.next].name]
-    return `${now} 최근 ${total}판 중 ${hit}판을 힌트 없이 풀었습니다. ${next}도 풀어 볼 만합니다.`
+    return t('guide.recommend.stepUp', { now, count: total, hit, next })
   }
-  const { name } = techniqueOf(advice.technique)
+  const technique = techniqueOf(advice.technique).name
   if (advice.kind === 'review') {
     const { hit, total } = advice.rate
-    return `${josa(name, '은', '는')} 최근 ${total}문제 중 ${hit}문제를 첫 시도에 맞혔습니다. 한 번 더 연습해 보세요.`
+    return t('guide.recommend.review', { technique, count: total, hit })
   }
-  const reason = advice.attempts ? `연습 기록이 아직 ${advice.attempts}회라` : '연습 기록이 아직 없어'
-  return `${reason} 권할 기법을 고르지 않았습니다. 기초인 ${name}부터 풀어 보세요.`
+  return advice.attempts
+    ? t('guide.recommend.few', { count: advice.attempts, technique })
+    : t('guide.recommend.none', { technique })
 }
 
 /**
@@ -44,7 +45,7 @@ export function RecommendLine({ current }: { current?: TechniqueCode }) {
           className="text-link"
           onClick={() => go({ name: 'practice', technique: advice.technique })}
         >
-          {techniqueOf(advice.technique).name} 연습
+          {t('guide.recommend.go', { technique: techniqueOf(advice.technique).name })}
         </button>
       )}
     </p>

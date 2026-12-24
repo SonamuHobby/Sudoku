@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts'
 import { BackupError, checkBackup, type Contents, MAX_BYTES } from './backup.ts'
 import type { SudokuBackupBundleV1 } from './types.ts'
 
@@ -40,7 +41,7 @@ async function textOf(bytes: ArrayBuffer, limit: number): Promise<string> {
     size += value.length
     if (size > limit) {
       await reader.cancel()
-      throw new BackupError('기록 파일이 너무 큽니다.')
+      throw new BackupError(t('backup.error.syncFileTooBig'))
     }
     text += decoder.decode(value, { stream: true })
   }

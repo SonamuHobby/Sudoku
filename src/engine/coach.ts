@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts'
 import { digitsFromMask, digitToBit } from './bitmask.ts'
 import { conflictCells } from './board.ts'
 import type {
@@ -18,18 +19,12 @@ import {
   type HintPart,
   hintPart,
   hintParts,
-  josa,
-  object,
-  paragraph,
   sharedUnit,
-  subject,
-  together,
-  topic,
   unitName,
 } from './explain.ts'
 import { findSameStep, logicalCandidates, nextStep } from './logicalSolver.ts'
 import { createRandom } from './prng.ts'
-import { type LogicState, techniqueOf } from './techniques/index.ts'
+import type { LogicState } from './techniques/index.ts'
 import { boxOf, type Rules, rulesFor } from './topology.ts'
 import type { Cage, Elimination, SolveStep, Values } from './types.ts'
 
@@ -108,29 +103,19 @@ function fixParts(
   const unit = clash ? clash.unit : 18 + boxOf(cell)
   const where = unit === undefined ? cageName(rules, cage) : unitName(unit)
   const area = unit === undefined ? { cages: [cage] } : { units: [unit] }
+  const peer = clash && cellName(clash.peer)
   return [
+    hintPart(t('coach.fix.first.title'), t('coach.fix.first.message')),
     hintPart(
-      '놓은 숫자를 먼저 점검해 보세요',
-      '고쳐야 할 숫자가 있습니다. 다음 단서를 찾기 전에 놓은 숫자를 다시 확인해 보세요.',
-    ),
-    hintPart(
-      `${object(where)} 확인해 보세요`,
-      clash
-        ? `${where}에 같은 숫자가 겹쳐 있습니다.`
-        : `겹치는 숫자는 없지만, ${where}에 놓은 숫자 가운데 답과 다른 것이 있습니다.`,
+      t('coach.fix.second.title', { where }),
+      t(clash ? 'coach.fix.second.clash' : 'coach.fix.second.wrong', { where }),
       area,
     ),
     hintPart(
-      `${object(cellName(cell))} 고쳐 보세요`,
-      clash
-        ? paragraph(
-            `이 칸에 놓은 ${subject(digit)} ${cellName(clash.peer)}의 ${together(digit)} 겹칩니다.`,
-            `${where}에는 같은 숫자를 두 번 놓을 수 없습니다.`,
-          )
-        : paragraph(
-            `이 칸에 놓은 ${topic(digit)} 겹치지는 않지만 답과 다릅니다.`,
-            '지우고 이 칸의 후보를 다시 살펴보세요.',
-          ),
+      t('coach.fix.third.title', { cell: cellName(cell) }),
+      peer
+        ? t('coach.fix.third.clash', { digit, peer, where })
+        : t('coach.fix.third.wrong', { digit }),
       { ...area, focusCells: [cell] },
     ),
   ]
@@ -144,12 +129,12 @@ export class Coach implements CoachApi {
     const { rules } = this.prepare(board)
     this.opened = null
     if (this.errorsIn(board).length === 0 && !board.values.includes(0)) {
-      return { status: 'none', message: '모든 칸을 채웠습니다.' }
+      return { status: 'none', message: t('coach.complete') }
     }
     const state = stateOf(board, rules)
     const finding = this.find(board, state)
     if (!finding) {
-      return { status: 'none', message: '지금은 알려 드릴 수 있는 다음 단계를 찾지 못했습니다.' }
+      return { status: 'none', message: t('coach.stuck') }
     }
 
     const { sessionId, revision } = board
@@ -190,17 +175,12 @@ export class Coach implements CoachApi {
     const answer = new Map(step.eliminations.map(({ cell, mask }) => [cell, mask]))
 
     if ([...picked].some(([cell, mask]) => mask & ~(answer.get(cell) ?? 0))) {
-      return {
-        status: 'wrong',
-        message: '고른 후보 가운데 이 근거로는 지울 수 없는 것이 있습니다. 근거를 다시 살펴보세요.',
-      }
+      return { status: 'wrong', message: t('coach.attempt.wrong') }
     }
     if ([...answer].some(([cell, mask]) => mask & ~(picked.get(cell) ?? 0))) {
       return {
         status: 'partial',
-        message: picked.size
-          ? '고른 후보는 모두 지울 수 있습니다. 같은 근거로 지울 수 있는 후보가 더 있습니다.'
-          : '지울 후보를 골라 주세요.',
+        message: t(picked.size ? 'coach.attempt.partial' : 'coach.attempt.empty'),
       }
     }
     return {
@@ -214,16 +194,16 @@ export class Coach implements CoachApi {
     const proof = this.confirm(hintId, board)
     if (!proof) return { status: 'stale' }
     if (proof.kind === 'fix') {
-      const { cell } = proof
-      const digit = board.values[cell]!
-      const clash = clashOf(cell, digit, board.values, this.prepare(board).rules)
-      const erased = `${cellName(cell)}의 ${object(digit)} 지웠습니다.`
+      const { cell: at } = proof
+      const digit = board.values[at]!
+      const clash = clashOf(at, digit, board.values, this.prepare(board).rules)
+      const cell = cellName(at)
       return {
         status: 'ok',
-        action: { kind: 'FIX_ERROR', cell },
+        action: { kind: 'FIX_ERROR', cell: at },
         message: clash
-          ? `${erased} ${cellName(clash.peer)}의 ${together(digit)} 겹쳤습니다.`
-          : `${erased} 겹치지는 않았지만 답과 달랐습니다.`,
+          ? t('coach.fix.done.clash', { cell, digit, peer: cellName(clash.peer) })
+          : t('coach.fix.done.wrong', { cell, digit }),
       }
     }
     const { step, state } = proof
@@ -255,20 +235,16 @@ export class Coach implements CoachApi {
       focusCells: [...focusCells],
     })
     const here = cellName(cell)
-    const wanted = object(digit)
 
     if (givens[cell]) {
       return reply(
         givens[cell] !== digit,
-        `${topic(here)} 처음부터 ${subject(givens[cell]!)} 놓인 칸이라 바꿀 수 없습니다.`,
+        t('coach.why.given', { cell: here, digit: givens[cell]! }),
       )
     }
     // 직접 놓은 숫자가 맞는지는 알리지 않는다.
     if (values[cell]) {
-      return reply(
-        false,
-        `${here}에는 이미 ${subject(values[cell]!)} 놓여 있습니다. 비어 있는 칸에서 물어보세요.`,
-      )
+      return reply(false, t('coach.why.filled', { cell: here, digit: values[cell]! }))
     }
 
     const clash = clashOf(cell, digit, values, rules)
@@ -277,10 +253,7 @@ export class Coach implements CoachApi {
       const where = unit === undefined ? cageName(rules, rules.cageOf[cell]!) : unitName(unit)
       return reply(
         true,
-        paragraph(
-          `${cellName(peer)}에 ${subject(digit)} 있습니다.`,
-          `${where}에는 같은 숫자를 두 번 놓을 수 없으므로 ${here}에는 ${wanted} 놓을 수 없습니다.`,
-        ),
+        t('coach.why.clash', { cell: here, digit, peer: cellName(peer), where }),
         unit === undefined ? [] : [unit],
         [peer],
       )
@@ -297,10 +270,10 @@ export class Coach implements CoachApi {
       const step = findSameStep(before, applied[at]!)!
       return reply(
         true,
-        paragraph(
-          `앞에서 ${josa(techniqueOf(step.technique).name, '으로', '로')} 지운 후보입니다.`,
-          explainStep(step, before),
-        ),
+        t('coach.why.erased', {
+          technique: t(`technique.${step.technique}`),
+          reason: explainStep(step, before),
+        }),
         step.units,
         step.cells,
       )
@@ -310,12 +283,12 @@ export class Coach implements CoachApi {
     if (cage && !cageFits(cage, { values: [...values], cands, rules }, cell, digit)) {
       return reply(
         true,
-        `${here}에 ${wanted} 놓으면 남은 칸의 후보로는 케이지의 합 ${object(cage.sum)} 만들 수 없습니다.`,
+        t('coach.why.cageSum', { cell: here, digit, sum: cage.sum }),
         [],
         cage.cells,
       )
     }
-    return reply(false, '지금 단계에서는 뺄 수 없습니다.')
+    return reply(false, t('coach.why.possible'))
   }
 
   private prepare({ givens, variant }: CoachBoard): Prepared {

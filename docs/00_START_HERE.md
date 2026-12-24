@@ -1,6 +1,6 @@
 # 00. 개발 실행 안내서 (Start Here)
 
-> 설계 v1.2 · Windows 11 데스크톱(Tauri 2) 및 Chromium 계열 웹 · 한국어
+> 설계 v1.2 · Windows 11 데스크톱(Tauri 2) 및 Chromium 계열 웹 · 한국어, 영어, 중국어 간체, 일본어
 > P0~P8을 구현했습니다. 실제로 확인한 결과와 남은 확인은 [QA 문서 8장](08_QA_AND_TEST_PLAN.md)에 있습니다.
 
 ## 1. 작업 시작 방법
@@ -28,6 +28,7 @@
 | [09_DESIGN_REVIEW.md](09_DESIGN_REVIEW.md) | 설계 가정의 실험 결과와 결정 이유 | 참고 |
 | [10_GOOGLE_LOGIN_SETUP.md](10_GOOGLE_LOGIN_SETUP.md) | 게임을 만드는 쪽이 한 번 하는 구글 등록 | P7 |
 | [11_FIT_PUZZLE_DESIGN.md](11_FIT_PUZZLE_DESIGN.md) | 맞춤 판을 고르는 규칙과 근거, [화면 시안](design/fit-puzzle.html) | P6 |
+| [12_PUBLIC_RELEASE_PLAN.md](12_PUBLIC_RELEASE_PLAN.md) | 공개, 자동 업데이트, 네 언어의 설계와 배포 절차 | 공개 |
 | [design/screens.html](design/screens.html) | 홈·플레이·완주·숲길 화면 시안. 배치와 색의 기준이며 수치 규칙은 04를 따름 | P2·P4·P6 |
 
 ## 3. 반드시 지킬 원칙

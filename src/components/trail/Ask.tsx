@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
+import { t } from '../../i18n/index.ts'
 
 interface Props {
   text: string
@@ -15,10 +16,10 @@ export function Ask({ text, onStart, onCancel }: Props) {
     <div className="replace-ask" role="group" aria-labelledby={id}>
       <p id={id}>{text}</p>
       <button ref={confirm} className="button main" onClick={onStart}>
-        새로 시작
+        {t('common.startNew')}
       </button>
       <button className="button sub" onClick={onCancel}>
-        그대로 두기
+        {t('common.keepCurrent')}
       </button>
     </div>
   )

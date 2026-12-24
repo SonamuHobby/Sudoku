@@ -5,6 +5,7 @@ import { applyStep, createState } from '../../engine/logicalSolver.ts'
 import { type LogicState, techniqueOf } from '../../engine/techniques/index.ts'
 import { type Rules, rulesFor } from '../../engine/topology.ts'
 import type { SolveStep } from '../../engine/types.ts'
+import { t } from '../../i18n/index.ts'
 import { applyEvent, type Board, createBoard, type GameEvent } from '../../state/gameModel.ts'
 import { useNav } from '../../state/nav.ts'
 import { repository } from '../../state/stores.ts'
@@ -21,8 +22,8 @@ import '../../styles/replay.css'
 
 type Tab = 'mine' | 'guide'
 const TABS: readonly { id: Tab; name: string }[] = [
-  { id: 'mine', name: '내 기록' },
-  { id: 'guide', name: '추천 풀이' },
+  { id: 'mine', name: t('replay.mine') },
+  { id: 'guide', name: t('replay.guide') },
 ]
 
 /** 한 장면. 보드와 옆에 적을 글 */
@@ -42,7 +43,7 @@ interface Frame {
 function myFrames(givens: readonly number[], events: readonly GameEvent[]): Frame[] {
   let board: Board = createBoard(givens)
   const frames: Frame[] = [
-    { values: board.values, notes: board.notes, text: '처음 받은 문제입니다.' },
+    { values: board.values, notes: board.notes, text: t('replay.first') },
   ]
   for (const event of events) {
     const { text, detail, cell, placed } = describeEvent(event, board)
@@ -97,7 +98,7 @@ function guideFrames(
 ): Frame[] {
   const state = createState(givens, rules)
   const copy = (): LogicState => ({ ...state, values: [...state.values], cands: [...state.cands] })
-  const frames: Frame[] = [{ values: [...givens], text: '처음 받은 문제입니다.' }]
+  const frames: Frame[] = [{ values: [...givens], text: t('replay.first') }]
   for (const step of path) {
     const before = copy()
     applyStep(state, step)
@@ -113,9 +114,9 @@ export function ReplayView() {
   )
   const session = data?.session
   return (
-    <Page title="풀이 다시 보기" note={session ? noteText(session) : undefined}>
+    <Page title={t('replay.title')} note={session ? noteText(session) : undefined}>
       {failed && <Unread onRetry={retry} />}
-      {data && !session && <p className="empty">이 판의 기록을 찾지 못했습니다.</p>}
+      {data && !session && <p className="empty">{t('replay.missing')}</p>}
       {session && <Replay session={session} />}
     </Page>
   )
@@ -125,7 +126,7 @@ function noteText({ game }: Session): string {
   const date = localDateOf(game.endedAt!)
   // 그 기간 안에 푼 도전이면 날짜를 두 번 적지 않는다.
   const title = gameTitle(game, date)
-  return `${dayText(date)}에 푼 ${title}, ${durationText(game.elapsedMs)}`
+  return t('replay.note', { date: dayText(date), title, time: durationText(game.elapsedMs) })
 }
 
 function Replay({ session: { game, events } }: { session: Session }) {
@@ -151,7 +152,7 @@ function Replay({ session: { game, events } }: { session: Session }) {
   const frames = tab === 'mine' ? mine : guide
 
   return (
-    <Tabs<Tab> label="풀이 종류" tabs={TABS} current={tab} onChange={setTab}>
+    <Tabs<Tab> label={t('replay.tabs')} tabs={TABS} current={tab} onChange={setTab}>
       {frames ? (
         <Player
           frames={frames}
@@ -161,9 +162,7 @@ function Replay({ session: { game, events } }: { session: Session }) {
           onMove={next => setAt({ ...at, [tab]: next })}
         />
       ) : (
-        <p className="empty">
-          저장된 기록이 서로 맞지 않아 순서대로 보여 드릴 수 없습니다. 다른 탭은 볼 수 있습니다.
-        </p>
+        <p className="empty">{t('replay.broken')}</p>
       )}
     </Tabs>
   )
@@ -184,7 +183,7 @@ function Player({ frames, givens, rules, at, onMove }: PlayerProps): ReactNode {
   return (
     <div className="player">
       <StaticBoard
-        label={`${at}번째 수까지의 보드`}
+        label={t('replay.board', { n: at })}
         values={values}
         givens={givens}
         notes={notes}
@@ -197,13 +196,13 @@ function Player({ frames, givens, rules, at, onMove }: PlayerProps): ReactNode {
         <div className="player-keys">
           {/* 끝에 닿았을 때 포커스를 잃지 않도록 disabled를 쓰지 않는다. */}
           <button className="button sub" aria-disabled={at === 0} onClick={() => step(-1)}>
-            이전
+            {t('replay.previous')}
           </button>
           <p className="tnum">
             <strong>{at}</strong> / {last}
           </p>
           <button className="button sub" aria-disabled={at === last} onClick={() => step(1)}>
-            다음
+            {t('replay.next')}
           </button>
         </div>
         <input
@@ -211,8 +210,8 @@ function Player({ frames, givens, rules, at, onMove }: PlayerProps): ReactNode {
           min={0}
           max={last}
           value={at}
-          aria-label="풀이 순서"
-          aria-valuetext={`${last}개 가운데 ${at}번째`}
+          aria-label={t('replay.order')}
+          aria-valuetext={t('replay.position', { total: last, n: at })}
           onChange={event => onMove(Number(event.target.value))}
         />
         <div className="player-text" aria-live="polite">

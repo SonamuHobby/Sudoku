@@ -1,5 +1,13 @@
+import { type Language, language } from '../i18n/index.ts'
+
 /** Worker와 주고받는 봉투. 요청 번호로 응답을 짝짓는다. */
-export type WorkerRequest = { id: number; method: string; args: unknown[] }
+export type WorkerRequest = {
+  id: number
+  method: string
+  args: unknown[]
+  /** Worker는 localStorage를 읽지 못하므로 화면의 언어를 알려 준다 */
+  language: Language
+}
 export type WorkerResponse =
   | { id: number; ok: true; value: unknown }
   | { id: number; ok: false; error: string }
@@ -25,7 +33,7 @@ export class WorkerClient {
     const id = this.nextId++
     return new Promise<T>((resolve, reject) => {
       this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject })
-      worker.postMessage({ id, method, args } satisfies WorkerRequest)
+      worker.postMessage({ id, method, args, language: language() } satisfies WorkerRequest)
     })
   }
 

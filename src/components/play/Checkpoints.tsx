@@ -1,4 +1,5 @@
 import { type FormEvent, useRef } from 'react'
+import { t } from '../../i18n/index.ts'
 import { useGameStore } from '../../state/stores.ts'
 import { clockText } from '../common/text.ts'
 import { Card } from './Notice.tsx'
@@ -18,35 +19,38 @@ export function Checkpoints({ onClose }: { onClose(): void }) {
     onClose()
   }
   return (
-    <Card title="지금 보드 보관하기" silent onClose={onClose}>
-      <p>갈림길에서 보관해 두면 그대로 돌아올 수 있습니다. 시간과 도움 기록은 이어집니다.</p>
+    <Card title={t('play.checkpoints.title')} silent onClose={onClose}>
+      <p>{t('play.checkpoints.text')}</p>
       <form onSubmit={submit}>
         <input
           ref={input}
-          aria-label="보관할 이름"
+          aria-label={t('play.checkpoints.nameLabel')}
           maxLength={30}
-          placeholder={`갈림길 ${checkpoints.length + 1}`}
+          placeholder={t('play.checkpoints.defaultName', { number: checkpoints.length + 1 })}
         />
-        <button className="primary">보관</button>
+        <button className="primary">{t('play.checkpoints.save')}</button>
       </form>
       {checkpoints.length > 0 && (
-        <ul className="kept" aria-label="보관한 보드">
+        <ul className="kept" aria-label={t('play.checkpoints.listLabel')}>
           {[...checkpoints].reverse().map(({ id, name, at, values }) => (
             <li key={id}>
               <span>
                 {name}
                 <small className="tnum">
-                  {clockText(at)}, {values.filter(value => !value).length}칸 남음
+                  {t('play.checkpoints.detail', {
+                    time: clockText(at),
+                    count: values.filter(value => !value).length,
+                  })}
                 </small>
               </span>
               <button
-                aria-label={`${name} 보드로 돌아가기`}
+                aria-label={t('play.checkpoints.restoreLabel', { name })}
                 onClick={() => {
                   restore(id)
                   onClose()
                 }}
               >
-                돌아가기
+                {t('play.checkpoints.restore')}
               </button>
             </li>
           ))}

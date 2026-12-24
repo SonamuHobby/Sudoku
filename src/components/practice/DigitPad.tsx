@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.ts'
+
 interface Props {
   /** 누를 수 있는 숫자인지 */
   enabled?(digit: number): boolean
@@ -12,7 +14,7 @@ export const DigitPad = ({ enabled = () => true, picked, onDigit }: Props) => (
   <div
     className="digit-pad"
     role="group"
-    aria-label="숫자"
+    aria-label={t('practice.digits')}
     onMouseDown={event => event.preventDefault()}
   >
     {DIGITS.map(digit => (
